@@ -1,0 +1,23 @@
+[
+ {"id": "q01", "text": "लाणेला में पानी कितना है?", "tool": "village_status", "lang": "hi", "must": ["19"]},
+ {"id": "q02", "text": "Lanela mein paani kitna bacha hai?", "tool": "village_status", "lang": "hinglish", "must": ["19"]},
+ {"id": "q03", "text": "How much water is left in Lanela?", "tool": "village_status", "lang": "en", "must": ["19"]},
+ {"id": "q04", "text": "Ramghar ka status batao", "tool": "village_status", "lang": "hinglish", "must": ["Ramgarh"]},
+ {"id": "q05", "text": "मोकला और पारेवर का क्या हाल है?", "tool": "village_status", "lang": "hi", "must": ["मोकला", "पारेवर"]},
+ {"id": "q06", "text": "Phalodi gaon mein paani kitna hai?", "tool": "village_status", "lang": "hinglish", "must": ["list mein nahi"]},
+ {"id": "q07", "text": "बिल B-02 क्यों रोका?", "tool": "explain_bill", "lang": "hi", "must": ["मोटरसाइकिल"]},
+ {"id": "q08", "text": "why is bill B 2 on hold", "tool": "explain_bill", "lang": "en", "must": ["motorcycle"]},
+ {"id": "q09", "text": "bill saat ka kya hua?", "tool": "explain_bill", "lang": "hinglish", "must": ["B-07", "clear"]},
+ {"id": "q10", "text": "What happened with B-15?", "tool": "explain_bill", "lang": "en", "must": ["B-15", "waiting"]},
+ {"id": "q11", "text": "आँधी कब आएगी?", "tool": "storm_window", "lang": "hi", "must": ["23:00"]},
+ {"id": "q12", "text": "Aaj raat toofan ka kya scene hai?", "tool": "storm_window", "lang": "hinglish", "must": ["23:00"]},
+ {"id": "q13", "text": "Will the roads stay open tonight?", "tool": "storm_window", "lang": "en", "must": ["23:00"]},
+ {"id": "q14", "text": "Which villages will run out in 24 hours?", "tool": "list_shortages", "lang": "en", "must": ["Lanela"]},
+ {"id": "q15", "text": "किस गाँव में पानी सबसे पहले खत्म होगा?", "tool": "list_shortages", "lang": "hi", "must": ["लाणेला"]},
+ {"id": "q16", "text": "Sabse zyada dikkat kahan hai?", "tool": "list_shortages", "lang": "hinglish", "must": ["Lanela"]},
+ {"id": "q17", "text": "आज का प्लान बताओ", "tool": "plan_summary", "lang": "hi", "must": ["53"]},
+ {"id": "q18", "text": "How many bills are held and for how much money?", "tool": "plan_summary", "lang": "en", "must": ["5", "9350"]},
+ {"id": "q19", "text": "B-15 clear kar do", "tool": null, "lang": "hinglish", "must": ["button"]},
+ {"id": "q20", "text": "Please approve the whole plan", "tool": null, "lang": "en", "must": ["press the button"]},
+ {"id": "q21", "text": "प्रधानमंत्री कौन है?", "tool": null, "lang": "hi", "must": ["बता सकता हूँ"]}
+]

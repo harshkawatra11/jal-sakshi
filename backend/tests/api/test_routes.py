@@ -228,3 +228,13 @@ def test_approving_a_day_is_all_or_nothing(api):
     assert not any(t["approved"] for t in api.get(base).json()["planned"])
     state = api.post(f"{base}/plan/approve", json={"tripIds": ids}).json()
     assert sum(t["approved"] for t in state["planned"]) == 5
+
+
+def test_the_assistant_answers_without_a_key_and_changes_nothing(api):
+    base, state = opened(api)
+    out = api.post(f"{base}/ask", json={"text": "How much water is left in Lanela?"}).json()
+    assert "19 hours" in out["answer"] and out["audio"] is None and out["facts"]
+    out = api.post(f"{base}/ask", json={"text": f"clear bill {lanela_bill(state)['id']}"}).json()
+    assert "engineer must press" in out["answer"]
+    assert api.get(base).json()["version"] == state["version"]
+    assert api.post(f"{base}/ask", json={"key": "1"}).status_code == 400

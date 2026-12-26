@@ -63,7 +63,7 @@ class Sarvam:
     async def _json(self, path: str, timeout: float, **kwargs) -> dict:
         return _read(await self._send(path, timeout, **kwargs), path)
 
-    async def hear(self, wav: bytes, language: str = "hi-IN") -> str:
+    async def hear(self, wav: bytes, language: str = "hi-IN", mode: str | None = None) -> str:
         # https://docs.sarvam.ai/api-reference-docs/speech-to-text/transcribe
         path = "/speech-to-text"
         for model in ("saaras:v4", "saaras:v3"):
@@ -71,7 +71,7 @@ class Sarvam:
                 path,
                 8,
                 files={"file": ("reply.wav", wav, "audio/wav")},
-                data={"model": model, "language_code": language},
+                data={"model": model, "language_code": language} | ({"mode": mode} if mode else {}),
             )
             if response.status_code not in (400, 404, 422):  # anything else is not about the model
                 break

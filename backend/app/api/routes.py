@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile
 
+from app.voice import assistant
 from app.voice.sarvam import Sarvam
 
 from . import static
@@ -240,6 +241,20 @@ async def call_say(sid: str, call_id: str, request: Request) -> dict:
 
         await run_in_threadpool(record)
     return out
+
+
+@router.post("/s/{sid}/ask")
+async def ask(sid: str, request: Request) -> dict:
+    """The engineer's question. It reads a copy of the session and can change nothing."""
+    desk = store(request).get(sid)
+    reply = await _reply(request, keys=False)
+
+    def copy():
+        with store(request).use(sid) as locked:
+            return assistant.snapshot(locked.world)
+
+    snap = await run_in_threadpool(copy)
+    return await assistant.ask(snap, _voice(request, desk, reply), **reply)
 
 
 @router.get("/s/{sid}/ledger")

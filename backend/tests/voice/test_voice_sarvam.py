@@ -129,3 +129,15 @@ def test_key_comes_from_the_env_file(tmp_path, monkeypatch):
     assert load_key(env) == "abc"
     monkeypatch.setenv("SARVAM_API_KEY", "from-secret-manager")
     assert load_key(env) == "from-secret-manager"
+
+
+async def test_hear_takes_an_optional_mode():
+    bodies = []
+
+    def handler(request):
+        bodies.append(request.content)
+        return httpx.Response(200, json={"transcript": "x"})
+
+    await client(handler).hear(b"x")
+    await client(handler).hear(b"x", mode="codemix")
+    assert b'name="mode"' not in bodies[0] and b"codemix" in bodies[1]
