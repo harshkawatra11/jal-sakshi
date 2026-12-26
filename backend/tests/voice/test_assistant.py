@@ -213,3 +213,20 @@ async def test_a_chance_is_never_reported_as_certain(snap):
 async def test_one_village_is_singular(snap):
     out = await ask(snap, NO_KEY, text="which villages run out in 24 hours")
     assert out["answer"] == "1 village may run out within 24 hours. First: Lanela (19 hours)."
+
+
+@pytest.mark.parametrize(
+    ("status", "decision", "code", "says"),
+    [
+        ("cleared", None, "C5", "A resident said the tanker came."),
+        ("cleared", "clear", "C1", "An engineer cleared it."),
+        ("held", None, "C7", "said no"),
+    ],
+)
+def test_reason_is_the_one_that_decided(status, decision, code, says):
+    snap = assistant.snapshot(World(seed=1, mode="storm"))
+    bill_id, bill = next(iter(snap["bills"].items()))
+    checks = [{"code": c, "label": c, "result": "fail", "detail": "x"} for c in dict.fromkeys(("C5", code))]
+    snap["bills"][bill_id] = bill | {"status": status, "decision": decision, "checks": checks, "why": "A resident said no."}
+    _, said = assistant.explain_bill(snap, bill_id)
+    assert says in said["en"]

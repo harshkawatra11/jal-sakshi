@@ -238,3 +238,19 @@ def test_the_assistant_answers_without_a_key_and_changes_nothing(api):
     assert "engineer must press" in out["answer"]
     assert api.get(base).json()["version"] == state["version"]
     assert api.post(f"{base}/ask", json={"key": "1"}).status_code == 400
+
+
+def test_lab_runs_three_arms_and_repeats(api):
+    body = {"heat": 1, "tankers": 8, "storm_days": 2, "false_rate": 0.1, "seed": 7}
+    first = api.post("/api/lab", json=body)
+    assert first.status_code == 200
+    out = first.json()
+    assert set(out["arms"]) == {"rota", "storm_rota", "jal_sakshi"}
+    assert all(len(arm["days"]) == 14 for arm in out["arms"].values())
+    assert len(out["storm_days_at"]) == 2
+    assert api.post("/api/lab", json=body).json() == out
+
+
+@pytest.mark.parametrize("change", [{"tankers": 3}, {"heat": 6}, {"storm_days": 6}, {"false_rate": 0.5}])
+def test_lab_refuses_settings_out_of_range(api, change):
+    assert api.post("/api/lab", json=change).status_code == 422

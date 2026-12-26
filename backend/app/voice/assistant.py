@@ -340,8 +340,9 @@ def explain_bill(snap: dict, bill_id: str) -> tuple[list, dict]:
         _fact("Reason", bill["why"]),
     ] + [_fact(f"Failed check: {c['label']}", c["detail"]) for c in failed]
     head = _say(f"बिल {bill_id} {hi} है।", f"Bill {bill_id} {hinglish} hai.", f"Bill {bill_id} is {en}.")
-    if failed:
-        code = failed[0]["code"]
+    deciding = [c for c in failed if c["code"] != "C5"]  # the well total covers many trips and never holds one bill
+    if deciding and bill["status"] != "cleared":
+        code = deciding[0]["code"]
         why = (f"कारण: {REASONS[code][0]}।", f"Wajah: {REASONS[code][1]}.", bill["why"])
         if code == "C1" and bill["vehicle_class"] == "motorcycle":
             why = ("कारण: यह गाड़ी मोटरसाइकिल के रूप में दर्ज है।", "Wajah: yeh gaadi motorcycle darj hai.", why[2])
@@ -349,8 +350,10 @@ def explain_bill(snap: dict, bill_id: str) -> tuple[list, dict]:
         why = ("गाँव से अभी पक्का जवाब नहीं मिला है।", "Gaon se abhi pakka jawab nahi mila hai.", bill["why"])
     elif bill["status"] == "held":
         why = ("इसे इंजीनियर ने रोका है।", "Ise engineer ne roka hai.", "An engineer held it.")
+    elif bill["decision"] == "clear":
+        why = ("इसे इंजीनियर ने पास किया है।", "Ise engineer ne pass kiya hai.", "An engineer cleared it.")
     else:
-        why = ("किसी जाँच में गड़बड़ी नहीं मिली।", "Kisi check mein gadbad nahi mili.", "No check failed.")
+        why = ("गाँव के निवासी ने कहा कि टैंकर आया।", "Gaon ke nivasi ne kaha ki tanker aaya.", "A resident said the tanker came.")
     return facts, {lang: f"{head[lang]} {reason}" for lang, reason in zip(head, why, strict=True)}
 
 

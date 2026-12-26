@@ -31,7 +31,6 @@ LANELA_HOURS = 19
 OPENING_HOURS = (34, 68)  # SIMULATED: hours of water in the other villages when the demo opens
 OFF_ROAD_PEOPLE = 300  # SIMULATED
 CONTACTS = 5
-SECOND_CALL = 0.2
 UNHEARD_ERR = 0.5  # ASSUMPTION: a load nobody in the village confirmed is known to about half its litres
 LIVE_NOTICE = "Today's forecast could not be reached, so this is the replay of a week when storms were reported."
 HOURLY = "wind_gusts_10m,wind_direction_10m,temperature_2m,precipitation,soil_moisture_0_to_7cm"
@@ -104,7 +103,6 @@ class World:
         self.decisions: dict[str, tuple[str, str]] = {}
         self.credited: dict[str, float] = {}
         self.doubted: set[str] = set()  # bills whose litres were credited on an engineer's word
-        self.second: set[str] = set()
         self._verdicts: dict[str, tuple[str, str]] = {}
         self._progress: dict[str, set] = {}
         self._next_trip = 1
@@ -396,9 +394,7 @@ class World:
         if bill.id in self.decisions or self.next_contact(bill.id) is None:
             return False
         said = [a.arrived for a in bill.answers if a.confidence >= CONFIDENT and a.arrived != "unsure"]
-        return (
-            self._verdicts[bill.id][0] == "call" or said == ["no"] or (bill.id in self.second and said == ["yes"])
-        )
+        return self._verdicts[bill.id][0] == "call" or said == ["no"]
 
     def _bill_row(self, bill: Bill) -> dict:
         outcome, why = self._verdicts[bill.id]
@@ -545,8 +541,6 @@ class World:
                     f"B-{len(self.bills) + 1:02d}", self.tankers[t.tanker_id].reg, "tanker", t.well_id,
                     t.village_id, start, back, t.litres, float(round((1500 + 1000 * min(1, km / 80)) / 50) * 50),
                 )
-                if random.Random(f"{self.seed}:{bill.id}").random() < SECOND_CALL:
-                    self.second.add(bill.id)
                 self.bills.append(bill)
                 self._file(bill)
                 done.add("bill")

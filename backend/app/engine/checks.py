@@ -12,6 +12,7 @@ METER_SLACK = 1.05
 CONFIDENT = 0.7
 FULL_LOAD_L = 5000
 LEVEL_WINDOW_H = 6
+BIG_LOAD = 0.4  # MODEL: a load this much of the tank must lift it above "little"
 MAX_ATTEMPTS = 3
 LABELS = {
     "C1": "Is it a tanker",
@@ -98,7 +99,9 @@ def c5(bill, all_bills, world) -> Check:
     )
     numbers = f"{claimed:,.0f} litres billed from {well} and {metered:,.0f} litres metered that day"
     if claimed > METER_SLACK * metered:
-        return _check("C5", "fail", f"{numbers}, so one or more trips from this well need a look.")
+        # a group signal: it cannot say which trip is wrong, so it never holds a bill by itself
+        text = f"{numbers}. The well total does not match, so the village answer decides this trip."
+        return _check("C5", "fail", text)
     return _check("C5", "pass", f"{numbers}.")
 
 
@@ -134,6 +137,10 @@ def c7(bill, all_bills, world) -> Check:
 
 
 def c8(bill, all_bills, world) -> Check:
+    share = bill.litres / world.village(bill.village_id).capacity_l
+    if share < BIG_LOAD:
+        text = f"One load is {100 * share:.0f} percent of this tank, so the level cannot settle it."
+        return _check("C8", "unknown", text)
     heard = [
         (i, a)
         for i, a in enumerate(_answers(bill))
@@ -163,7 +170,6 @@ def verdict(checks: list[Check]) -> tuple[Verdict, str]:
         return "hold", by["C7"].detail
     if by["C7"].result == "unknown":
         return "call", by["C7"].detail
-    for code in ("C5", "C8"):
-        if by[code].result == "fail":
-            return "hold", by[code].detail
+    if by["C8"].result == "fail":
+        return "hold", by["C8"].detail
     return "pay", "The record is possible and a resident confirmed it."

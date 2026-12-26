@@ -124,6 +124,21 @@ def test_second_resident_disagreeing_takes_the_credit_back():
     assert len({a["contact"] for a in detail["calls"]}) == 2
 
 
+def test_no_second_call_after_a_yes_on_any_trip():
+    w = World()
+    w.make_plan()
+    for trip in w.state()["planned"][:30]:
+        w.approve(trip["id"])
+    w.tick(24)
+    w.tick(24)
+    waiting = [b["id"] for b in w.state()["bills"] if b["status"] == "waiting"]
+    assert len(waiting) > 20
+    for bid in waiting:
+        w.record_answer(bid, answer("yes", "half"))
+    rows = [b for b in w.state()["bills"] if b["id"] in waiting and b["status"] == "cleared"]
+    assert rows and not [b for b in rows if b["another_call"]]
+
+
 def test_three_attempts_each_to_a_new_contact():
     w = World()
     seen = []

@@ -30,8 +30,11 @@ class Plan:
     unmet: dict[str, float] = field(default_factory=dict)
 
 
-def allocate(needs, safe, minutes, litres, fleet_minutes, priority, unmet_cost=0.2):
-    """needs[v], priority[v]; safe[w]; minutes[w][v] round trip (inf when closed). Returns trips[w][v], unmet[v]."""
+def allocate(needs, safe, minutes, litres, fleet_minutes, priority, unmet_cost=0.2, whole=True):
+    """needs[v], priority[v]; safe[w]; minutes[w][v] round trip (inf when closed). Returns trips[w][v], unmet[v].
+
+    whole=False solves the linear relaxation of the same programme, many times faster, and rounds a part load up
+    when it is worth a trip (about 1,000 litres or more). The scheduler still enforces every limit."""
     W, V = len(safe), len(needs)
     n = W * V + V
     m = np.asarray(minutes, float)
@@ -60,14 +63,15 @@ def allocate(needs, safe, minutes, litres, fleet_minutes, priority, unmet_cost=0
     ub = np.concatenate([np.where(ok, 50, 0).ravel(), np.full(V, np.inf)])
     res = milp(
         c,
-        integrality=np.r_[np.ones(W * V), np.zeros(V)],
+        integrality=np.r_[np.full(W * V, int(whole)), np.zeros(V)],
         bounds=Bounds(0, ub),
         constraints=LinearConstraint(np.array(rows), lo, hi),
         options={"time_limit": 1.5, "mip_rel_gap": 0.01},
     )
     if res.x is None:
         raise RuntimeError("no plan: " + res.message)
-    x = np.rint(res.x[: W * V]).astype(int).reshape(W, V)
+    x = res.x[: W * V]
+    x = (np.rint(x) if whole else np.floor(x + 0.8)).astype(int).reshape(W, V)
     return x, np.maximum(0, np.asarray(needs) - x.sum(0) * litres)
 
 
@@ -140,6 +144,7 @@ def make_plan(
     pumped: dict | None = None,
     first_id: int = 1,
     warned=None,
+    whole: bool = True,
 ) -> Plan:
     """now_h counts hours from 00:00 of day 0. tmax(day) and risk(hour) give the forecast, warned(hour) says
     whether an engineer's warning covers it, and route(well_id, village_id, risk) gives a Route or None.
@@ -164,7 +169,7 @@ def make_plan(
     minutes = [[2 * r.minutes + 60 * (FILL_H + UNLOAD_H) if r else np.inf for r in row] for row in calm]
     fleet = len(tankers) * (DAY_END - DAY_START) * 60
     safe = [w.safe_l_day if w.power else 0.0 for w in wells]
-    counts, unmet = allocate(needs, safe, minutes, litres, fleet, priority)
+    counts, unmet = allocate(needs, safe, minutes, litres, fleet, priority, whole=whole)
     out.unmet = {v.id: float(u) for v, u in zip(villages, unmet, strict=True) if u > 0}
 
     loads = []

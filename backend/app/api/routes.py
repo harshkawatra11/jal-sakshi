@@ -1,5 +1,7 @@
 """The HTTP contract. Planning runs in worker threads; voice turns wait on the network without a session lock."""
 from contextlib import contextmanager
+from functools import lru_cache
+from threading import Lock
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Request, Response
@@ -7,6 +9,7 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile
 
+from app.engine.lab import run_lab
 from app.voice import assistant
 from app.voice.sarvam import Sarvam
 
@@ -65,6 +68,14 @@ class Window(BaseModel):
 
 class Power(BaseModel):
     on: bool
+
+
+class LabRun(BaseModel):
+    heat: float = Field(0, ge=0, le=5)
+    tankers: int = Field(8, ge=4, le=12)
+    storm_days: int = Field(2, ge=0, le=5)
+    false_rate: float = Field(0.1, ge=0, le=0.3)
+    seed: int = Field(1, ge=1, le=9999)
 
 
 class Tamper(BaseModel):
@@ -270,6 +281,21 @@ def tamper(sid: str, body: Tamper, request: Request) -> dict:
             return desk.world.tampered_view(body.index)
         except IndexError:
             raise fail(404, "not_found", "That entry is not in the ledger.") from None
+
+
+_one_run = Lock()  # a run keeps one processor busy, so visitors take turns
+
+
+@lru_cache(maxsize=256)
+def _lab(heat: float, tankers: int, storm_days: int, false_rate: float, seed: int) -> dict:
+    return run_lab(heat=heat, tankers=tankers, storm_days=storm_days, false_rate=false_rate, seed=seed)
+
+
+@router.post("/lab")
+def lab(body: LabRun) -> dict:
+    """Fourteen days run three ways on the same demand, storms and false trips."""
+    with _one_run:
+        return _lab(round(body.heat, 1), body.tankers, body.storm_days, round(body.false_rate, 2), body.seed)
 
 
 @router.get("/roads")

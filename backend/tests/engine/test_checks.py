@@ -6,12 +6,13 @@ from app.engine.types import Answer, Bill, Check, Route, Village
 
 
 class FakeWorld:
-    def __init__(self, gap=50, route=True, risk=0.1, metered=5000, heard=17.0, warned=False):
+    def __init__(self, gap=50, route=True, risk=0.1, metered=5000, heard=17.0, warned=False, tank=12000):
+        self.tank = tank
         self.gap, self.has_route, self.risk, self.meter, self.heard = gap, route, risk, metered, heard
         self.marked = warned
 
     def village(self, vid):
-        return Village(vid, "Lanela", "", 27.0, 70.0, 1000, 500, 30000, 9000, 1000, true_l=9000)
+        return Village(vid, "Lanela", "", 27.0, 70.0, 1000, 500, self.tank, 9000, 1000, true_l=9000)
 
     def well_name(self, wid):
         return "Baramsar"
@@ -94,7 +95,7 @@ def test_c4_same_registration_on_overlapping_trips():
 def test_c5_is_a_group_check_and_ignores_trips_already_failing_on_paper():
     second = bill("B-02", start=12.0, end=14.0)
     by, _ = results(bill(), FakeWorld(metered=5000), others=[second])
-    assert by["C5"].result == "fail" and "one or more trips from this well" in by["C5"].detail
+    assert by["C5"].result == "fail" and "does not match" in by["C5"].detail
     moto = bill("B-03", start=12.0, end=14.0, reg="RJ99 SM 0009", vehicle_class="motorcycle")
     assert results(bill(), FakeWorld(metered=5000), others=[moto])[0]["C5"].result == "pass"
     assert results(bill(), FakeWorld(metered=None))[0]["C5"].result == "unknown"
@@ -134,11 +135,30 @@ def test_paper_failure_holds_whatever_residents_say(code):
     assert verdict(checks) == ("hold", code)
 
 
-def test_c8_little_soon_after_a_full_load():
+def test_c8_little_soon_after_a_load_that_is_a_big_part_of_the_tank():
     by, (v, _) = results(bill(answers=[yes(fill="little")]), FakeWorld(heard=12.0))
     assert by["C8"].result == "fail" and v == "hold"
     assert results(bill(answers=[yes(fill="little")]), FakeWorld(heard=20.0))[0]["C8"].result == "pass"
     assert results(bill())[0]["C8"].result == "unknown"
+    assert results(bill(answers=[yes(fill="little")]), FakeWorld(heard=12.0, tank=12500))[1][0] == "hold"
+
+
+def test_c8_cannot_settle_anything_on_a_large_tank():
+    by, (v, _) = results(bill(answers=[yes(fill="little")]), FakeWorld(heard=12.0, tank=38000))
+    assert by["C8"].result == "unknown" and v == "pay"
+    assert by["C8"].detail == "One load is 13 percent of this tank, so the level cannot settle it."
+
+
+def test_c5_never_holds_a_bill_by_itself():
+    short = FakeWorld(metered=1000)
+    by, (v, _) = results(bill(answers=[yes()]), short)
+    assert by["C5"].result == "fail" and v == "pay"
+    assert "does not match" in by["C5"].detail and "the village answer decides this trip" in by["C5"].detail
+    assert results(bill(), short)[1][0] == "call"
+    missed = bill()
+    missed.missed_calls = 3
+    assert results(missed, short)[1][0] == "call"
+    assert results(bill(answers=[no()]), short)[1][0] == "hold"
 
 
 def test_no_accusing_words():
