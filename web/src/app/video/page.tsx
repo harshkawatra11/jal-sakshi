@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <DocPage>
-      <Title sub="Just under three minutes, with English captions. The fleet, the bills and the false trips on screen are simulated.">
+      <Title sub="Just under three minutes, with English captions in the picture. The fleet, the bills and the false trips on screen are simulated.">
         Demo video
       </Title>
       <video
@@ -22,7 +22,7 @@ export default function Page() {
         className="aspect-video w-full rounded-md border border-line bg-indigo-900"
       >
         <source src="/JalSakshi_Demo.mp4" type="video/mp4" />
-        <track kind="captions" src="/JalSakshi_Demo.vtt" srcLang="en" label="English" default />
+        <track kind="captions" src="/JalSakshi_Demo.vtt" srcLang="en" label="English" />
       </video>
       <div className="mt-5 flex flex-wrap gap-3">
         <Link href="/control" className="btn btn-primary">
