@@ -1,0 +1,117 @@
+{
+ "note": "Census 2011 village totals via census2011.co.in. Villages without a sure match use the median, marked assumed.",
+ "villages": {
+  "lanela": {
+   "people_2011": 1049,
+   "match": "certain",
+   "source_id": "S170"
+  },
+  "mokla": {
+   "people_2011": 997,
+   "match": "certain",
+   "source_id": "S171"
+  },
+  "bhadasar": {
+   "people_2011": 484,
+   "match": "certain",
+   "source_id": "S172"
+  },
+  "parewar": {
+   "people_2011": 1694,
+   "match": "certain",
+   "source_id": "S173"
+  },
+  "bandha": {
+   "people_2011": 1340,
+   "match": "certain",
+   "source_id": "S174"
+  },
+  "khuiyala": {
+   "people_2011": 1775,
+   "match": "certain",
+   "source_id": "S175"
+  },
+  "siyambar": {
+   "people_2011": 1049,
+   "match": "certain",
+   "source_id": "S176"
+  },
+  "salkha": {
+   "people_2011": 1044,
+   "match": "certain",
+   "source_id": "S177"
+  },
+  "kanoi": {
+   "people_2011": 2410,
+   "match": "certain",
+   "source_id": "S178"
+  },
+  "damodara": {
+   "people_2011": 814,
+   "match": "certain",
+   "source_id": "S179"
+  },
+  "sam": {
+   "people_2011": 1502,
+   "match": "likely",
+   "source_id": "S180"
+  },
+  "lodurva": {
+   "people_2011": null,
+   "match": "assumed",
+   "source_id": "S181",
+   "assumed_people": 1049
+  },
+  "hadda": {
+   "people_2011": 1310,
+   "match": "likely",
+   "source_id": "S182"
+  },
+  "deega": {
+   "people_2011": 838,
+   "match": "likely",
+   "source_id": "S183"
+  },
+  "ramgarh": {
+   "people_2011": 8222,
+   "match": "likely",
+   "source_id": "S184"
+  },
+  "tejpala": {
+   "people_2011": 1209,
+   "match": "likely",
+   "source_id": "S185"
+  },
+  "boha": {
+   "people_2011": 904,
+   "match": "likely",
+   "source_id": "S186"
+  },
+  "serawa": {
+   "people_2011": 538,
+   "match": "likely",
+   "source_id": "S187"
+  },
+  "changaniyon-ki-basti": {
+   "people_2011": 215,
+   "match": "likely",
+   "source_id": "S188"
+  },
+  "dhanwa": {
+   "people_2011": 385,
+   "match": "likely",
+   "source_id": "S189"
+  },
+  "joga": {
+   "people_2011": null,
+   "match": "assumed",
+   "source_id": "S190",
+   "assumed_people": 1049
+  },
+  "khabha": {
+   "people_2011": 385,
+   "match": "likely",
+   "source_id": "S191"
+  }
+ }
+}
