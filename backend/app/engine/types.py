@@ -20,6 +20,7 @@ class Village:
     level_sd: float
     true_l: float  # simulator only
     contacts: list[str] = field(default_factory=list)  # masked, for example "98xxxxxx12"
+    local_share: float = 0.0  # simulated: share of demand met by pipe or local source, not by tanker
 
 
 @dataclass
@@ -30,6 +31,7 @@ class Well:
     lon: float
     safe_l_day: float
     pumped_l: float = 0.0  # meter reading today
+    power: bool = True  # off means nothing can be planned from this well
 
 
 @dataclass
@@ -83,8 +85,10 @@ class Bill:
     end_h: float
     litres: float
     rupees: float
-    answer: Answer | None = None
+    answer: Answer | None = None  # latest completed answer
     truth: str = "honest"  # simulator only
+    answers: list[Answer] = field(default_factory=list)
+    missed_calls: int = 0
 
 
 @dataclass
