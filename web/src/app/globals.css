@@ -1,0 +1,178 @@
+@import "tailwindcss";
+
+/* Ajrakh: indigo, madder and undyed cloth, with Jaisalmer stone. Plan 5.1. */
+@theme {
+  --color-indigo-900: #141e3c;
+  --color-indigo-600: #2b4a9b;
+  --color-indigo-100: #c9d2ec;
+  --color-indigo-50: #eef1fa;
+  --color-madder-600: #a62b32;
+  --color-madder-50: #faecec;
+  --color-stone-400: #d9a441;
+  --color-stone-800: #7a5410; /* text on stone tints */
+  --color-stone-50: #fbf3e1;
+  --color-water-700: #0b656d; /* text on water tints */
+  --color-water-600: #0f7c86;
+  --color-water-100: #cbe6e8;
+  --color-water-50: #e7f4f5;
+  --color-cloth-0: #ffffff;
+  --color-cloth-50: #f6f7f9;
+  --color-line: #dde1e8;
+  --color-ink-500: #5a6478;
+  --radius-md: 6px;
+  --shadow-lift: 0 6px 24px rgb(20 30 60 / 0.14);
+}
+
+@theme inline {
+  --font-sans: var(--font-anek), var(--font-anek-deva), sans-serif;
+}
+
+body {
+  background: var(--color-cloth-50);
+  color: var(--color-indigo-900);
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-indigo-600);
+  outline-offset: 2px;
+}
+.on-dark :focus-visible {
+  outline-color: var(--color-stone-400);
+}
+
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+
+@layer components {
+  .phone-button {
+    min-height: 56px;
+    width: 100%;
+    border-radius: var(--radius-md);
+    padding: 0.5rem 1rem;
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 150ms ease-out, border-color 150ms ease-out;
+}
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.btn:disabled {
+  opacity: 0.55;
+}
+.btn-primary {
+  background: var(--color-indigo-600);
+  color: #fff;
+}
+.btn-primary:hover:not(:disabled) {
+  background: #223c80;
+}
+.btn-quiet {
+  border-color: var(--color-line);
+  background: #fff;
+  color: var(--color-indigo-900);
+}
+.btn-quiet:hover:not(:disabled) {
+  border-color: var(--color-indigo-600);
+}
+
+}
+
+/* Screen layout: one screen without page scroll on a laptop, stacked below that. */
+.room {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "head" "trim" "map" "strip" "list" "side";
+}
+.room > .a-head { grid-area: head; }
+.room > .a-trim { grid-area: trim; }
+.room > .a-list { grid-area: list; }
+.room > .a-map { grid-area: map; height: max(340px, 52dvh); }
+.room > .a-side { grid-area: side; }
+.room > .a-strip { grid-area: strip; }
+.a-side { min-height: 380px; max-height: 640px; }
+.a-side:has([role="dialog"]) { height: 640px; }
+
+@media (min-width: 700px) {
+  .room {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "head head" "trim trim" "map map" "strip strip" "list side";
+  }
+  .a-list { max-height: 620px; }
+}
+
+@media (min-width: 1100px) and (min-height: 640px) {
+  .room {
+    height: 100dvh;
+    grid-template-columns: 300px minmax(0, 1fr) 340px;
+    grid-template-rows: auto 12px minmax(0, 1fr) 144px;
+    grid-template-areas: "head head head" "trim trim trim" "list map side" "strip strip strip";
+  }
+  .room > .a-map,
+  .a-list,
+  .a-side,
+  .a-side:has([role="dialog"]) { height: auto; max-height: none; min-height: 0; }
+}
+@media (min-width: 1360px) and (min-height: 640px) {
+  .room { grid-template-columns: 340px minmax(0, 1fr) 380px; }
+}
+
+/* Map markers and labels */
+/* MapLibre sets Arial on the whole map; names on it use the same face as the rest. */
+.maplibregl-map { font-family: var(--font-sans); }
+.maplibregl-marker { z-index: 1; }
+.maplibregl-marker.is-front { z-index: 3; }
+
+.storm-hatch {
+  display: none;
+  background: repeating-linear-gradient(135deg, rgb(217 164 65 / 0.5) 0 2px, transparent 2px 11px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .storm-hatch { display: block; }
+  .storm-canvas { display: none; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes settle {
+  from { background-color: var(--color-stone-50); }
+  to { background-color: transparent; }
+}
+.settle { animation: settle 1.4s ease-out; }
+
+@keyframes slide-in {
+  from { transform: translateX(16px); opacity: 0.4; }
+  to { transform: none; opacity: 1; }
+}
+.slide-in { animation: slide-in 200ms cubic-bezier(0.16, 1, 0.3, 1); }
+
+dialog::backdrop { background: rgb(20 30 60 / 0.45); }
+
+/* The incoming call on the phone page. */
+@keyframes ring-pulse {
+  from { transform: scale(1); opacity: 0.9; }
+  to { transform: scale(1.6); opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ring-pulse { animation: ring-pulse 1.4s ease-out infinite; }
+}
