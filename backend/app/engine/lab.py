@@ -6,8 +6,8 @@ storm_rota  the same, but a trip is also only started if it can finish clear of 
 jal_sakshi  the demo's own planner each morning (same programme and scheduler), paper checks, village calls
 
 What the numbers may be used for: JAL SAKSHI's fewer dry village-days come from the calls correcting the water
-estimate, not from the optimiser. The same planner taking every bill at its word does about as badly as a
-rota. The ablation figures are in data/eval.json, lab.cases.realistic.planner_no_calls.
+estimate far more than from the optimiser. The same planner taking every bill at its word does only a little
+better than a rota. The ablation figures are in data/eval.json, planner_no_calls under lab.cases.
 
 Simplifications, stated so they can be challenged:
 - The planner solves the linear relaxation of the live allocation, not the whole-number programme, so that

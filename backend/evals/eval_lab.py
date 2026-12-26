@@ -38,7 +38,9 @@ CASES = {
     "ideal": {a: (a, IDEAL) for a in ARMS},
     "automated_calls_30": {a: (a, {"completion": 0.30}) for a in ARMS},
     "only_perfect_paper": {a: (a, {"kinds": ("no_water",)}) for a in ARMS},
-    "exact_allocator": {"jal_sakshi": ("jal_sakshi", {"whole": True})},
+    # the whole-number planner that the live service runs; the rotas do not use a planner
+    "exact_allocator": {"jal_sakshi": ("jal_sakshi", {"whole": True}),
+                        "planner_no_calls": ("planner_only", {"whole": True})},
     "no_false_trips": {a: (a, {"false_rate": 0.0}) for a in ARMS},
 }
 
