@@ -1,0 +1,32 @@
+[project]
+name = "jal-sakshi"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.168.5",
+    "httpx>=0.29.0",
+    "numpy>=2.5.5",
+    "pydantic-settings>=2.16.4",
+    "python-multipart>=0.0.37",
+    "scikit-learn>=1.10.0",
+    "scipy>=1.18.1",
+    "uvicorn[standard]>=0.58.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pytest-xdist>=3.9.0",
+    "ruff>=0.17.8",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"

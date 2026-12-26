@@ -1,0 +1,299 @@
+{
+ "office": {
+  "id": "jaisalmer",
+  "name": "Jaisalmer",
+  "name_hi": "जैसलमेर",
+  "lat": 26.9117,
+  "lon": 70.9125
+ },
+ "wells": [
+  {
+   "id": "biramsar",
+   "name": "Baramsar",
+   "source": "Down To Earth, 12 Dec 2026",
+   "osm_id": 353054954,
+   "osm_name": "Biramsar",
+   "name_hi": "",
+   "lat": 27.0110077,
+   "lon": 70.8896953,
+   "osm_population": null
+  },
+  {
+   "id": "moolsagar",
+   "name": "Mulsagar",
+   "source": "Down To Earth, 12 Dec 2026",
+   "osm_id": 7307111612,
+   "osm_name": "Moolsagar",
+   "name_hi": "मूलसागर",
+   "lat": 26.9189705,
+   "lon": 70.8431375,
+   "osm_population": null
+  },
+  {
+   "id": "kuchhri",
+   "name": "Kuchhadi",
+   "source": "Down To Earth, 12 Dec 2026",
+   "osm_id": 353208946,
+   "osm_name": "Kuchhri",
+   "name_hi": "कुछडी",
+   "lat": 27.0740356,
+   "lon": 70.5613667,
+   "osm_population": null
+  }
+ ],
+ "villages": [
+  {
+   "id": "lanela",
+   "name": "Lanela",
+   "source": "OpenStreetMap",
+   "osm_id": 3309206543,
+   "osm_name": "Lanela",
+   "name_hi": "लाणेला",
+   "lat": 27.0836836,
+   "lon": 70.8184073,
+   "osm_population": null
+  },
+  {
+   "id": "mokla",
+   "name": "Mokla",
+   "source": "OpenStreetMap",
+   "osm_id": 353054957,
+   "osm_name": "Mokla",
+   "name_hi": "मोकला",
+   "lat": 27.1297532,
+   "lon": 70.7600918,
+   "osm_population": "188"
+  },
+  {
+   "id": "bhadasar",
+   "name": "Bhadasar",
+   "source": "OpenStreetMap",
+   "osm_id": 353054959,
+   "osm_name": "Bhadasar",
+   "name_hi": "भादासर",
+   "lat": 27.0981821,
+   "lon": 70.787366,
+   "osm_population": null
+  },
+  {
+   "id": "parewar",
+   "name": "Parewar",
+   "source": "OpenStreetMap",
+   "osm_id": 3309260168,
+   "osm_name": "Parewar",
+   "name_hi": "पारेवर",
+   "lat": 27.2656812,
+   "lon": 70.7423083,
+   "osm_population": null
+  },
+  {
+   "id": "bandha",
+   "name": "Bandha",
+   "source": "OpenStreetMap",
+   "osm_id": 7306960435,
+   "osm_name": "Bandha",
+   "name_hi": "बंधा",
+   "lat": 27.1789125,
+   "lon": 70.351274,
+   "osm_population": null
+  },
+  {
+   "id": "khuiyala",
+   "name": "Khuiyala",
+   "source": "OpenStreetMap",
+   "osm_id": 353985284,
+   "osm_name": "Khuiyala",
+   "name_hi": "खुईयाला",
+   "lat": 27.1476122,
+   "lon": 70.4264242,
+   "osm_population": null
+  },
+  {
+   "id": "siyambar",
+   "name": "Siyambar",
+   "source": "OpenStreetMap",
+   "osm_id": 353208952,
+   "osm_name": "Siyambar",
+   "name_hi": "सियाम्बर",
+   "lat": 27.0401564,
+   "lon": 70.4294302,
+   "osm_population": null
+  },
+  {
+   "id": "salkha",
+   "name": "Salkha",
+   "source": "OpenStreetMap",
+   "osm_id": 10141248091,
+   "osm_name": "Salkha",
+   "name_hi": "सलखा",
+   "lat": 26.9169233,
+   "lon": 70.5997968,
+   "osm_population": null
+  },
+  {
+   "id": "kanoi",
+   "name": "Kanoi",
+   "source": "OpenStreetMap",
+   "osm_id": 7306832691,
+   "osm_name": "Kanoi",
+   "name_hi": "कनोई",
+   "lat": 26.8773109,
+   "lon": 70.5799484,
+   "osm_population": null
+  },
+  {
+   "id": "damodara",
+   "name": "Domodra",
+   "source": "OpenStreetMap",
+   "osm_id": 7306832692,
+   "osm_name": "Damodara",
+   "name_hi": "दामोदरा",
+   "lat": 26.9051941,
+   "lon": 70.7192838,
+   "osm_population": null
+  },
+  {
+   "id": "sam",
+   "name": "Sam",
+   "source": "OpenStreetMap",
+   "osm_id": 245753518,
+   "osm_name": "Sam",
+   "name_hi": "सम",
+   "lat": 26.8283951,
+   "lon": 70.507509,
+   "osm_population": null
+  },
+  {
+   "id": "lodurva",
+   "name": "Lodurva",
+   "source": "OpenStreetMap",
+   "osm_id": 6718437834,
+   "osm_name": "Lodurva",
+   "name_hi": "लोद्रवा",
+   "lat": 26.9867019,
+   "lon": 70.804654,
+   "osm_population": null
+  },
+  {
+   "id": "hadda",
+   "name": "Hadda",
+   "source": "OpenStreetMap",
+   "osm_id": 3309206540,
+   "osm_name": "Hadda",
+   "name_hi": "हड्डा",
+   "lat": 27.0994425,
+   "lon": 71.0322859,
+   "osm_population": null
+  },
+  {
+   "id": "deega",
+   "name": "Deega",
+   "source": "OpenStreetMap",
+   "osm_id": 3309258160,
+   "osm_name": "Deega",
+   "name_hi": "डिग्गा",
+   "lat": 27.4078643,
+   "lon": 71.0051896,
+   "osm_population": null
+  },
+  {
+   "id": "ramgarh",
+   "name": "Ramgarh",
+   "source": "OpenStreetMap",
+   "osm_id": 245758509,
+   "osm_name": "Ramgarh",
+   "name_hi": "रामगढ",
+   "lat": 27.3729109,
+   "lon": 70.4966738,
+   "osm_population": "8200"
+  },
+  {
+   "id": "tejpala",
+   "name": "Tejpala",
+   "source": "OpenStreetMap",
+   "osm_id": 3309260203,
+   "osm_name": "Tejpala",
+   "name_hi": "तेजपाला",
+   "lat": 27.4145723,
+   "lon": 70.8185521,
+   "osm_population": null
+  },
+  {
+   "id": "boha",
+   "name": "Boha",
+   "source": "OpenStreetMap",
+   "osm_id": 3309258159,
+   "osm_name": "Boha",
+   "name_hi": "बोहा",
+   "lat": 27.2749177,
+   "lon": 70.9585829,
+   "osm_population": null
+  },
+  {
+   "id": "serawa",
+   "name": "Serawa",
+   "source": "OpenStreetMap",
+   "osm_id": 7306960410,
+   "osm_name": "Serawa",
+   "name_hi": "सेरावा",
+   "lat": 27.2153273,
+   "lon": 70.5997324,
+   "osm_population": null
+  },
+  {
+   "id": "changaniyon-ki-basti",
+   "name": "Changaniyon Ki Basti",
+   "source": "OpenStreetMap",
+   "osm_id": 8297926780,
+   "osm_name": "Changaniyon Ki Basti",
+   "name_hi": "चंगाणियों की बस्ती",
+   "lat": 26.8129065,
+   "lon": 70.3579044,
+   "osm_population": null
+  },
+  {
+   "id": "dhanwa",
+   "name": "Dhanwa",
+   "source": "OpenStreetMap",
+   "osm_id": 7310113056,
+   "osm_name": "Dhanwa",
+   "name_hi": "धनवां",
+   "lat": 26.8040969,
+   "lon": 70.9907555,
+   "osm_population": null
+  },
+  {
+   "id": "joga",
+   "name": "Joga",
+   "source": "OpenStreetMap",
+   "osm_id": 3309260162,
+   "osm_name": "Joga",
+   "name_hi": "जोगा",
+   "lat": 27.3172271,
+   "lon": 70.6346706,
+   "osm_population": null
+  },
+  {
+   "id": "khabha",
+   "name": "Khabha",
+   "source": "OpenStreetMap",
+   "osm_id": 7307085589,
+   "osm_name": "Khabha",
+   "name_hi": "खाभा",
+   "lat": 26.80967,
+   "lon": 70.6761861,
+   "osm_population": null
+  }
+ ],
+ "off_road": {
+  "id": "nibhiya",
+  "name": "Nibhiya",
+  "source": "OpenStreetMap",
+  "osm_id": 7307085588,
+  "osm_name": "Nibhiya",
+  "name_hi": "निभिया",
+  "lat": 26.79781,
+  "lon": 70.7057977,
+  "osm_population": null
+ }
+}
