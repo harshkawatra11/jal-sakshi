@@ -8,19 +8,19 @@ from .keywords import fill_level, yes_no
 THRESHOLD = 0.7
 KEYWORD_CONFIDENCE = 0.8  # word matching gives no probability; this only marks it as above the bar
 
-_ARRIVED = {
+ARRIVED_TEXT = {
     "yes": ("टैंकर आया", "the tanker came"),
     "no": ("टैंकर नहीं आया", "the tanker did not come"),
     "unsure": ("टैंकर आने का पक्का पता नहीं", "not sure if the tanker came"),
 }
-_FILL = {
+FILL_TEXT = {
     "full": ("टंकी पूरी भरी है", "the tank is full"),
     "half": ("टंकी आधी भरी है", "the tank is half full"),
     "little": ("टंकी में थोड़ा पानी है", "the tank has a little water"),
     "unknown": ("टंकी में कितना पानी है, यह पता नहीं", "the water level is not known"),
 }
-SUMMARIES = {(a, f): (f"{_ARRIVED[a][0]}, और {_FILL[f][0]}", f"{_ARRIVED[a][1]}, and {_FILL[f][1]}")
-             for a in _ARRIVED for f in _FILL}  # fmt: skip
+SUMMARIES = {(a, f): (f"{ARRIVED_TEXT[a][0]}, और {FILL_TEXT[f][0]}", f"{ARRIVED_TEXT[a][1]}, and {FILL_TEXT[f][1]}")
+             for a in ARRIVED_TEXT for f in FILL_TEXT}  # fmt: skip
 
 # Clip name to (Hindi, English). scripts/render_prompts.py turns each into web/public/voice/<name>.wav.
 LINES = {
