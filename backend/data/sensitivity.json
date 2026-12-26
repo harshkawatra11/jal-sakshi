@@ -1,0 +1,757 @@
+{
+ "settings": {
+  "base": {
+   "heat": 0,
+   "tankers": 8,
+   "storm_days": 2,
+   "false_rate": 0.1,
+   "completion": 0.48,
+   "wrong": 0.11
+  },
+  "seeds": [
+   101,
+   120
+  ],
+  "days": 14,
+  "planner": "part loads"
+ },
+ "sweep": {
+  "tankers": [
+   {
+    "value": 4,
+    "gain": 40.15,
+    "gain_ci": [
+     34.83,
+     45.47
+    ],
+    "seeds_better": 20,
+    "rota": {
+     "village_days_dry": 152.9,
+     "litres_per_tanker_hour": 1775.5,
+     "rupees_paid_undelivered": 62725.0,
+     "litres_over_limit": 0.0,
+     "rupees_held_honest": 0.0,
+     "bills": 346.5
+    },
+    "jal_sakshi": {
+     "village_days_dry": 112.8,
+     "litres_per_tanker_hour": 2463.1,
+     "rupees_paid_undelivered": 2767.5,
+     "litres_over_limit": 0.0,
+     "rupees_held_honest": 69805.0,
+     "bills": 343.8
+    }
+   },
+   {
+    "value": 6,
+    "gain": 29.5,
+    "gain_ci": [
+     25.3,
+     33.7
+    ],
+    "seeds_better": 20,
+    "rota": {
+     "village_days_dry": 91.0,
+     "litres_per_tanker_hour": 1611.0,
+     "rupees_paid_undelivered": 95877.5,
+     "litres_over_limit": 0.0,
+     "rupees_held_honest": 0.0,
+     "bills": 521.4
+    },
+    "jal_sakshi": {
+     "village_days_dry": 61.5,
+     "litres_per_tanker_hour": 2235.1,
+     "rupees_paid_undelivered": 3617.5,
+     "litres_over_limit": 0.0,
+     "rupees_held_honest": 98115.0,
+     "bills": 467.1
+    }
+   },
+   {
+    "value": 8,
+    "gain": 21.5,
+    "gain_ci": [
+     17.39,
+     25.61
+    ],
+    "seeds_better": 20,
+    "rota": {
+     "village_days_dry": 46.0,
+     "litres_per_tanker_hour": 1450.0,
+     "rupees_paid_undelivered": 129372.5,
+     "litres_over_limit": 123750.0,
+     "rupees_held_honest": 0.0,
+     "bills": 692.0
+    },
+    "jal_sakshi": {
+     "village_days_dry": 24.5,
+     "litres_per_tanker_hour": 2072.7,
+     "rupees_paid_undelivered": 5640.0,
+     "litres_over_limit": 0.0,
+     "rupees_held_honest": 127707.5,
+     "bills": 573.1
+    }
+   },
+   {
+    "value": 10,
+    "gain": 20.6,
+    "gain_ci": [
+     16.21,
+     24.99
+    ],
+    "seeds_better": 20,
+    "rota": {
+     "village_days_dry": 26.6,
+     "litres_per_tanker_hour": 1281.2,
+     "rupees_paid_undelivered": 158152.5,
+     "litres_over_limit": 368000.0,
+     "rupees_held_honest": 0.0,
+     "bills": 857.6
+    },
+    "jal_sakshi": {
+     "village_days_dry": 6.0,
+     "litres_per_tanker_hour": 2023.3,
+     "rupees_paid_undelivered": 5745.0,
+     "litres_over_limit": 0.0,
+     "rupees_held_honest": 140712.5,
+     "bills": 615.2
+    }
+   },
+   {
+    "value": 12,
+    "gain": 5.8,
+    "gain_ci": [
+     2.56,
+     9.04
+    ],
+    "seeds_better": 16,
+    "rota": {
+     "village_days_dry": 10.5,
+     "litres_per_tanker_hour": 1127.5,
+     "rupees_paid_undelivered": 193047.5,
+     "litres_over_limit": 1003500.0,
+     "rupees_held_honest": 0.0,
+     "bills": 1041.4
+    },
+    "jal_sakshi": {
+     "village_days_dry": 4.7,
+     "litres_per_tanker_hour": 2008.8,
+     "rupees_paid_undelivered": 5867.5,
+     "litres_over_limit": 0.0,
+     "rupees_held_honest": 145002.5,
+     "bills": 621.5
+    }
+   }
+  ],
+  "false_rate": [
+   {
+    "value": 0.0,
+    "gain": 25.3,
+    "gain_ci": [
+     21.18,
+     29.42
+    ],
+    "seeds_better": 20,
+    "rota": {
+     "village_days_dry": 34.8,
+     "litres_per_tanker_hour": 1528.2,
+     "rupees_paid_undelivered": 0.0,
+     "litres_over_limit": 217750.0,
+     "rupees_held_honest": 0.0,
+     "bills": 692.0
+    },
+    "jal_sakshi": {
+     "village_days_dry": 9.4,
+     "litres_per_tanker_hour": 2271.1,
+     "rupees_paid_undelivered": 0.0,
+     "litres_over_limit": 0.0,
+     "rupees_held_honest": 99172.5,
+     "bills": 543.8
+    }
+   },
+   {
+    "value": 0.05,
+    "gain": 24.1,
+    "gain_ci": [
+     20.47,
+     27.73
+    ],
+    "seeds_better": 20,
+    "rota": {
+     "village_days_dry": 39.8,
+     "litres_per_tanker_hour": 1493.5,
+     "rupees_paid_undelivered": 62047.5,
+     "litres_over_limit": 169250.0,
+     "rupees_held_honest": 0.0,
+     "bills": 692.0
+    },
+    "jal_sakshi": {
+     "village_days_dry": 15.7,
+     "litres_per_tanker_hour": 2170.8,
+     "rupees_paid_undelivered": 2332.5,
+     "litres_over_limit": 0.0,
+     "rupees_held_honest": 115870.0,
+     "bills": 560.3
+    }
+   },
+   {
+    "value": 0.1,
+    "gain": 21.5,
+    "gain_ci": [
+     17.39,
+     25.61
+    ],
+    "seeds_better": 20,
+    "rota": {
+     "village_days_dry": 46.0,
+     "litres_per_tanker_hour": 1450.0,
+     "rupees_paid_undelivered": 129372.5,
+     "litres_over_limit": 123750.0,
+     "rupees_held_honest": 0.0,
+     "bills": 692.0
+    },
+    "jal_sakshi": {
+     "village_days_dry": 24.5,
+     "litres_per_tanker_hour": 2072.7,
+     "rupees_paid_undelivered": 5640.0,
+     "litres_over_limit": 0.0,
+     "rupees_held_honest": 127707.5,
+     "bills": 573.1
+    }
+   },
+   {
+    "value": 0.2,
+    "gain": 17.8,
+    "gain_ci": [
+     14.28,
+     21.32
+    ],
+    "seeds_better": 20,
+    "rota": {
+     "village_days_dry": 62.0,
+     "litres_per_tanker_hour": 1352.7,
+     "rupees_paid_undelivered": 256697.5,
+     "litres_over_limit": 56250.0,
+     "rupees_held_honest": 0.0,
+     "bills": 692.0
+    },
+    "jal_sakshi": {
+     "village_days_dry": 44.1,
+     "litres_per_tanker_hour": 1891.8,
+     "rupees_paid_undelivered": 9922.5,
+     "litres_over_limit": 0.0,
+     "rupees_held_honest": 151440.0,
+     "bills": 591.9
+    }
+   },
+   {
+    "value": 0.3,
+    "gain": 14.25,
+    "gain_ci": [
+     10.69,
+     17.81
+    ],
+    "seeds_better": 19,
+    "rota": {
+     "village_days_dry": 84.2,
+     "litres_per_tanker_hour": 1230.7,
+     "rupees_paid_undelivered": 391215.0,
+     "litres_over_limit": 15000.0,
+     "rupees_held_honest": 0.0,
+     "bills": 692.0
+    },
+    "jal_sakshi": {
+     "village_days_dry": 69.9,
+     "litres_per_tanker_hour": 1690.0,
+     "rupees_paid_undelivered": 16467.5,
+     "litres_over_limit": 0.0,
+     "rupees_held_honest": 163687.5,
+     "bills": 610.7
+    }
+   }
+  ],
+  "completion": [
+   {
+    "value": 0.0,
+    "gain": 10.65,
+    "gain_ci": [
+     6.59,
+     14.71
+    ],
+    "seeds_better": 17,
+    "rota": {
+     "village_days_dry": 46.0,
+     "litres_per_tanker_hour": 1450.0,
+     "rupees_paid_undelivered": 129372.5,
+     "litres_over_limit": 123750.0,
+     "rupees_held_honest": 0.0,
+     "bills": 692.0
+    },
+    "jal_sakshi": {
+     "village_days_dry": 35.4,
+     "litres_per_tanker_hour": 2023.3,
+     "rupees_paid_undelivered": 19167.5,
+     "litres_over_limit": 0.0,
+     "rupees_held_honest": 152702.5,
+     "bills": 583.4
+    }
+   },
+   {
+    "value": 0.15,
+    "gain": 19.65,
+    "gain_ci": [
+     15.88,
+     23.42
+    ],
+    "seeds_better": 20,
+    "rota": {
+     "village_days_dry": 46.0,
+     "litres_per_tanker_hour": 1450.0,
+     "rupees_paid_undelivered": 129372.5,
+     "litres_over_limit": 123750.0,
+     "rupees_held_honest": 0.0,
+     "bills": 692.0
+    },
+    "jal_sakshi": {
+     "village_days_dry": 26.4,
+     "litres_per_tanker_hour": 2061.0,
+     "rupees_paid_undelivered": 11670.0,
+     "litres_over_limit": 0.0,
+     "rupees_held_honest": 145140.0,
+     "bills": 573.0
+    }
+   },
+   {
+    "value": 0.3,
+    "gain": 22.55,
+    "gain_ci": [
+     19.04,
+     26.06
+    ],
+    "seeds_better": 20,
+    "rota": {
+     "village_days_dry": 46.0,
+     "litres_per_tanker_hour": 1450.0,
+     "rupees_paid_undelivered": 129372.5,
+     "litres_over_limit": 123750.0,
+     "rupees_held_honest": 0.0,
+     "bills": 692.0
+    },
+    "jal_sakshi": {
+     "village_days_dry": 23.4,
+     "litres_per_tanker_hour": 2071.7,
+     "rupees_paid_undelivered": 8707.5,
+     "litres_over_limit": 0.0,
+     "rupees_held_honest": 139435.0,
+     "bills": 572.1
+    }
+   },
+   {
+    "value": 0.48,
+    "gain": 21.5,
+    "gain_ci": [
+     17.39,
+     25.61
+    ],
+    "seeds_better": 20,
+    "rota": {
+     "village_days_dry": 46.0,
+     "litres_per_tanker_hour": 1450.0,
+     "rupees_paid_undelivered": 129372.5,
+     "litres_over_limit": 123750.0,
+     "rupees_held_honest": 0.0,
+     "bills": 692.0
+    },
+    "jal_sakshi": {
+     "village_days_dry": 24.5,
+     "litres_per_tanker_hour": 2072.7,
+     "rupees_paid_undelivered": 5640.0,
+     "litres_over_limit": 0.0,
+     "rupees_held_honest": 127707.5,
+     "bills": 573.1
+    }
+   },
+   {
+    "value": 0.7,
+    "gain": 20.65,
+    "gain_ci": [
+     16.82,
+     24.48
+    ],
+    "seeds_better": 20,
+    "rota": {
+     "village_days_dry": 46.0,
+     "litres_per_tanker_hour": 1450.0,
+     "rupees_paid_undelivered": 129372.5,
+     "litres_over_limit": 123750.0,
+     "rupees_held_honest": 0.0,
+     "bills": 692.0
+    },
+    "jal_sakshi": {
+     "village_days_dry": 25.4,
+     "litres_per_tanker_hour": 2079.1,
+     "rupees_paid_undelivered": 4122.5,
+     "litres_over_limit": 0.0,
+     "rupees_held_honest": 125542.5,
+     "bills": 574.1
+    }
+   },
+   {
+    "value": 1.0,
+    "gain": 21.4,
+    "gain_ci": [
+     17.17,
+     25.63
+    ],
+    "seeds_better": 20,
+    "rota": {
+     "village_days_dry": 46.0,
+     "litres_per_tanker_hour": 1450.0,
+     "rupees_paid_undelivered": 129372.5,
+     "litres_over_limit": 123750.0,
+     "rupees_held_honest": 0.0,
+     "bills": 692.0
+    },
+    "jal_sakshi": {
+     "village_days_dry": 24.6,
+     "litres_per_tanker_hour": 2080.0,
+     "rupees_paid_undelivered": 4257.5,
+     "litres_over_limit": 0.0,
+     "rupees_held_honest": 122820.0,
+     "bills": 574.1
+    }
+   }
+  ],
+  "wrong": [
+   {
+    "value": 0.0,
+    "gain": 23.2,
+    "gain_ci": [
+     19.44,
+     26.96
+    ],
+    "seeds_better": 20,
+    "rota": {
+     "village_days_dry": 46.0,
+     "litres_per_tanker_hour": 1450.0,
+     "rupees_paid_undelivered": 129372.5,
+     "litres_over_limit": 123750.0,
+     "rupees_held_honest": 0.0,
+     "bills": 692.0
+    },
+    "jal_sakshi": {
+     "village_days_dry": 22.8,
+     "litres_per_tanker_hour": 2074.4,
+     "rupees_paid_undelivered": 2097.5,
+     "litres_over_limit": 0.0,
+     "rupees_held_honest": 34460.0,
+     "bills": 568.0
+    }
+   },
+   {
+    "value": 0.05,
+    "gain": 21.05,
+    "gain_ci": [
+     17.05,
+     25.05
+    ],
+    "seeds_better": 20,
+    "rota": {
+     "village_days_dry": 46.0,
+     "litres_per_tanker_hour": 1450.0,
+     "rupees_paid_undelivered": 129372.5,
+     "litres_over_limit": 123750.0,
+     "rupees_held_honest": 0.0,
+     "bills": 692.0
+    },
+    "jal_sakshi": {
+     "village_days_dry": 24.9,
+     "litres_per_tanker_hour": 2072.3,
+     "rupees_paid_undelivered": 2585.0,
+     "litres_over_limit": 0.0,
+     "rupees_held_honest": 77795.0,
+     "bills": 570.0
+    }
+   },
+   {
+    "value": 0.11,
+    "gain": 21.5,
+    "gain_ci": [
+     17.39,
+     25.61
+    ],
+    "seeds_better": 20,
+    "rota": {
+     "village_days_dry": 46.0,
+     "litres_per_tanker_hour": 1450.0,
+     "rupees_paid_undelivered": 129372.5,
+     "litres_over_limit": 123750.0,
+     "rupees_held_honest": 0.0,
+     "bills": 692.0
+    },
+    "jal_sakshi": {
+     "village_days_dry": 24.5,
+     "litres_per_tanker_hour": 2072.7,
+     "rupees_paid_undelivered": 5640.0,
+     "litres_over_limit": 0.0,
+     "rupees_held_honest": 127707.5,
+     "bills": 573.1
+    }
+   },
+   {
+    "value": 0.2,
+    "gain": 19.65,
+    "gain_ci": [
+     15.96,
+     23.34
+    ],
+    "seeds_better": 20,
+    "rota": {
+     "village_days_dry": 46.0,
+     "litres_per_tanker_hour": 1450.0,
+     "rupees_paid_undelivered": 129372.5,
+     "litres_over_limit": 123750.0,
+     "rupees_held_honest": 0.0,
+     "bills": 692.0
+    },
+    "jal_sakshi": {
+     "village_days_dry": 26.4,
+     "litres_per_tanker_hour": 2069.8,
+     "rupees_paid_undelivered": 7732.5,
+     "litres_over_limit": 0.0,
+     "rupees_held_honest": 202275.0,
+     "bills": 576.5
+    }
+   },
+   {
+    "value": 0.3,
+    "gain": 19.0,
+    "gain_ci": [
+     15.42,
+     22.58
+    ],
+    "seeds_better": 20,
+    "rota": {
+     "village_days_dry": 46.0,
+     "litres_per_tanker_hour": 1450.0,
+     "rupees_paid_undelivered": 129372.5,
+     "litres_over_limit": 123750.0,
+     "rupees_held_honest": 0.0,
+     "bills": 692.0
+    },
+    "jal_sakshi": {
+     "village_days_dry": 27.0,
+     "litres_per_tanker_hour": 2060.5,
+     "rupees_paid_undelivered": 10840.0,
+     "litres_over_limit": 0.0,
+     "rupees_held_honest": 286572.5,
+     "bills": 578.8
+    }
+   }
+  ],
+  "storm_days": [
+   {
+    "value": 0,
+    "gain": 33.1,
+    "gain_ci": [
+     29.48,
+     36.72
+    ],
+    "seeds_better": 20,
+    "rota": {
+     "village_days_dry": 36.8,
+     "litres_per_tanker_hour": 1520.0,
+     "rupees_paid_undelivered": 140310.0,
+     "litres_over_limit": 138500.0,
+     "rupees_held_honest": 0.0,
+     "bills": 756.0
+    },
+    "jal_sakshi": {
+     "village_days_dry": 3.6,
+     "litres_per_tanker_hour": 2032.1,
+     "rupees_paid_undelivered": 5755.0,
+     "litres_over_limit": 0.0,
+     "rupees_held_honest": 136077.5,
+     "bills": 612.5
+    }
+   },
+   {
+    "value": 1,
+    "gain": 29.3,
+    "gain_ci": [
+     26.06,
+     32.54
+    ],
+    "seeds_better": 20,
+    "rota": {
+     "village_days_dry": 41.4,
+     "litres_per_tanker_hour": 1486.0,
+     "rupees_paid_undelivered": 135982.5,
+     "litres_over_limit": 128750.0,
+     "rupees_held_honest": 0.0,
+     "bills": 725.0
+    },
+    "jal_sakshi": {
+     "village_days_dry": 12.1,
+     "litres_per_tanker_hour": 2049.6,
+     "rupees_paid_undelivered": 5610.0,
+     "litres_over_limit": 0.0,
+     "rupees_held_honest": 133552.5,
+     "bills": 594.6
+    }
+   },
+   {
+    "value": 2,
+    "gain": 21.5,
+    "gain_ci": [
+     17.39,
+     25.61
+    ],
+    "seeds_better": 20,
+    "rota": {
+     "village_days_dry": 46.0,
+     "litres_per_tanker_hour": 1450.0,
+     "rupees_paid_undelivered": 129372.5,
+     "litres_over_limit": 123750.0,
+     "rupees_held_honest": 0.0,
+     "bills": 692.0
+    },
+    "jal_sakshi": {
+     "village_days_dry": 24.5,
+     "litres_per_tanker_hour": 2072.7,
+     "rupees_paid_undelivered": 5640.0,
+     "litres_over_limit": 0.0,
+     "rupees_held_honest": 127707.5,
+     "bills": 573.1
+    }
+   },
+   {
+    "value": 3,
+    "gain": 14.0,
+    "gain_ci": [
+     8.72,
+     19.28
+    ],
+    "seeds_better": 17,
+    "rota": {
+     "village_days_dry": 52.6,
+     "litres_per_tanker_hour": 1411.7,
+     "rupees_paid_undelivered": 124605.0,
+     "litres_over_limit": 109750.0,
+     "rupees_held_honest": 0.0,
+     "bills": 659.8
+    },
+    "jal_sakshi": {
+     "village_days_dry": 38.6,
+     "litres_per_tanker_hour": 2097.8,
+     "rupees_paid_undelivered": 5055.0,
+     "litres_over_limit": 0.0,
+     "rupees_held_honest": 120130.0,
+     "bills": 547.1
+    }
+   },
+   {
+    "value": 5,
+    "gain": 4.1,
+    "gain_ci": [
+     -0.96,
+     9.16
+    ],
+    "seeds_better": 13,
+    "rota": {
+     "village_days_dry": 67.8,
+     "litres_per_tanker_hour": 1318.5,
+     "rupees_paid_undelivered": 110032.5,
+     "litres_over_limit": 90750.0,
+     "rupees_held_honest": 0.0,
+     "bills": 594.0
+    },
+    "jal_sakshi": {
+     "village_days_dry": 63.8,
+     "litres_per_tanker_hour": 2153.6,
+     "rupees_paid_undelivered": 4317.5,
+     "litres_over_limit": 0.0,
+     "rupees_held_honest": 106780.0,
+     "bills": 490.2
+    }
+   }
+  ],
+  "heat": [
+   {
+    "value": 0,
+    "gain": 21.5,
+    "gain_ci": [
+     17.39,
+     25.61
+    ],
+    "seeds_better": 20,
+    "rota": {
+     "village_days_dry": 46.0,
+     "litres_per_tanker_hour": 1450.0,
+     "rupees_paid_undelivered": 129372.5,
+     "litres_over_limit": 123750.0,
+     "rupees_held_honest": 0.0,
+     "bills": 692.0
+    },
+    "jal_sakshi": {
+     "village_days_dry": 24.5,
+     "litres_per_tanker_hour": 2072.7,
+     "rupees_paid_undelivered": 5640.0,
+     "litres_over_limit": 0.0,
+     "rupees_held_honest": 127707.5,
+     "bills": 573.1
+    }
+   },
+   {
+    "value": 2,
+    "gain": 22.55,
+    "gain_ci": [
+     18.95,
+     26.15
+    ],
+    "seeds_better": 20,
+    "rota": {
+     "village_days_dry": 52.6,
+     "litres_per_tanker_hour": 1472.0,
+     "rupees_paid_undelivered": 129372.5,
+     "litres_over_limit": 123750.0,
+     "rupees_held_honest": 0.0,
+     "bills": 692.0
+    },
+    "jal_sakshi": {
+     "village_days_dry": 30.1,
+     "litres_per_tanker_hour": 2086.2,
+     "rupees_paid_undelivered": 5022.5,
+     "litres_over_limit": 0.0,
+     "rupees_held_honest": 132562.5,
+     "bills": 581.0
+    }
+   },
+   {
+    "value": 5,
+    "gain": 22.75,
+    "gain_ci": [
+     18.22,
+     27.28
+    ],
+    "seeds_better": 20,
+    "rota": {
+     "village_days_dry": 62.4,
+     "litres_per_tanker_hour": 1502.5,
+     "rupees_paid_undelivered": 129372.5,
+     "litres_over_limit": 123750.0,
+     "rupees_held_honest": 0.0,
+     "bills": 692.0
+    },
+    "jal_sakshi": {
+     "village_days_dry": 39.6,
+     "litres_per_tanker_hour": 2112.1,
+     "rupees_paid_undelivered": 4997.5,
+     "litres_over_limit": 0.0,
+     "rupees_held_honest": 133050.0,
+     "bills": 592.5
+    }
+   }
+  ]
+ }
+}

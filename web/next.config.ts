@@ -16,7 +16,8 @@ export default function config(phase: string): NextConfig {
     // The QR codes in the deck point here, so the targets can change without redrawing them.
     async redirects() {
       return [
-        { source: "/video", destination: process.env.VIDEO_URL || "/", permanent: false },
+        // The site plays the film itself. Set VIDEO_URL to send people to another copy instead.
+        ...(process.env.VIDEO_URL ? [{ source: "/video", destination: process.env.VIDEO_URL, permanent: false }] : []),
         { source: "/research", destination: "/JalSakshi_Research_TeamIdeaForge.pdf", permanent: false },
       ];
     },

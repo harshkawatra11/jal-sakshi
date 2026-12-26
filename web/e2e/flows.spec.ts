@@ -64,3 +64,14 @@ test("the keyboard reaches the control room's plan and a bill's drawer", async (
   await page.keyboard.press("Escape");
   await expect(row).toBeFocused();
 });
+
+test("the video page has a film, captions and a way into the app", async ({ page, request }) => {
+  await page.goto("/video");
+  const film = page.locator("video");
+  await expect(film).toBeVisible();
+  // The film is over ten megabytes, so ask for its first bytes only.
+  const head = await request.get("/JalSakshi_Demo.mp4", { headers: { range: "bytes=0-99" } });
+  expect(head.status()).toBe(206);
+  expect((await request.get("/JalSakshi_Demo.vtt")).ok()).toBe(true);
+  await expect(page.getByRole("link", { name: "Open the control room" })).toBeVisible();
+});

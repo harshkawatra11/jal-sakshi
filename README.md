@@ -5,7 +5,8 @@
 Built by Team IdeaForge for Dunesday (IGDTUW), Track 2, Arrakis Pulse.
 
 - Live app: https://jalsakshi.vercel.app
-- Research dossier, 36 pages, 65 sources: https://jalsakshi.vercel.app/research
+- Demo video, three minutes: https://jalsakshi.vercel.app/video
+- Research dossier, 45 pages, 76 sources: https://jalsakshi.vercel.app/research
 
 ![Control room with the Lanela bill held after a resident said no tanker came](docs/control-room.png)
 
@@ -122,7 +123,7 @@ cd backend && uv run ruff check . && uv run pytest -q -n 4
 cd web && npm run lint && npm run typecheck && npm test && npm run e2e
 ```
 
-Repeat the results from `backend`: `uv run python evals/eval_checks.py`, and the same for `eval_lab`, `eval_dust` and `eval_voice`. They write to `backend/data/eval.json`.
+Repeat the results from `backend`: `uv run python evals/eval_checks.py`, and the same for `eval_lab`, `eval_dust` and `eval_voice`. They write to `backend/data/eval.json`. `eval_sensitivity` moves one assumption at a time and writes `backend/data/sensitivity.json`.
 
 ## Limits
 
