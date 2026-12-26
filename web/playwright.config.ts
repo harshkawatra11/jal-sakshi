@@ -1,7 +1,9 @@
 import { defineConfig } from "@playwright/test";
 
 const API = "http://localhost:8000";
-const WEB = "http://localhost:3000";
+const LOCAL = "http://localhost:3000";
+// Set BASE_URL to test a deployed site; nothing is started on this machine then.
+const WEB = process.env.BASE_URL || LOCAL;
 
 // Starts the service and a production build of the web app, unless they are already running.
 export default defineConfig({
@@ -10,7 +12,7 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   fullyParallel: true,
   use: { baseURL: WEB, viewport: { width: 1440, height: 900 }, trace: "retain-on-failure" },
-  webServer: [
+  webServer: process.env.BASE_URL ? undefined : [
     {
       command: "uv run uvicorn app.main:app --port 8000",
       cwd: "../backend",

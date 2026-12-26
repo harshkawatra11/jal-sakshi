@@ -13,6 +13,13 @@ export default function config(phase: string): NextConfig {
     agentRules: false,
     cacheComponents: true,
     partialPrefetching: true,
+    // The QR codes in the deck point here, so the targets can change without redrawing them.
+    async redirects() {
+      return [
+        { source: "/video", destination: process.env.VIDEO_URL || "/", permanent: false },
+        { source: "/research", destination: "/JalSakshi_Research_TeamIdeaForge.pdf", permanent: false },
+      ];
+    },
     turbopack: {
       rules: {
         "*.css": {
