@@ -14,7 +14,7 @@
 ![105B](https://img.shields.io/badge/Sarvam-105B-141E3C)
 ![Python](https://img.shields.io/badge/Python-3.12-2B4A9B)
 ![Next.js](https://img.shields.io/badge/Next.js-16-2B4A9B)
-![Backend tests](https://img.shields.io/badge/backend_tests-299_passing-0F7C86)
+![Backend tests](https://img.shields.io/badge/backend_tests-301_passing-0F7C86)
 ![Web tests](https://img.shields.io/badge/web_tests-24_unit,_6_end_to_end-0F7C86)
 [![Licence](https://img.shields.io/badge/licence-MIT-D9A441)](LICENSE)
 
@@ -305,8 +305,11 @@ A lying contact mostly hurts honest drivers. That is why a "no" can be checked w
 | Test | Right | Wrong | Asked again |
 |---|:---:|:---:|:---:|
 | 40 typed replies, Hindi and Hinglish | 30 | 0 | 10 |
+| 20 spoken replies, recorded on a phone | 18 | 0 | 2 |
 
-We changed two word rules after seeing these cases, so a fresh set would be a fairer test. No recorded human voices have been scored yet.
+In both sets, every reply that was asked again was an unclear one, where asking again is correct. We changed two word rules after seeing the typed cases. Nothing was changed for the spoken ones.
+
+The spoken test is small. One team member read lines we wrote, and the recordings did not pass through a telephone line. When Prism is switched off and the backup word list decides alone, the same 20 give 17 right, 1 wrong and 2 asked again. The wrong one is serious: "I can't say for sure" was taken as "no".
 
 ## What did not work
 
@@ -738,7 +741,7 @@ This is a break-even and says nothing about how many false trips exist. Talk tim
 | Tanker plan | 🟢 | 🟢 | 🟢 | 🔴 Simulated district |
 | Eight checks | 🟢 | 🟢 | 🟢 | 🔴 False trips we planted |
 | Village call, picture keys | 🟢 | 🟢 | 🟢 | 🔴 No resident has used it |
-| Village call, voice | 🟢 | 🟡 Typed replies | 🟢 | 🔴 No recorded voices scored yet |
+| Village call, voice | 🟢 | 🟡 40 typed, 20 spoken replies | 🟢 | 🔴 One speaker, no resident yet |
 | Telephone line | 🔴 | 🔴 | 🔴 | 🔴 The call runs in a browser |
 
 ## Run it
@@ -783,7 +786,7 @@ jal-sakshi/
 │   │   └── main.py
 │   ├── data/           roads, places, census, weather, airport reports, results
 │   ├── evals/          the scripts behind every number in Results
-│   └── tests/          299 tests
+│   └── tests/          301 tests
 ├── web/
 │   ├── src/app/        pages
 │   ├── src/components/ control room, map, phone call
@@ -832,7 +835,7 @@ cd web && npm run lint && npm run typecheck && npm test && npm run e2e
 
 | Suite | Count | What it covers |
 |---|:---:|---|
-| pytest | 299 | Engine, API, call script, assistant and data files. No test calls Sarvam |
+| pytest | 301 | Engine, API, call script, assistant and data files. No test calls Sarvam |
 | Vitest | 24 | WAV writing, call screen states, wording |
 | Playwright | 6 | Lanela bill to held with a second browser as the phone, plan and approve, lab, ledger, keyboard use, video page |
 
@@ -845,7 +848,8 @@ uv run python evals/eval_checks.py        # which check catches what
 uv run python evals/eval_lab.py           # 14 days, rota against ours, and timing
 uv run python evals/eval_dust.py          # gust rule against the model
 uv run python evals/eval_sensitivity.py   # one assumption at a time
-uv run python evals/eval_voice.py         # Hindi replies, needs a Sarvam key
+uv run python -m evals.eval_voice         # typed Hindi replies, needs a Sarvam key
+uv run python -m evals.eval_voice --cases evals/voice_spoken.json   # what Sarvam heard in the 20 recordings
 ```
 
 ### Deploy

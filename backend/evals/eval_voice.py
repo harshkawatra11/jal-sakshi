@@ -1,8 +1,9 @@
-"""Right, wrong and "asked again" on the arrival question. A wrong "no" is the worst error: target zero.
+"""Right, wrong and "asked again" for one reply. A wrong "no" to the arrival question is the worst error: target zero.
 
-    cd backend && uv run python -m evals.eval_voice [--words] [--out FILE]
+    cd backend && uv run python -m evals.eval_voice [--words] [--cases FILE] [--out FILE]
 
-A case is {"id", "expected": "yes"|"no"|"unsure", and "text" or "audio" (16 kHz mono WAV, path from evals/)}.
+A case is {"id", "expected", and "text" or "audio" (16 kHz mono WAV, path from evals/)}. "step" is the question
+being answered, "arrived" unless given. voice_spoken.json holds what Sarvam heard in 20 phone recordings.
 """
 import argparse
 import asyncio
@@ -18,6 +19,21 @@ from app.voice.turn import take_turn
 EVALS = Path(__file__).resolve().parent
 CASES = EVALS / "voice_cases.json"
 OUTCOMES = ("right", "wrong", "asked_again")
+
+
+def start_at(step: str) -> call.CallState:
+    """A call that has reached this question."""
+    if step == "confirm":
+        return call.CallState(step=step, arrived="yes", fill="half", clean="yes")
+    return call.CallState(step=step)
+
+
+def outcome_of(state: call.CallState, step: str) -> str:
+    if state.step == step:
+        return "asked_again"
+    if step == "confirm":
+        return "no" if state.restarted else "yes"
+    return getattr(state, step)
 
 
 def load_cases(path: Path) -> list[dict]:
@@ -45,7 +61,9 @@ class _Counted:
 
 async def run(cases: list[dict], client: Sarvam, use_prism: bool = True) -> dict:
     counted = _Counted(client, use_prism)
-    by_expected = {label: dict.fromkeys(OUTCOMES, 0) for label in ("yes", "no", "unsure")}
+    labels = ["yes", "no", "unsure"]
+    labels += sorted({case["expected"] for case in cases} - set(labels))
+    by_expected = {label: dict.fromkeys(OUTCOMES, 0) for label in labels}
     misses, skipped, wrong_no = [], 0, []
     for case in cases:
         audio = None
@@ -55,14 +73,15 @@ async def run(cases: list[dict], client: Sarvam, use_prism: bool = True) -> dict
                 skipped += 1
                 continue
             audio = path.read_bytes()
-        state = call.start()
+        step = case.get("step", "arrived")
+        state = start_at(step)
         await take_turn(state, counted, audio=audio, text=case.get("text"))
-        got = state.arrived if state.arrived in ("yes", "no") else "asked_again"
+        got = outcome_of(state, step)
         outcome = got if got == "asked_again" else ("right" if got == case["expected"] else "wrong")
         by_expected[case["expected"]][outcome] += 1
         heard = state.transcripts[0] if state.transcripts else ""
         row = {"id": case["id"], "heard": heard, "expected": case["expected"], "got": got}
-        if got == "no" and case["expected"] != "no":
+        if step == "arrived" and got == "no" and case["expected"] != "no":
             wrong_no.append(row)
         if outcome != "right":
             misses.append(row)

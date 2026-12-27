@@ -5,7 +5,7 @@ from pathlib import Path
 import httpx
 
 from app.voice.sarvam import Sarvam
-from evals.eval_voice import CASES, load_cases, run
+from evals.eval_voice import CASES, EVALS, load_cases, run
 
 NO_KEY = Sarvam(api_key="")
 
@@ -43,3 +43,24 @@ async def test_prism_failures_are_counted_not_hidden():
     client = Sarvam(api_key="k", transport=httpx.MockTransport(lambda r: httpx.Response(500)), retry_wait=0)
     result = await run([{"id": "1", "text": "नहीं आया", "expected": "no"}], client, use_prism=True)
     assert result["prism_failures"] == 1 and result["total"]["right"] == 1
+
+
+async def test_spoken_replies_are_scored_at_their_own_question():
+    cases = load_cases(EVALS / "voice_spoken.json")
+    assert Counter(c["step"] for c in cases) == {"arrived": 12, "fill": 4, "clean": 2, "confirm": 2}
+    expected = {c["text"]: c["expected"] for c in cases}
+
+    def agrees(request):
+        choice = expected[json.loads(request.content)["state"]["reply"]]
+        return httpx.Response(200, json={"answers": {n: {"probabilities": {choice: 1.0}} for n in ("forward", "reverse")}})
+
+    result = await run(cases, Sarvam(api_key="k", transport=httpx.MockTransport(agrees)), use_prism=True)
+    assert result["total"] == {"right": 18, "wrong": 0, "asked_again": 2}
+    assert [m["expected"] for m in result["misses"]] == ["unsure", "unsure"]
+
+
+async def test_a_wrong_reading_of_the_summary_is_counted():
+    client = Sarvam(api_key="k", transport=httpx.MockTransport(lambda r: httpx.Response(
+        200, json={"answers": {n: {"probabilities": {"no": 1.0}} for n in ("forward", "reverse")}})))  # fmt: skip
+    result = await run([{"id": "1", "step": "confirm", "text": "a", "expected": "yes"}], client, use_prism=True)
+    assert result["total"]["wrong"] == 1 and result["wrong_no"] == 0

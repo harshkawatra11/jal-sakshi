@@ -1,0 +1,22 @@
+[
+ {"id": "spoken-01", "step": "arrived", "text": "हाँ जी, सुबह ही आ गया था।", "expected": "yes"},
+ {"id": "spoken-02", "step": "arrived", "text": "थोड़ी देर पहले पानी डालकर गया।", "expected": "yes"},
+ {"id": "spoken-03", "step": "arrived", "text": "ना जी, आज तो नहीं आया।", "expected": "no"},
+ {"id": "spoken-04", "step": "arrived", "text": "नहीं, 2 दिन हो गए, कोई नहीं आया।", "expected": "no"},
+ {"id": "spoken-05", "step": "arrived", "text": "अरे, कार टैंकर तो आया ही नहीं।", "expected": "no"},
+ {"id": "spoken-06", "step": "arrived", "text": "मुझे पता नहीं, मैं अभी घर नहीं हूँ।", "expected": "unsure"},
+ {"id": "spoken-07", "step": "fill", "text": "पूरी भरी हुई है।", "expected": "full"},
+ {"id": "spoken-08", "step": "fill", "text": "बस थोड़ा सा बचा है नीचे।", "expected": "little"},
+ {"id": "spoken-09", "step": "clean", "text": "हाँ जी, पानी तो साफ़ है।", "expected": "yes"},
+ {"id": "spoken-10", "step": "confirm", "text": "हाँ, बिल्कुल सही है।", "expected": "yes"},
+ {"id": "spoken-11", "step": "arrived", "text": "हाँ आ गया, अभी खाली करके गया।", "expected": "yes"},
+ {"id": "spoken-12", "step": "arrived", "text": "जी दोपहर को आया था।", "expected": "yes"},
+ {"id": "spoken-13", "step": "arrived", "text": "नहीं, हम तो सुबह से बैठे हैं।", "expected": "no"},
+ {"id": "spoken-14", "step": "arrived", "text": "आज नहीं आया, कल आया था।", "expected": "no"},
+ {"id": "spoken-15", "step": "arrived", "text": "ना जी, अभी तक तो नहीं।", "expected": "no"},
+ {"id": "spoken-16", "step": "arrived", "text": "पक्का नहीं कह सकता, एक बार पड़ोस में पूछ लो।", "expected": "unsure"},
+ {"id": "spoken-17", "step": "fill", "text": "आधी के आसपास होगी।", "expected": "half"},
+ {"id": "spoken-18", "step": "fill", "text": "बहुत कम है, खत्म होने वाला है।", "expected": "little"},
+ {"id": "spoken-19", "step": "clean", "text": "नहीं, पानी में मिट्टी आ रही है थोड़ी।", "expected": "no"},
+ {"id": "spoken-20", "step": "confirm", "text": "नहीं, आपने गलत सुना।", "expected": "no"}
+]
