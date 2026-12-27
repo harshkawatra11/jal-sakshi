@@ -149,6 +149,9 @@ flowchart LR
   K --> H["6 Pay or hold<br/>engineer has the last word"]
   K -. "tank level heard on the call" .-> W
   H -. "held water is not counted" .-> W
+  H ~~~ Z["........................"]
+  classDef gap fill:transparent,stroke:transparent,color:transparent
+  class Z gap
   classDef sys fill:#E9EEFA,stroke:#2B4A9B,color:#141E3C
   classDef person fill:#FBF0D6,stroke:#D9A441,color:#141E3C
   classDef voice fill:#DDF1F2,stroke:#0F7C86,color:#141E3C
@@ -321,6 +324,7 @@ We changed two word rules after seeing these cases, so a fresh set would be a fa
 ## Architecture
 
 ```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 340}}}%%
 flowchart TB
   ENG["Engineer's laptop"] --> WEB
   VIL["Resident's phone"] --> WEB
@@ -881,6 +885,9 @@ flowchart LR
   D -- no --> E["Stop"]
   D -- yes --> F["Holds switched on<br/>with a time limit to settle each one"]
   F --> G["Last ledger hash<br/>published every day"]
+  G ~~~ Z["........................"]
+  classDef gap fill:transparent,stroke:transparent,color:transparent
+  class Z gap
 ```
 
 ## Further reading
