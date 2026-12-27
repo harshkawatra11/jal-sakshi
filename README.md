@@ -859,7 +859,7 @@ gcloud run deploy jal-sakshi-api --source backend --region asia-south1 \
   --set-env-vars WEB_ORIGIN=https://<your-web-address>
 ```
 
-On Vercel, set the root folder to `web` and `NEXT_PUBLIC_API_URL` to the address Cloud Run prints.
+On Vercel, set the root folder to `web` and `NEXT_PUBLIC_API_URL` to the address Cloud Run prints. Each push to `main` then builds and publishes the web app.
 
 ## Limits
 
