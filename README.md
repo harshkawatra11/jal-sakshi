@@ -141,7 +141,7 @@ There is evidence that checking by phone works. In Telangana, officials were tol
 ## The loop
 
 ```mermaid
-flowchart LR
+flowchart TB
   W["1 Warn<br/>water left, by village"] --> P["2 Plan<br/>well, tanker, road, hour"]
   P --> A["3 Approve<br/>engineer reads the reason"]
   A --> D["4 Deliver<br/>trip is logged"]
@@ -149,9 +149,6 @@ flowchart LR
   K --> H["6 Pay or hold<br/>engineer has the last word"]
   K -. "tank level heard on the call" .-> W
   H -. "held water is not counted" .-> W
-  H ~~~ Z["........................"]
-  classDef gap fill:transparent,stroke:transparent,color:transparent
-  class Z gap
   classDef sys fill:#E9EEFA,stroke:#2B4A9B,color:#141E3C
   classDef person fill:#FBF0D6,stroke:#D9A441,color:#141E3C
   classDef voice fill:#DDF1F2,stroke:#0F7C86,color:#141E3C
