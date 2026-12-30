@@ -230,3 +230,13 @@ def test_reason_is_the_one_that_decided(status, decision, code, says):
     snap["bills"][bill_id] = bill | {"status": status, "decision": decision, "checks": checks, "why": "A resident said no."}
     _, said = assistant.explain_bill(snap, bill_id)
     assert says in said["en"]
+
+
+def test_in_the_console_it_counts_the_same_dry_villages_as_the_overview():
+    from app.api.desk import Desk
+
+    desk = Desk(seed=1, mode="storm", console=True)
+    likely = [v for v in desk.ops.view()["villages"].values() if v["p_dry_48h"] >= 0.5]
+    facts, said = assistant.list_shortages(assistant.snapshot(desk.world, desk.ops))
+    assert int(facts[1]["value"]) == len(likely) == 9 and said["en"].startswith("9 villages")
+    assert "Tejpala (34 hours)" in said["en"], "whole hours, as on the screens"

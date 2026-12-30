@@ -277,7 +277,7 @@ async def ask(sid: str, request: Request) -> dict:
 
     def copy():
         with store(request).use(sid) as locked:
-            return assistant.snapshot(locked.world)
+            return assistant.snapshot(locked.world, locked.ops)
 
     snap = await run_in_threadpool(copy)
     return await assistant.ask(snap, _voice(request, desk, reply), **reply)

@@ -20,8 +20,8 @@ TOP = 5
 DEVANAGARI = re.compile(r"[\u0900-\u097f]")
 
 
-def snapshot(world) -> dict:
-    """Everything a question can be about, as plain public data."""
+def snapshot(world, ops=None) -> dict:
+    """Everything a question can be about, as plain public data. In the console the forecast on the screens is used."""
     state = world.state()
     keep = ("id", "name", "name_hi", "people", "capacity_l", "level_l", "hours_left", "p_dry_48h", "asked_h_ago")
     off = public(world.off_road)
@@ -36,10 +36,16 @@ def snapshot(world) -> dict:
     planned = [
         {k: t[k] for k in ("village_id", "tanker_id", "depart_h", "litres", "approved")} for t in state["planned"]
     ]
+    villages = [{k: v[k] for k in keep} for v in state["villages"]]
+    if ops:
+        forecast = ops._forecasts()[0]
+        for v in villages:
+            v["p_dry_48h"] = forecast.summary(v["id"])["p_dry_48h"]
+            v["likely_dry_48h"] = v["p_dry_48h"] >= 0.5  # the same line the overview draws
     return {
         "now_h": state["now_h"],
         "day0": state["day0"],
-        "villages": [{k: v[k] for k in keep} for v in state["villages"]],
+        "villages": villages,
         "off_road": {off["id"]: names[off["id"]]},
         "names": names,
         "bills": bills,
@@ -239,10 +245,13 @@ def _say(hi: str, hinglish: str, en: str) -> dict:
 
 
 def list_shortages(snap: dict, hours: int = 48) -> tuple[list, dict]:
-    short = sorted((v for v in snap["villages"] if v["hours_left"] <= hours), key=lambda v: v["hours_left"])
+    def runs_out(v):
+        return v["likely_dry_48h"] if hours == 48 and "likely_dry_48h" in v else v["hours_left"] <= hours
+
+    short = sorted(filter(runs_out, snap["villages"]), key=lambda v: v["hours_left"])
     facts = [_fact("Window in hours", hours), _fact("Villages running out", len(short))]
     facts += [
-        _fact(f"{v['name']} ({v['name_hi']}), hours of water left", f"{v['hours_left']:.0f}") for v in short[:TOP]
+        _fact(f"{v['name']} ({v['name_hi']}), hours of water left", f"{int(v['hours_left'])}") for v in short[:TOP]
     ]
     if not short:
         return facts, _say(
@@ -251,7 +260,7 @@ def list_shortages(snap: dict, hours: int = 48) -> tuple[list, dict]:
             f"No village is expected to run out in the next {hours} hours.",
         )
     def first(lang, unit):
-        return ", ".join(f"{_place(snap, v['id'], lang)} ({v['hours_left']:.0f} {unit})" for v in short[:3])
+        return ", ".join(f"{_place(snap, v['id'], lang)} ({int(v['hours_left'])} {unit})" for v in short[:3])
     n = len(short)
     return facts, _say(
         f"{n} {'गाँव' if n == 1 else 'गाँवों'} का पानी {hours} घंटों में खत्म हो सकता है। सबसे पहले: {first('hi', 'घंटे')}।",
@@ -271,7 +280,7 @@ def village_status(snap: dict, vid: str) -> tuple[list, dict]:
             f"No mapped road reaches {name}, so it is not in the plan.",
         )
     v = next(v for v in snap["villages"] if v["id"] == vid)
-    hours, chance = f"{v['hours_left']:.0f}", f"{min(99, 100 * v['p_dry_48h']):.0f}"
+    hours, chance = f"{int(v['hours_left'])}", f"{min(99, 100 * v['p_dry_48h']):.0f}"
     facts = [
         head,
         _fact("Hours of water left", hours),

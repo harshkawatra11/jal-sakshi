@@ -15,7 +15,7 @@
 ![Python](https://img.shields.io/badge/Python-3.12-2B4A9B)
 ![Next.js](https://img.shields.io/badge/Next.js-16-2B4A9B)
 ![PostGIS](https://img.shields.io/badge/PostgreSQL_+_PostGIS-tested-2B4A9B)
-![Backend tests](https://img.shields.io/badge/backend_tests-355_passing-0F7C86)
+![Backend tests](https://img.shields.io/badge/backend_tests-356_passing-0F7C86)
 ![Web tests](https://img.shields.io/badge/web_tests-26_unit,_13_end_to_end-0F7C86)
 [![Licence](https://img.shields.io/badge/licence-MIT-D9A441)](LICENSE)
 
@@ -863,7 +863,7 @@ jal-sakshi/
 │   ├── migrations/     Alembic
 │   ├── data/           roads, places, census, weather, airport reports, results
 │   ├── evals/          the scripts behind every number in Results
-│   └── tests/          356 tests
+│   └── tests/          357 tests
 ├── web/
 │   ├── src/app/        pages
 │   ├── src/components/ six screens, map, charts, phone call
@@ -932,7 +932,7 @@ cd web && npm run lint && npm run typecheck && npm test && npm run e2e
 
 | Suite | Count | What it covers |
 |---|:---:|---|
-| pytest | 356 | Engine, planner, replanning, simulation, database replay, API, call script, assistant. No test calls Sarvam. One needs PostgreSQL and is skipped without it |
+| pytest | 357 | Engine, planner, replanning, simulation, database replay, API, call script, assistant. No test calls Sarvam. One needs PostgreSQL and is skipped without it |
 | Vitest | 26 | WAV writing, call screen states, chart maths, wording |
 | Playwright | 13 | The whole demo path with a second browser as the phone, all six screens, and no scrolling or cut text at four screen sizes |
 
