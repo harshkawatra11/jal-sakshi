@@ -1,15 +1,17 @@
 "use client";
 
-import Link from "next/link";
 import { useRef, useState } from "react";
 
+/** The same film on Google Drive, for anyone the player here does not work for. */
+const DRIVE = "https://drive.google.com/file/d/1tQjIwqgQbdh8g827Wn9SpzL3jx7esTTz/view?usp=sharing";
+
 const PARTS: [number, string, string][] = [
-  [0, "The problem", "What a tanker costs, and why a paper trip is hard to trust"],
-  [32, "The control room", "Hours of water left, a plan around the wind, and an approval"],
-  [57, "The bills", "One that fails on paper, and one that looks fine"],
-  [74, "The call", "The village answers in Hindi or by picture"],
-  [104, "What the answer changed", "A payment held and a tank level corrected"],
-  [130, "Tests and limits", "What was measured, and where it gets weaker"],
+  [0, "The problem", "What a trip costs, and what the engineer cannot see"],
+  [17, "The console", "Hours of water left in 22 villages, and what is simulated"],
+  [43, "Predict and allocate", "A forecast for 72 hours, and a plan of 131 trips"],
+  [69, "A well drops", "16 trips change, 115 stay, and the engineer approves"],
+  [84, "The village call", "A perfect bill, and a resident who says no in Hindi"],
+  [122, "Results", "A bad day tested first, and 46 dry village-days down to 11"],
 ];
 const stamp = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
@@ -35,7 +37,7 @@ export function Film() {
       <div>
         <h1 className="text-[32px] font-semibold leading-9 tracking-[-0.02em]">Demo video</h1>
         <p className="mt-2 text-body text-ink-500">
-          Just under three minutes, with English captions in the picture. The fleet, the bills and the false trips on screen are simulated.
+          Two and a half minutes, with English captions in the picture. The roads, villages and prices are real. The tanks, tankers and bills are simulated.
         </p>
         <ol className="mt-4 border-b border-line">
           {PARTS.map(([s, name, what], i) => (
@@ -59,17 +61,15 @@ export function Film() {
             </li>
           ))}
         </ol>
-        <p className="mt-3 text-note text-ink-500">
-          The film was made on the version before this console, so its screens and its figure of 27 dry village-days are older than the ones on this site.
-        </p>
         <div className="mt-4 flex flex-wrap gap-2.5">
-          <Link href="/control" className="btn btn-primary btn-lg">
-            Open the console
-          </Link>
-          <a href="/research" className="btn btn-quiet btn-lg">
+          <a href={DRIVE} target="_blank" rel="noopener" className="btn btn-primary btn-lg">
+            Open in Google Drive
+          </a>
+          <a href="/research" target="_blank" rel="noopener" className="btn btn-quiet btn-lg">
             Research (PDF)
           </a>
         </div>
+        <p className="mt-2.5 text-note text-ink-500">If the film does not play here, watch it on Google Drive. No sign-in is needed.</p>
       </div>
     </div>
   );

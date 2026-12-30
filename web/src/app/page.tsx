@@ -93,7 +93,7 @@ export default function Landing() {
           <h2 id="loop" className="sr-only">
             How it works
           </h2>
-          <div className="min-h-[190px] flex-1 overflow-hidden max-sm:h-[190px] max-sm:flex-none">
+          <div className="flex min-h-[190px] flex-1 justify-center overflow-hidden bg-indigo-50 max-sm:h-[190px] max-sm:flex-none">
             <Scene />
           </div>
           <ol className="grid border-t border-line sm:grid-cols-3 lg:grid-cols-6 lg:divide-x lg:divide-line">

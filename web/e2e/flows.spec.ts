@@ -100,20 +100,23 @@ test("the keyboard opens a bill and comes back to it", async ({ page }) => {
   await expect(row).toBeFocused();
 });
 
-test("the video page has a film, captions and a way into the app", async ({ page, request }) => {
+test("the video page has a film, captions and a copy on Google Drive", async ({ page, request }) => {
   await page.goto("/video");
   await expect(page.locator("video")).toBeVisible();
   // The film is over ten megabytes, so ask for its first bytes only.
   const head = await request.get("/JalSakshi_Demo.mp4", { headers: { range: "bytes=0-99" } });
   expect(head.status()).toBe(206);
   expect((await request.get("/JalSakshi_Demo.vtt")).ok()).toBe(true);
-  await expect(page.getByRole("link", { name: "Open the console" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open in Google Drive" })).toHaveAttribute("href", /^https:\/\/drive\.google\.com\/file\/d\/[\w-]{20,}\/view/);
 });
 
 test("the research link opens the dossier, and the home page starts a call", async ({ page, request }) => {
   const pdf = await request.get("/research", { headers: { range: "bytes=0-99" } });
   expect(pdf.headers()["content-type"]).toContain("pdf");
   await page.goto("/");
+  // A PDF opens beside the site, so the reader never loses the page they were on.
+  const [tab] = await Promise.all([page.waitForEvent("popup"), page.getByRole("link", { name: "Research", exact: true }).click()]);
+  await tab.close();
   await page.getByRole("button", { name: "Take a village call" }).click();
   await expect(page.getByRole("button", { name: /Answer the call/ })).toBeVisible();
 });

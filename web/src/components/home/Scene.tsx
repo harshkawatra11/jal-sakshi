@@ -8,7 +8,9 @@ const line = (f: (x: number) => number, from = 0, to = W, step = 24) => {
   for (let x = from; x <= to; x += step) out.push(`${x.toFixed(0)} ${f(x).toFixed(1)}`);
   return `M${out.join("L")}`;
 };
-const fill = (f: (x: number) => number) => `${line(f)}L${W} ${H}L0 ${H}Z`;
+// The ground runs past both ends, so a wide and short window shows more desert and never cuts the top off.
+const PAST = 720;
+const fill = (f: (x: number) => number) => `${line(f, -PAST, W + PAST)}L${W + PAST} ${H}L${-PAST} ${H}Z`;
 const at = (x: number) => (ground(x) - 1).toFixed(1);
 const ROAD = line((x) => ground(x) - 1, 648, 1248);
 const ROUND = `C1040 ${(ground(1040) - 58).toFixed(1)} 1128 ${(ground(1128) - 58).toFixed(1)} 1152 ${at(1152)}`;
@@ -74,7 +76,7 @@ export function Scene() {
   const desk = ground(840);
   const last = ground(1320);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" role="img" aria-label="A cut through the desert near Jaisalmer. A village tank under the sand runs low, a forecast sees it, a tubewell fills a tanker, an engineer approves, the tanker goes round a closed road, and the village says on the phone that the water came." className="block size-full bg-indigo-50">
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax meet" role="img" aria-label="A cut through the desert near Jaisalmer. A village tank under the sand runs low, a forecast sees it, a tubewell fills a tanker, an engineer approves, the tanker goes round a closed road, and the village says on the phone that the water came." className="block size-full min-w-[960px] shrink-0 overflow-visible">
       <circle cx={214} cy={44} r={19} fill="#d9a441" />
       <path d={fill((x) => ground(x) - 26 - 14 * Math.sin(x / 120 + 2))} fill="#f8edd3" />
       <path d={fill((x) => ground(x) - 9 - 9 * Math.sin(x / 95 + 4))} fill="#f3e0b8" />

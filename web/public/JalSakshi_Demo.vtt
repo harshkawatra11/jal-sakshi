@@ -1,139 +1,106 @@
 WEBVTT
 
-00:00.300 --> 00:03.510
-In villages near Baramsar, in Jaisalmer district,
+00:00:00.120 --> 00:00:05.240
+In the villages of Jaisalmer that run short of water, it comes by tanker.
 
-00:03.510 --> 00:08.220
-one tanker of water costs ₹1,500 to ₹2,500.
+00:00:05.240 --> 00:00:08.790
+One trip can cost ₹2,500.
 
-00:09.020 --> 00:11.010
-In Theog, in Himachal Pradesh,
+00:00:09.440 --> 00:00:13.720
+The engineer has no single view of the water left,
 
-00:11.010 --> 00:17.030
-a vigilance FIR says ₹1.13 crore was released without proper checks.
+00:00:13.720 --> 00:00:16.950
+the tankers on the road, and what has actually arrived.
 
-00:17.030 --> 00:20.670
-Some bills carried the numbers of motorcycles and cars.
+00:00:17.400 --> 00:00:19.720
+JAL SAKSHI is that view.
 
-00:20.670 --> 00:23.180
-The case has not been proven in court.
+00:00:19.720 --> 00:00:22.830
+It is an AI operations console for district water.
 
-00:23.680 --> 00:28.860
-JAL SAKSHI warns before a desert village runs dry, sends a tanker around the storm,
+00:00:23.420 --> 00:00:28.000
+The roads, villages and prices that you see are real.
 
-00:28.860 --> 00:32.159
-then phones the village to check that the water came.
+00:00:28.000 --> 00:00:32.960
+The tanks, tankers and bills you see are simulated.
 
-00:32.509 --> 00:34.390
-This is the live control room.
+00:00:33.430 --> 00:00:37.950
+It is 5 in the evening. Lanela has 19 hours of water left,
 
-00:34.390 --> 00:36.400
-The roads and villages are real,
+00:00:37.950 --> 00:00:42.570
+and 9 villages will probably run dry within 2 days.
 
-00:36.400 --> 00:40.350
-and the wind is modelled from a week when storms were reported.
+00:00:43.020 --> 00:00:47.520
+The forecast looks 72 hours ahead for all 22 villages,
 
-00:40.350 --> 00:43.550
-The tanks, the tankers and the bills are simulated.
+00:00:47.520 --> 00:00:51.010
+and shows how sure it is.
 
-00:43.550 --> 00:46.430
-Lanela has about 19 hours of water left.
+00:00:51.470 --> 00:00:56.750
+For each village it suggests a well, the tanker, the road, the hour,
 
-00:46.980 --> 00:48.950
-The engineer asks for a plan.
+00:00:56.750 --> 00:00:58.900
+and gives its reasons.
 
-00:48.950 --> 00:53.770
-Trips are placed around the windy hours, and each one gives its reason.
+00:00:59.350 --> 00:01:02.430
+The full plan is 131 trips.
 
-00:53.770 --> 00:56.820
-Nothing moves until the engineer approves it.
+00:01:02.430 --> 00:01:06.330
+It takes the shortage from 183,000 litres to zero,
 
-00:57.370 --> 00:58.310
-Now the bills.
+00:01:06.330 --> 00:01:08.290
+and the engineer approves it.
 
-00:58.310 --> 01:03.930
-This vehicle is registered as a motorcycle, so its bill is already held for a check.
+00:01:09.240 --> 00:01:14.090
+Now something breaks. The Baramsar well can give only 40% of its limit.
 
-01:04.489 --> 01:08.070
-This one, Baramsar to Lanela, looks fine on paper.
+00:01:14.850 --> 00:01:19.670
+The console finds the 16 trips that are affected, and leaves the 115 alone.
 
-01:08.070 --> 01:11.010
-The vehicle is a tanker, the road exists,
+00:01:20.120 --> 00:01:23.100
+The engineer sees what changes, and approves plan two.
 
-01:11.010 --> 01:14.440
-the time is possible, and the well meter agrees.
+00:01:24.150 --> 00:01:28.040
+After a trip, a bill arrives. On paper, it looks perfect.
 
-01:14.440 --> 01:16.090
-So we call the village.
+00:01:28.900 --> 00:01:33.990
+So JAL SAKSHI phones the village, and asks in Hindi if the water came.
 
-01:19.230 --> 01:22.670
-The resident can speak in Hindi, or press a picture.
+00:01:34.570 --> 00:01:39.930
+Hindi: Hello, this is JAL SAKSHI. Did a water tanker come to your village today?
 
-01:23.300 --> 01:28.700
-Hello, this is JAL SAKSHI. Did a water tanker come to your village today?
+00:01:41.010 --> 00:01:45.170
+Hindi: How much water is in the village tank now: full, half or a little?
 
-01:31.340 --> 01:35.540
-How much water is in the village tank now: full, half or a little?
+00:01:46.200 --> 00:01:50.600
+Hindi: You said: the tanker did not come, and the tank has a little water. Is that right?
 
-01:36.400 --> 01:40.800
-You said: the tanker did not come, and the tank has a little water. Is that right?
+00:01:51.490 --> 00:01:53.970
+Hindi: Thank you. Your answer is recorded.
 
-01:41.530 --> 01:44.030
-Thank you. Your answer is recorded.
+00:01:54.620 --> 00:01:56.620
+The answer is no. The payment is held,
 
-01:44.170 --> 01:46.680
-The bill is now held, with the reason.
+00:01:56.620 --> 00:02:00.810
+and the forecast for Lanela drops from 19 hours to 14.
 
-01:46.680 --> 01:51.040
-And the estimate for Lanela drops from 19 hours to 14.
+00:02:02.080 --> 00:02:06.130
+The engineer can also test a bad day first, on a copy of the district.
 
-01:51.040 --> 01:56.330
-The same answer held a payment and corrected a water level that nobody measures.
+00:02:07.090 --> 00:02:13.070
+Over two simulated weeks, a fixed rota left villages dry on 46 village-days.
 
-01:57.480 --> 02:01.530
-Sarvam turns the speech into text, and helps read the answer.
+00:02:13.070 --> 00:02:14.930
+With JAL SAKSHI, it was 11.
 
-02:01.530 --> 02:06.510
-The water estimate, the routes and the eight bill checks are ordinary code.
+00:02:15.830 --> 00:02:19.310
+An engineer approves each plan and settles every doubtful bill,
 
-02:06.510 --> 02:10.360
-A person approves every trip, and can overrule every hold.
+00:02:19.310 --> 00:02:21.770
+and each decision is sealed in a ledger.
 
-02:10.860 --> 02:13.240
-We tested it on simulated districts.
+00:02:22.230 --> 00:02:27.230
+Sense, predict, allocate, approve, adapt, and learn.
 
-02:13.240 --> 02:19.110
-Over 14 days, dry village-days fell from 46 on a fixed rota to 27.
-
-02:19.110 --> 02:24.120
-Paper checks alone caught 34% of the false trips we planted.
-
-02:24.120 --> 02:27.420
-With the village call, it was 95%.
-
-02:27.920 --> 02:28.850
-It has limits.
-
-02:28.850 --> 02:32.590
-About one honest bill in eight still waits for a person.
-
-02:32.590 --> 02:34.990
-It gets weaker when nobody picks up.
-
-02:34.990 --> 02:39.520
-And today the call runs in a phone browser, not on a telephone line.
-
-02:40.020 --> 02:45.970
-At ₹20 a check, stopping one false trip in a hundred pays for the service.
-
-02:45.970 --> 02:49.300
-That is a break-even, not an estimate of fraud.
-
-02:49.800 --> 02:50.560
-JAL SAKSHI.
-
-02:50.560 --> 02:53.240
-The village is asked if the water came.
-
-02:53.240 --> 02:54.760
-Then the bill is paid.
+00:02:27.230 --> 00:02:29.850
+This is JAL SAKSHI, by Team IdeaForge.

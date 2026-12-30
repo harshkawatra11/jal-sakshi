@@ -5,7 +5,7 @@
 *जल साक्षी: the water witness. An operations console for a district that sends drinking water to its villages by tanker. It forecasts who runs short, plans three days of trips, changes the plan when something breaks, and asks the village whether the water came.*
 
 [![Live app](https://img.shields.io/badge/LIVE_APP-jalsakshi.vercel.app-2B4A9B?style=for-the-badge)](https://jalsakshi.vercel.app)
-[![Demo video](https://img.shields.io/badge/DEMO_VIDEO-3_minutes-A62B32?style=for-the-badge)](https://jalsakshi.vercel.app/video)
+[![Demo video](https://img.shields.io/badge/DEMO_VIDEO-2_min_33_s-A62B32?style=for-the-badge)](https://jalsakshi.vercel.app/video)
 [![Research](https://img.shields.io/badge/RESEARCH-50_pages,_76_sources-0F7C86?style=for-the-badge)](https://jalsakshi.vercel.app/research)
 
 ![Saaras](https://img.shields.io/badge/Sarvam-Saaras_v4-141E3C)
@@ -15,8 +15,8 @@
 ![Python](https://img.shields.io/badge/Python-3.12-2B4A9B)
 ![Next.js](https://img.shields.io/badge/Next.js-16-2B4A9B)
 ![PostGIS](https://img.shields.io/badge/PostgreSQL_+_PostGIS-tested-2B4A9B)
-![Backend tests](https://img.shields.io/badge/backend_tests-356_passing-0F7C86)
-![Web tests](https://img.shields.io/badge/web_tests-26_unit,_13_end_to_end-0F7C86)
+![Backend tests](https://img.shields.io/badge/backend_tests-361_passing-0F7C86)
+![Web tests](https://img.shields.io/badge/web_tests-31_unit,_13_end_to_end-0F7C86)
 [![Licence](https://img.shields.io/badge/licence-MIT-D9A441)](LICENSE)
 
 [Try it](#try-it-in-90-seconds) &middot;
@@ -863,7 +863,7 @@ jal-sakshi/
 │   ├── migrations/     Alembic
 │   ├── data/           roads, places, census, weather, airport reports, results
 │   ├── evals/          the scripts behind every number in Results
-│   └── tests/          357 tests
+│   └── tests/          362 tests
 ├── web/
 │   ├── src/app/        pages
 │   ├── src/components/ six screens, map, charts, phone call
@@ -932,8 +932,8 @@ cd web && npm run lint && npm run typecheck && npm test && npm run e2e
 
 | Suite | Count | What it covers |
 |---|:---:|---|
-| pytest | 357 | Engine, planner, replanning, simulation, database replay, API, call script, assistant. No test calls Sarvam. One needs PostgreSQL and is skipped without it |
-| Vitest | 26 | WAV writing, call screen states, chart maths, wording |
+| pytest | 362 | Engine, planner, replanning, simulation, database replay, API, call script, assistant. No test calls Sarvam. One needs PostgreSQL and is skipped without it |
+| Vitest | 31 | WAV writing, call screen states, chart maths, wording |
 | Playwright | 13 | The whole demo path with a second browser as the phone, all six screens, and no scrolling or cut text at four screen sizes |
 
 The database tests also run on PostGIS:
@@ -1002,7 +1002,7 @@ flowchart LR
 ## Further reading
 
 - [Research dossier](https://jalsakshi.vercel.app/research), 50 pages with 76 sources: the need, how tanker water goes missing, evidence for phone checks, the console, method, results, privacy and call rules, money and rollout.
-- [Demo video](https://jalsakshi.vercel.app/video), three minutes with captions.
+- [Demo video](https://jalsakshi.vercel.app/video), two and a half minutes with captions.
 - [Method page](https://jalsakshi.vercel.app/method), every assumption with its value.
 
 ## Credits
