@@ -1,33 +1,39 @@
 "use client";
 
-import { DocPage, Tag, Title, Waiting } from "@/components/DocPage";
+import { useState } from "react";
+import { Chip, Empty, Panel, Segments } from "@/components/ui/Panel";
+import { Paged } from "@/components/ui/Paged";
 import { api } from "@/lib/api";
+import { pct } from "@/lib/ops";
+import { REAL, SIMULATED } from "@/lib/status-real";
 import { rupees } from "@/lib/status";
 import type { Method } from "@/lib/types";
 import { useLoad } from "@/lib/useLoad";
-import { Finding } from "./Finding";
-import { RealTable } from "./RealTable";
 
 const STAGES = [
-  ["paper", "Paper checks only"],
-  ["road_and_time", "Then the road and the clock"],
-  ["well_meter", "Then the well total"],
-  ["village_call", "Then the village call"],
+  ["paper", "Paper checks"],
+  ["road_and_time", "plus road and clock"],
+  ["well_meter", "plus well total"],
+  ["village_call", "plus village call"],
 ] as const;
 
 const LIMITS = [
-  "Checking by phone worked with human callers. Whether an automated voice does as well is what our pilot must test.",
+  "Checking by phone worked with human callers. Whether an automated voice does as well is what a pilot must test.",
   "In rural Rajasthan 43.6 percent of women aged 15 and over own a mobile phone, against 78.6 percent of men. Contact lists must include women on purpose.",
-  "That dust storms close unpaved roads is our assumption. The weather model gives a level for the day, so the engineer marks the hours of a warning.",
+  "That dust storms close unpaved roads is our assumption. The engineer can mark the hours of a warning.",
+  "A small trained model for dust days did not beat a plain wind gust rule, so the rule is what runs.",
   "The well total covers many trips at once, so it never holds a bill by itself.",
-  "The level check only applies when one load is at least 40 percent of the village tank. Most tanks are bigger, so it usually says nothing.",
+  "The level check needs a load of at least 40 percent of the tank. Most tanks are bigger, so it often says nothing.",
   "One village in the district has no mapped road and is left out of the plan.",
-  "Whoever can rewrite the whole ledger can also recompute it. A real rollout must publish each day's last fingerprint somewhere else.",
+  "Tanker positions follow the plan. No vehicle tracker is connected.",
+  "The forecast has no seasonal term, because we have no yearly record of village use.",
+  "Whoever can rewrite the whole ledger can also recompute it. A real rollout must publish each day's last fingerprint elsewhere.",
+  "This demo keeps its data in a temporary file. A restart of the service clears it.",
 ];
 
 const show = (value: unknown): string =>
   Array.isArray(value)
-    ? value.join(", ")
+    ? value.map(show).join(", ")
     : typeof value === "object" && value
       ? Object.entries(value)
           .map(([k, v]) => `${k} ${v}`)
@@ -38,110 +44,227 @@ const show = (value: unknown): string =>
 
 export function MethodPage() {
   const { data, error, retry } = useLoad(api.method);
-  return (
-    <DocPage>
-      <Title sub="What is real, what is simulated, what we assumed, and what our own tests found.">
-        How JAL SAKSHI works, and where it is weak
-      </Title>
-      <h2 className="sr-only">Real and simulated</h2>
-      <RealTable />
-      <div className="mt-8 space-y-8">
-        {data ? <Results method={data} /> : <Waiting error={error} onRetry={retry} what="test results" />}
-        <section aria-labelledby="limits">
-          <h2 id="limits" className="mb-2 text-xl font-bold">
-            Limits
-          </h2>
-          <ul className="rounded-md border border-line bg-white">
-            {LIMITS.map((l) => (
-              <li key={l} className="border-b border-line px-4 py-2 text-base last:border-0">
-                {l}
-              </li>
-            ))}
-          </ul>
-        </section>
+  if (!data) {
+    return (
+      <div className="grid flex-1 place-items-center p-4">
+        {error ? (
+          <div role="alert" className="rounded-md border border-line bg-white p-4 text-center">
+            <p className="font-semibold">{error}</p>
+            <button type="button" className="btn btn-primary mt-3" onClick={retry}>
+              Try again
+            </button>
+          </div>
+        ) : (
+          <p role="status" className="text-sm text-ink-500">
+            Reading the test results
+          </p>
+        )}
       </div>
-    </DocPage>
+    );
+  }
+  return (
+    <div className="screen s-method">
+      <Finding results={data.results} />
+      <Stages results={data.results} />
+      <Forecast results={data.results} />
+      <Voice />
+      <Real />
+      <Lists method={data} />
+    </div>
   );
 }
 
-function Results({ method }: { method: Method }) {
-  const h = method.results.headline;
+function Finding({ results }: { results: Method["results"] }) {
+  const h = results.headline;
+  const lab = results.lab?.cases.realistic;
+  if (!h || !lab) return null;
+  const dry = h.village_days_dry;
+  const rows = [
+    ["Fixed rota", dry.rota, "bg-[#b9811f]"],
+    ["Planner, no calls", dry.planner_no_calls, "bg-indigo-600/50"],
+    ["JAL SAKSHI", dry.jal_sakshi, "bg-indigo-600"],
+  ] as const;
+  const top = Math.max(...rows.map(([, s]) => s.p95));
   return (
-    <>
-      <Finding results={method.results} />
-      {h && (
-        <section aria-labelledby="checks">
-          <h2 id="checks" className="mb-1 flex flex-wrap items-center gap-2 text-xl font-bold">
-            What each step of checking catches <Tag kind="SIMULATED" />
-          </h2>
-          <p className="mb-2 text-sm text-ink-500">
-            False trips that we planted among honest ones. Calls completed about half the time, as in a study with human
-            callers.
-          </p>
-          <div className="overflow-x-auto rounded-md border border-line bg-white" tabIndex={0} role="group" aria-label="Checks table">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-line text-left text-ink-500">
-                  <th className="px-4 py-2 font-semibold">Checks in use</th>
-                  <th className="px-4 py-2 font-semibold">False trips flagged</th>
-                  <th className="px-4 py-2 font-semibold">False trips held</th>
-                  <th className="px-4 py-2 font-semibold">Honest trips not paid at once</th>
-                </tr>
-              </thead>
-              <tbody>
-                {STAGES.map(([key, name]) => {
-                  const s = h.recall_by_stage[key];
-                  return (
-                    <tr key={key} className="border-b border-line last:border-0">
-                      <th scope="row" className="px-4 py-2 text-left font-semibold">
-                        {name}
-                      </th>
-                      {[s.recall, s.recall_held, s.false_hold_share].map((v, i) => (
-                        <td key={i} className="px-4 py-2">
-                          {Math.round(v * 100)} percent
-                        </td>
-                      ))}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-          <p className="mt-2 text-sm text-ink-500">
-            Flagged means marked for a look. The well total marks trips and holds none.
-          </p>
-        </section>
-      )}
-      {method.results.dust && (
-        <p className="rounded-md border border-line bg-white p-4 text-base">
-          Dust storms: the warning is a simple wind gust rule, because a small model did not beat it. The{" "}
-          <a className="font-semibold text-indigo-600 underline" href="/storm">
-            storm page
-          </a>{" "}
-          shows the test.
-        </p>
-      )}
-      <section aria-labelledby="assumptions">
-        <h2 id="assumptions" className="mb-2 text-xl font-bold">
-          Assumptions, as the code uses them
-        </h2>
-        <ul className="rounded-md border border-line bg-white">
-          {method.assumptions.map((a) => (
-            <li key={a.name} className="grid gap-x-4 border-b border-line px-4 py-2 text-sm last:border-0 sm:grid-cols-[2fr_2fr_1fr]">
-              <span className="font-semibold">{a.name}</span>
-              <span>
-                {a.unit === "litres" && typeof a.value === "number" ? a.value.toLocaleString("en-IN") : show(a.value)}{" "}
-                <span className="text-ink-500">{a.unit}</span>
-              </span>
-              <span className="text-ink-500">{a.basis}</span>
-            </li>
+    <Panel
+      name={`Village-days without water, of ${h.village_days_out_of} (SIMULATED)`}
+      title={`Planning cuts dry days from ${Math.round(dry.rota.mean)} to ${Math.round(dry.planner_no_calls.mean)}. The calls cut them to ${Math.round(dry.jal_sakshi.mean)}`}
+    >
+      <ul className="flex flex-1 flex-col justify-evenly">
+        {rows.map(([name, s, tone]) => (
+          <li key={name} className="grid grid-cols-[7.5rem_1fr_2.2rem] items-center gap-2 text-[13px]">
+            <span>{name}</span>
+            <span aria-hidden="true" className="relative h-4">
+              <span className={`absolute h-full rounded-r-sm ${tone}`} style={{ width: `${(100 * s.mean) / top}%` }} />
+              <span className="absolute top-1/2 h-0.5 bg-indigo-900" style={{ left: `${(100 * s.p5) / top}%`, width: `${(100 * (s.p95 - s.p5)) / top}%` }} />
+            </span>
+            <b className="text-right text-lg">{Math.round(s.mean)}</b>
+          </li>
+        ))}
+      </ul>
+      <p className="rounded bg-stone-50 px-2 py-1 text-[12.5px] leading-4 text-stone-800">
+        The cost: {pct(h.honest_held.lab_share.mean)} of honest bills wait for a person, about {rupees(lab.jal_sakshi.rupees_held_honest.mean)} in two weeks. About{" "}
+        {Math.round(h.engineer_bills_per_day.mean)} bills a day need the engineer. Thin lines: 9 runs in 10.
+      </p>
+    </Panel>
+  );
+}
+
+function Stages({ results }: { results: Method["results"] }) {
+  const h = results.headline;
+  if (!h) return null;
+  const s = h.recall_by_stage;
+  return (
+    <Panel name="False trips flagged at each step of checking (SIMULATED)" title={`Paper finds ${pct(s.paper.recall)} of planted false trips, all eight checks find ${pct(s.village_call.recall)}`}>
+      <table className="my-auto w-full text-[13px]">
+        <thead>
+          <tr className="text-left text-ink-500">
+            <th className="font-semibold">Checks in use</th>
+            <th className="w-[42%] font-semibold">Flagged</th>
+            <th className="text-right font-semibold">Honest, not paid at once</th>
+          </tr>
+        </thead>
+        <tbody>
+          {STAGES.map(([key, name]) => (
+            <tr key={key} className="border-t border-line">
+              <th scope="row" className="py-1 text-left font-normal">
+                {name}
+              </th>
+              <td>
+                <span className="flex items-center gap-1.5">
+                  <span aria-hidden="true" className="h-3 rounded-r-sm bg-indigo-600" style={{ width: `${72 * s[key].recall}%` }} />
+                  <b>{pct(s[key].recall)}</b>
+                </span>
+              </td>
+              <td className="text-right">{pct(s[key].false_hold_share)}</td>
+            </tr>
           ))}
-        </ul>
-        <p className="mt-2 text-sm text-ink-500">
-          Tanker hire is taken as {rupees(1500)} to {rupees(2500)}, the price Jaisalmer households report paying. We found
-          no department rate.
+        </tbody>
+      </table>
+    </Panel>
+  );
+}
+
+function Forecast({ results }: { results: Method["results"] }) {
+  const f = results.forecast;
+  const t = results.timing;
+  if (!f) return null;
+  const top = 0.08;
+  return (
+    <Panel name="Forecast against the simulator's true levels (SIMULATED)" title={`The forecast is ${(100 * f.by_hour[f.by_hour.length - 1].mean_error_share).toFixed(1)}% of a tank off, two days ahead`}>
+      <ul className="flex min-h-0 flex-1 items-end gap-3 px-1 pt-1 text-center text-[12.5px]">
+        {f.by_hour.map((b) => (
+          <li key={b.hour} className="flex h-full flex-1 flex-col justify-end">
+            <b>{(100 * b.mean_error_share).toFixed(1)}%</b>
+            <span aria-hidden="true" className="rounded-t-sm bg-indigo-600" style={{ height: `${(62 * b.mean_error_share) / top}%` }} />
+            <span className="border-t border-line text-ink-500">{b.hour} h</span>
+          </li>
+        ))}
+      </ul>
+      <p className="pt-1 text-[12.5px] leading-4 text-ink-500">
+        {(100 * f.inside_band).toFixed(1)}% of true levels fall inside the {pct(f.band)} band, so the band is wider than it needs to be.
+        {t && ` A three-day plan takes ${t.plan_p50_s.toFixed(2)} s, a replan ${t.replan_p50_s.toFixed(2)} s, 20 simulated runs ${t.simulate_p50_s.toFixed(1)} s.`}
+      </p>
+    </Panel>
+  );
+}
+
+const VOICE = [
+  ["The console", 18, 0, 2],
+  ["Word list alone", 17, 1, 2],
+] as const;
+
+function Voice() {
+  return (
+    <Panel name="Spoken answers, 20 recordings, 30 December 2026 (REAL)" title="The console read 18 of 20 replies right, none wrong, and asked again on 2">
+      <div className="flex flex-1 flex-col justify-evenly text-[13px]">
+        {VOICE.map(([name, right, wrong, again]) => (
+          <div key={name} className="grid grid-cols-[7.5rem_1fr] items-center gap-2">
+            <span>{name}</span>
+            <span className="flex h-6 gap-0.5 text-[12.5px] font-bold">
+              <span className="grid place-items-center rounded-sm bg-water-600 text-white" style={{ width: `${right * 5}%` }}>
+                {right} right
+              </span>
+              {wrong > 0 && (
+                <span className="grid place-items-center rounded-sm bg-madder-600 text-white" style={{ width: `${wrong * 5}%` }}>
+                  {wrong}
+                </span>
+              )}
+              <span className="grid place-items-center rounded-sm bg-stone-400 text-indigo-900" style={{ width: `${again * 5}%` }}>
+                {again}
+              </span>
+            </span>
+          </div>
+        ))}
+        <p className="text-[12.5px] leading-4 text-ink-500">
+          Red: wrong. Gold: asked again. One speaker, a team member, on a phone and not on a telephone line. This is not an accuracy rate for villagers. The word
+          list has since learned the phrase it got wrong. Marwari is untested.
         </p>
-      </section>
-    </>
+      </div>
+    </Panel>
+  );
+}
+
+function Real() {
+  return (
+    <Panel name="What is real and what is not" title="Places, roads, weather and voice are real. The fleet and bills are not">
+      <div className="grid min-h-0 flex-1 grid-cols-2 gap-3 text-[12.5px] leading-[15px]">
+        {(
+          [
+            ["REAL", "good", REAL],
+            ["SIMULATED", "warn", SIMULATED],
+          ] as const
+        ).map(([kind, tone, rows]) => (
+          <div key={kind}>
+            <Chip tone={tone}>{kind}</Chip>
+            <ul className="mt-1">
+              {rows.map((r) => (
+                <li key={r} className="border-t border-line py-1">
+                  {r}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </Panel>
+  );
+}
+
+const TABS = [
+  ["limits", "Limits"],
+  ["assumptions", "Assumptions"],
+] as const;
+
+function Lists({ method }: { method: Method }) {
+  const [tab, setTab] = useState<(typeof TABS)[number][0]>("limits");
+  return (
+    <Panel
+      name="Limits and assumptions"
+      title={tab === "limits" ? `${LIMITS.length} limits before a pilot` : `${method.assumptions.length} assumptions, as the code uses them`}
+      aside={<Segments label="Show" value={tab} options={TABS} onChange={setTab} />}
+    >
+      {tab === "limits" ? (
+        <Paged key="limits" items={LIMITS} row={50} label="Limits" empty="">
+          {(l) => <p className="flex h-full items-center text-[12.5px] leading-4">{l}</p>}
+        </Paged>
+      ) : method.assumptions.length ? (
+        <Paged key="assumptions" items={method.assumptions} row={42} label="Assumptions" empty="">
+          {(a) => (
+            <div className="flex h-full items-center justify-between gap-2 text-[12.5px] leading-4">
+              <span>
+                <b className="font-semibold">{a.name}</b>
+                <span className="block text-ink-500">{a.basis}</span>
+              </span>
+              <span className="line-clamp-2 max-w-[55%] text-right">
+                {show(a.value)} <span className="text-ink-500">{a.unit}</span>
+              </span>
+            </div>
+          )}
+        </Paged>
+      ) : (
+        <Empty>No assumptions were sent.</Empty>
+      )}
+    </Panel>
   );
 }

@@ -137,7 +137,7 @@ export function AskButton({ sid }: { sid: string | null }) {
         type="button"
         disabled={!sid}
         aria-expanded={open}
-        className="btn touch-none select-none border-stone-400 text-white hover:bg-white/10"
+        className="btn btn-primary !min-h-8 touch-none select-none !px-3"
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId);
           down();

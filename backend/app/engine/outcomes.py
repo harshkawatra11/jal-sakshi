@@ -35,6 +35,7 @@ def view(ops) -> dict:
             {"step": "Village answered", "n": sum(p and a for p, a in zip(paper, answered, strict=True))},
             {"step": "Cleared for payment", "n": sum(yes)},
         ],
+        "checks": {b.id: {c.code: c.result for c in w._checks(b)} for b in bills},
         "status": {k: status.count(k) for k in ("cleared", "waiting", "held")},
         "rupees": {k: sum(b.rupees for b, s in zip(bills, status, strict=True) if s == k)
                    for k in ("cleared", "waiting", "held")},

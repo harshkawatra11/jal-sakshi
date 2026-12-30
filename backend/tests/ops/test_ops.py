@@ -224,3 +224,18 @@ def test_late_trips_never_overlap(ops):
         spans.sort()
         assert all(a[1] <= b[0] + 0.02 for a, b in pairwise(spans))
     assert all(d["arrive_h"] > d["depart_h"] > d["start_h"] + FILL_H - 0.02 for d in ops.done)
+
+
+def test_loads_sent_by_the_console_get_simulated_replies_and_opening_bills_wait_for_the_desk():
+    a, b = Ops(World(seed=1)), Ops(World(seed=1))
+    waiting = {x.id for x in a.world.bills if a.world._status(x) == "waiting"}
+    for o in (a, b):
+        o.approve_plan(o.world.plan_version)
+        o.tick(24)
+    mine = [x for x in a.world.bills if x.id not in a._opening_bills]
+    assert mine and sum(bool(x.answers) for x in mine) > len(mine) / 2
+    assert all("Simulated" in y.transcript for x in mine for y in x.answers)
+    assert all(len(x.answers) + x.missed_calls <= 3 for x in mine)
+    assert waiting == {x.id for x in a.world.bills if x.id in a._opening_bills and a.world._status(x) == "waiting"}
+    assert [(x.id, a.world._status(x)) for x in a.world.bills] == [(x.id, b.world._status(x)) for x in b.world.bills]
+    assert min(v["p"][0] for v in a.view()["villages"].values()) < 0.5

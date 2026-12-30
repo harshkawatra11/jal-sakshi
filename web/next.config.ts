@@ -19,6 +19,9 @@ export default function config(phase: string): NextConfig {
         // The site plays the film itself. Set VIDEO_URL to send people to another copy instead.
         ...(process.env.VIDEO_URL ? [{ source: "/video", destination: process.env.VIDEO_URL, permanent: false }] : []),
         { source: "/research", destination: "/JalSakshi_Research_TeamIdeaForge.pdf", permanent: false },
+        // Pages of the first release, kept for links that are already out.
+        { source: "/ledger", destination: "/outcomes", permanent: false },
+        { source: "/storm", destination: "/intelligence", permanent: false },
       ];
     },
     turbopack: {

@@ -12,13 +12,12 @@ function Links() {
 }
 
 function LinkList({ path }: { path: string | null }) {
-  const { w } = useWords();
   const links = [
-    ["/control", "Control room"],
-    ["/lab", "Lab"],
-    ["/ledger", w("ledger", true)],
-    ["/storm", w("storm", true)],
+    ["/control", "Console"],
+    ["/lab", "Scenario lab"],
     ["/method", "Method"],
+    ["/video", "Demo video"],
+    ["/research", "Research"],
   ];
   return (
     <nav aria-label="Pages" className="order-last flex w-full gap-0.5 overflow-x-auto sm:order-none sm:w-auto">

@@ -2,7 +2,7 @@
 import json
 from functools import cache
 
-from app.engine import allocate, checks, forecast, ops, plan, replan, tank, world
+from app.engine import allocate, checks, forecast, lab, ops, plan, replan, tank, world
 from app.engine.geo import DATA
 from app.engine.roads import CLOSE_AT, SPEED
 
@@ -52,6 +52,9 @@ def method() -> dict:
             _row("Hourly storm level that closes roads", CLOSE_AT, "0 to 1", "assumed"),
             _row("Lowest confidence that counts as an answer", checks.CONFIDENT, "0 to 1", "assumed"),
             _row("Call attempts on one bill", checks.MAX_ATTEMPTS, "calls", "design choice"),
+            _row("Simulated calls that are completed", lab.COMPLETION, "share", "study with human callers"),
+            _row("Simulated answers that are wrong", lab.WRONG, "share", "assumed"),
+            _row("Hours in which a village is called", [ops.CALL_FROM, ops.CALL_TO], "hour", "assumed"),
         ],
         "results": json.loads(path.read_text(encoding="utf-8")) if path.exists() else {},
     }

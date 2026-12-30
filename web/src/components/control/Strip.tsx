@@ -36,6 +36,7 @@ export function Strip({
   onHover,
   onWarn,
   onClear,
+  className = "",
 }: {
   state: State | null;
   hover: number | null;
@@ -44,6 +45,7 @@ export function Strip({
   onHover: (hour: number | null) => void;
   onWarn: (w: Warning) => void;
   onClear: () => void;
+  className?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -119,10 +121,12 @@ export function Strip({
         }`;
 
   return (
-    <section aria-labelledby="strip-title" className="a-strip relative min-w-0 border-t border-line bg-white px-3 pt-1.5">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-500">
-        <h2 id="strip-title" className="text-sm font-bold text-indigo-900">
-          Next 48 hours
+    <section aria-labelledby="strip-title" className={`panel relative min-w-0 rounded-md border border-line bg-white px-3 pt-1 ${className}`}>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-ink-500">
+        <h2 id="strip-title" className="text-[15px] font-bold text-indigo-900">
+          {windy.length
+            ? `Unpaved roads close for ${windy.reduce((n, [a, b]) => n + b - a, 0)} of the next 48 hours`
+            : "All roads stay open for 48 hours"}
         </h2>
         <span className="flex items-center gap-1.5">
           <i className="h-0.5 w-4 bg-indigo-900" />
@@ -130,17 +134,19 @@ export function Strip({
         </span>
         <span className="flex items-center gap-1.5">
           <i className="h-2.5 w-4 bg-stone-400/50" />
-          Windy hours in the model, unpaved roads closed
+          Unpaved roads closed
         </span>
-        <span className="flex items-center gap-1.5">
-          <i className="h-2.5 w-4 border border-indigo-900 bg-[repeating-linear-gradient(135deg,#141e3c_0_1.5px,transparent_1.5px_4px)]" />
-          Marked warning
-        </span>
+        {warned.length > 0 && (
+          <span className="flex items-center gap-1.5">
+            <i className="h-2.5 w-4 border border-indigo-900 bg-[repeating-linear-gradient(135deg,#141e3c_0_1.5px,transparent_1.5px_4px)]" />
+            Marked warning
+          </span>
+        )}
         <span className="flex items-center gap-1.5">
           <i className="h-1 w-4 bg-indigo-600" />
           Trip, one row per {w("tanker")}
         </span>
-        <span className="ml-auto text-sm font-semibold text-indigo-900" aria-live="polite">
+        <span className="ml-auto text-[13px] font-semibold text-indigo-900" aria-live="polite">
           {readout}
         </span>
         {windows.length > 0 && !draft && (

@@ -34,7 +34,7 @@ export function TakeCall() {
       const waiting = state.bills.filter((b) => b.status === "waiting" && b.another_call);
       const bill = waiting.find((b) => b.village_id === "lanela") ?? waiting[0];
       if (!bill) {
-        setProblem("No bill is waiting for a call right now. Open the control room to see them.");
+        setProblem("No bill is waiting for a call right now. Open the console to see them.");
         setBusy(false);
         return;
       }
@@ -51,7 +51,7 @@ export function TakeCall() {
         <PhoneCall aria-hidden="true" weight="fill" />
         {busy ? "Ringing" : "Take a village call"}
       </button>
-      <p role="status" className="basis-full text-sm text-madder-600 empty:hidden">
+      <p role="status" className="text-sm text-madder-600 empty:hidden">
         {problem}
       </p>
     </>

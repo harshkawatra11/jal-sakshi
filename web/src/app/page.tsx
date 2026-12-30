@@ -1,65 +1,95 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { DocPage, Tag } from "@/components/DocPage";
-import { RealTable } from "@/components/pages/RealTable";
+import { AjrakhStrip } from "@/components/AjrakhStrip";
+import { SiteHeader } from "@/components/SiteHeader";
+import { Tag } from "@/components/DocPage";
 import { TakeCall } from "@/components/pages/TakeCall";
+import { PUBLISHED } from "@/lib/published";
 
-export const metadata: Metadata = { title: "JAL SAKSHI: a phone call that checks the water came" };
+export const metadata: Metadata = { title: "JAL SAKSHI: an AI operations console for district water" };
 
 const LOOP = [
-  ["Warn", "The system", "Estimates the water left in each village and when it runs out."],
-  ["Plan", "The system", "Picks the well, tanker, road and hour, around storms and safe pumping limits."],
-  ["Approve", "District engineer", "Reads the reason, then approves or holds back."],
-  ["Deliver", "Driver", "Fills, drives and empties. The trip is logged."],
-  ["Ask", "Voice agent and a villager", "Did it come, how full is the tank, is it clean."],
-  ["Pay or hold", "District engineer", "Matching trips are cleared. Others are held with the reason."],
+  ["Sense", "/control", "Tank levels from sensors, staff, villagers and trip records"],
+  ["Predict", "/intelligence", "When each village falls below a day of water, three days ahead"],
+  ["Allocate", "/planner", "Which well, tanker, road and hour, inside every pumping limit"],
+  ["Approve", "/planner", "The engineer sees why, and what each plan changes"],
+  ["Adapt", "/live", "A well drops or a tanker breaks, and only the affected trips move"],
+  ["Learn", "/outcomes", "The village says what came. The bill and the forecast follow"],
 ];
+
+const RESULTS = [
+  ["Fixed rota", PUBLISHED.dry.rota, "bg-[#b9811f]"],
+  ["Our planner, no calls", PUBLISHED.dry.planner, "bg-indigo-600/50"],
+  ["JAL SAKSHI", PUBLISHED.dry.jalSakshi, "bg-indigo-600"],
+] as const;
 
 const THEOG = [
   {
-    fact: "₹1,13,10,470 was released for water tankers without proper verification of trips and distribution records, a preliminary Vigilance finding said.",
+    fact: "₹1,13,10,470 was released for tankers without proper checks of trips, a preliminary Vigilance finding said.",
     source: "The Tribune, 6 February 2025",
     href: "https://www.tribuneindia.com/news/himachal/vigilance-registers-fir-in-theog-water-supply-scam",
   },
   {
-    fact: "Bills allegedly carried registration numbers of motorcycles and cars.",
+    fact: "Bills allegedly carried the numbers of motorcycles and cars.",
     source: "The Tribune, 3 January 2025",
     href: "https://www.tribuneindia.com/news/himachal/scam-unearthed-in-shimlas-theog-on-papers-tankers-fetched-water-with-govt-cars-bikes-number",
   },
   {
-    fact: "Vigilance has filed a chargesheet, according to press reports. The allegations are not proven.",
+    fact: "A chargesheet is filed, press reports say. The allegations are not proven.",
     source: "Amar Ujala, 1 May 2026",
     href: "https://www.amarujala.com/shimla/theog-water-scam-vigilance-investigation-concluded-charge-sheet-filed-against-nine-officials-and-contractors-2026-04-30",
   },
 ];
 
 const TRACK = [
-  ["Resource extraction", "Spice", "Which tubewell to pump, never above its daily limit"],
-  ["Environmental threat prediction", "Sandworm", "Windy hours by road, and storm warnings the engineer marks"],
-  ["Smart water management", "Water reserves", "Hours of water left in each village, and the tanker plan"],
-  ["Fraud detection", "Sabotaged ledgers", "Eight checks on every trip bill, the last two by asking the village"],
+  ["Resource extraction", "/planner", "Which tubewell to pump, never above its daily limit"],
+  ["Environmental threat prediction", "/intelligence", "Windy hours by road, and storm warnings the engineer marks"],
+  ["Smart water management", "/control", "Hours of water left in each village, and the tanker plan"],
+  ["Fraud detection", "/outcomes", "Eight checks on every trip bill, the last two by asking the village"],
 ];
+
+const card = "rounded-md border border-line bg-white";
 
 export default function Landing() {
   return (
-    <DocPage>
-      <section className="grid items-center gap-8 lg:grid-cols-[1fr_1fr]">
-        <div>
-          <h1 className="text-4xl font-extrabold leading-[1.1] sm:text-5xl">
-            The village is asked if the water came. Then the bill is paid.
-          </h1>
-          <p className="mt-4 max-w-xl text-lg text-ink-500">
-            JAL SAKSHI estimates which village near Jaisalmer will run out of water, plans the tanker around storms, and
-            calls a resident to ask if it came. An engineer decides what is paid.
+    <div className="home">
+      <div>
+        <SiteHeader />
+        <AjrakhStrip />
+      </div>
+      <main className="home-main">
+        <section className="flex min-w-0 flex-col justify-center gap-3">
+          <h1 className="text-[34px] font-extrabold leading-[1.08] min-[1420px]:text-[42px]">An AI operations console for district water</h1>
+          <p className="max-w-xl text-[17px] leading-6 text-ink-500">
+            JAL SAKSHI forecasts every village tank near Jaisalmer, plans the tankers around storms and well limits, and
+            replans when something breaks. It then asks the village if the water came. An engineer approves.
           </p>
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <Link href="/control" className="btn btn-primary !min-h-11 !px-5 !text-base">
-              Open the control room
+              Open the console
             </Link>
             <TakeCall />
           </div>
-        </div>
-        <figure>
+          <div className={`${card} max-w-xl p-3`}>
+            <h2 className="flex flex-wrap items-center gap-2 text-[15px] font-bold">
+              Village-days without water, of {PUBLISHED.villageDays} <Tag kind="SIMULATED" />
+            </h2>
+            <ul className="mt-1.5 space-y-1">
+              {RESULTS.map(([name, value, tone]) => (
+                <li key={name} className="grid grid-cols-[9.5rem_1fr] items-center gap-2 text-[14px]">
+                  <span className={name === "JAL SAKSHI" ? "font-bold" : ""}>{name}</span>
+                  <span className="flex items-center gap-2">
+                    <span aria-hidden="true" className={`h-4 rounded-r-sm ${tone}`} style={{ width: `${(85 * value) / PUBLISHED.dry.rota}%` }} />
+                    <b className="text-lg leading-5">{value}</b>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-1 text-[12.5px] text-ink-500">Two weeks, 22 villages, 8 tankers. Mean of 20 runs on a simulated district.</p>
+          </div>
+        </section>
+
+        <figure className="relative min-h-0 min-w-0">
           {/* A drawing of the real district, made by scripts/draw-district.mjs. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -67,86 +97,71 @@ export default function Landing() {
             width={1000}
             height={1006}
             alt="Map of the villages and tubewells near Jaisalmer, with one tanker driving from Baramsar to Lanela"
-            className="mx-auto h-auto max-h-[460px] w-full rounded-md border border-line"
+            className="h-full max-h-[460px] w-full rounded-md border border-line bg-cloth-50 object-cover lg:max-h-none"
           />
-          <figcaption className="mt-1 text-xs text-ink-500">
-            Real places and roads © OpenStreetMap contributors. The tanker is <Tag kind="SIMULATED" />
+          <figcaption className="absolute bottom-1.5 left-1.5 rounded bg-white/95 px-2 py-0.5 text-[12px] text-ink-500">
+            Real places and roads © OpenStreetMap contributors. The tanker is simulated.
           </figcaption>
         </figure>
-      </section>
 
-      <section aria-labelledby="loop" className="mt-12">
-        <h2 id="loop" className="text-2xl font-bold">
-          One loop, six steps
-        </h2>
-        <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {LOOP.map(([step, who, what], i) => (
-            <li key={step} className="rounded-md border border-line bg-white p-4">
-              <p className="flex items-baseline gap-3">
-                <span className="text-4xl font-extrabold leading-none text-indigo-600">{i + 1}</span>
-                <span className="text-xl font-bold">{step}</span>
-              </p>
-              <p className="mt-2 text-sm font-semibold text-ink-500">{who}</p>
-              <p className="mt-1 text-base">{what}</p>
-            </li>
-          ))}
-        </ol>
-        <p className="mt-3 text-base font-semibold">
-          Models listen and suggest, arithmetic decides, a person approves.
-        </p>
-      </section>
+        <section aria-labelledby="loop" className="home-wide">
+          <h2 id="loop" className="sr-only">
+            How it works
+          </h2>
+          <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-6">
+            {LOOP.map(([step, href, what], i) => (
+              <li key={step}>
+                <Link href={href} className={`${card} block h-full px-3 py-2 hover:border-indigo-600`}>
+                  <span className="flex items-baseline gap-2">
+                    <span className="text-[26px] font-extrabold leading-7 text-indigo-600">{i + 1}</span>
+                    <span className="text-[17px] font-bold">{step}</span>
+                  </span>
+                  <span className="mt-0.5 block text-[13px] leading-[17px] text-ink-500">{what}</span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </section>
 
-      <section aria-labelledby="why" className="mt-12">
-        <h2 id="why" className="text-2xl font-bold">
-          Why ask the village
-        </h2>
-        <p className="mt-2 max-w-3xl text-base">
-          In Theog, Himachal Pradesh, tanker bills became a Vigilance case. Theog is not our district. We know of no
-          tanker fraud in Jaisalmer and do not suggest any.
-        </p>
-        <ul className="mt-4 grid gap-3 md:grid-cols-3">
-          {THEOG.map((t) => (
-            <li key={t.href} className="flex flex-col rounded-md border border-line bg-white p-4">
-              <p className="text-base">{t.fact}</p>
-              <a href={t.href} className="mt-auto pt-3 text-sm font-semibold text-indigo-600 underline">
-                {t.source}
-              </a>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-4 max-w-3xl rounded-md bg-stone-50 px-4 py-3 text-base text-stone-800">
-          In Jaisalmer, families in Lanela, Mokla and Parewar pay ₹1,500 to ₹2,500 for one tanker from the Baramsar
-          tubewell.{" "}
-          <a
-            href="https://www.downtoearth.org.in/water/in-rajasthans-thar-drought-comes-with-a-steep-price-for-water"
-            className="font-semibold underline"
-          >
-            Down To Earth, 12 December 2026
-          </a>
-        </p>
-      </section>
-
-      <section aria-labelledby="track" className="mt-12">
-        <h2 id="track" className="text-2xl font-bold">
-          The four challenges of the track
-        </h2>
-        <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-          {TRACK.map(([asked, dune, ours]) => (
-            <li key={asked} className="rounded-md border border-line bg-white p-4">
-              <p className="text-lg font-bold">{asked}</p>
-              <p className="text-sm font-semibold text-stone-800">In the story: {dune}</p>
-              <p className="mt-1 text-base">{ours}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section aria-labelledby="real" className="mt-12">
-        <h2 id="real" className="mb-4 text-2xl font-bold">
-          What is real and what is simulated
-        </h2>
-        <RealTable />
-      </section>
-    </DocPage>
+        <div className="home-wide grid gap-2 lg:grid-cols-2">
+          <section aria-labelledby="track" className={`${card} px-3 py-2`}>
+            <h2 id="track" className="text-[15px] font-bold">
+              The track&apos;s four challenges
+            </h2>
+            <ul className="mt-0.5 text-[13px] leading-[17px]">
+              {TRACK.map(([asked, href, ours]) => (
+                <li key={asked} className="grid gap-x-3 border-t border-line py-[3px] sm:grid-cols-[12.5rem_1fr]">
+                  <Link href={href} className="font-semibold text-indigo-600 underline">
+                    {asked}
+                  </Link>
+                  <span>{ours}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section aria-labelledby="why" className={`${card} px-3 py-2`}>
+            <h2 id="why" className="text-[15px] font-bold">
+              Why proof matters: Theog, Himachal Pradesh
+            </h2>
+            <ul className="mt-0.5 text-[13px] leading-[17px]">
+              {THEOG.map((t) => (
+                <li key={t.href} className="border-t border-line py-[3px]">
+                  {t.fact}{" "}
+                  <a href={t.href} className="whitespace-nowrap font-semibold text-indigo-600 underline">
+                    {t.source}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p className="border-t border-line pt-1 text-[12.5px] leading-4 text-ink-500">
+              Theog is not our district. We know of no tanker fraud in Jaisalmer and do not suggest any.
+            </p>
+          </section>
+        </div>
+        <footer className="home-wide text-center text-[12.5px] leading-4 text-ink-500">
+          SIMULATED fleet, tanks and bills. A student prototype by Team IdeaForge, not in use by any department.
+        </footer>
+      </main>
+    </div>
   );
 }

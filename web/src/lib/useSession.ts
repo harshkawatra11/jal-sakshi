@@ -5,7 +5,7 @@ import { api, ApiError, sessionEnded } from "./api";
 import type { State, Unchanged } from "./types";
 
 export const POLL_MS = 1500;
-export const SESSION_KEY = "jal-sakshi-sid";
+export const SESSION_KEY = "jal-sakshi-console";
 
 /** Keeps the newest state: an unchanged reply or an older version never overwrites it. */
 export function newer(current: State | null, reply: State | Unchanged): State | null {
@@ -13,7 +13,7 @@ export function newer(current: State | null, reply: State | Unchanged): State | 
   return current && reply.version < current.version ? current : reply;
 }
 
-/** One demo session per browser tab, kept across pages so the ledger shows what the control room did. */
+/** One demo session per browser tab, kept across pages so the ledger shows what the console did. */
 export function useSession() {
   const [state, setState] = useState<State | null>(null);
   const [offline, setOffline] = useState(false);
@@ -86,7 +86,16 @@ export function useSession() {
     [sid, take],
   );
 
-  return { sid, state, offline, notice, busy, act };
+  /** Leaves this district and opens a fresh one. */
+  const restart = useCallback(() => {
+    sessionStorage.removeItem(SESSION_KEY);
+    stateRef.current = null;
+    setState(null);
+    setNotice(null);
+    setSid(null);
+  }, []);
+
+  return { sid, state, offline, notice, busy, act, restart };
 }
 
 export type Session = ReturnType<typeof useSession>;

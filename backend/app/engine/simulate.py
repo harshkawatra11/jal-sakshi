@@ -219,7 +219,7 @@ def run(world, setting: dict, seeds: int = SEEDS, on=lambda share: None) -> dict
                 for m in METRICS
             },
             "below_by_hour": [round(float(x), 2) for x in curves.mean(axis=0)],
-            "seeds": [round(r["below_reserve"], 1) for r in runs],
+            "seeds": [round(r["unmet_l"]) for r in runs],
         }
     return {
         "setting": setting, "said": said, "seeds": seeds, "hours": HOURS, "step_h": STEP_H,

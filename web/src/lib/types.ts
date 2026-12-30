@@ -61,6 +61,9 @@ export interface PlannedTrip {
   reason: string;
   approved: boolean;
   flag: string | null;
+  first_depart_h?: number; // where the trip stood when it was first planned
+  late_min?: number;
+  path?: string;
 }
 
 /** A village the plan could not serve yet, with why. */
@@ -160,6 +163,289 @@ export interface State {
   wind_dir_by_hour: (number | null)[]; // where the wind comes from
   storm: { level: number; chance: number } | null;
   totals: { villages_dry_48h: number; litres_planned: number; bills_held: number; rupees_held: number };
+}
+
+export interface Summary {
+  hours_to_reserve: number | null;
+  safe_from_h: number | null;
+  low_share_24h: number;
+  p_reserve_24h: number;
+  p_dry_48h: number;
+  unmet_72h_l: number;
+  lowest_l: number;
+  lowest_h: number;
+}
+
+export type Source = "sensor" | "field" | "resident" | "delivery";
+export type Level = "L1" | "L2" | "L3";
+
+export interface VillageOps extends Summary {
+  risk: number;
+  reserve_l: number;
+  use_l_day: number;
+  learned: number;
+  surge: number;
+  p: number[]; // chance below reserve every 3 hours, with approved trips only
+  p_plan: number[]; // the same with every open trip
+  last: { source: Source; at_h: number; sd_l: number };
+}
+
+export interface Recommendation {
+  id: string;
+  kind: "dispatch" | "replan" | "ask" | "payment" | "check";
+  level: Level;
+  village_id: string | null;
+  bill_id?: string;
+  title: string;
+  trigger: string;
+  action: string;
+  trip_ids: string[];
+  litres: number;
+  impact: {
+    label: string;
+    before: number | null;
+    after: number | null;
+    unmet_before_l?: number;
+    unmet_after_l?: number;
+    below_before?: number;
+    below_after?: number;
+    litres?: number;
+    rupees?: number;
+  };
+  constraints: { name: string; ok: boolean; detail: string }[];
+  uncertainty: string;
+  alternatives: { option: string; effect: string }[];
+  owner: string;
+  score: number;
+  by_h: number | null;
+  state_version: number;
+}
+
+export type EventKind =
+  | "tanker_breakdown"
+  | "road_closed"
+  | "well_drop"
+  | "demand_rise"
+  | "delay"
+  | "conflict"
+  | "storm_warning"
+  | "power_cut";
+
+export interface OpsEvent {
+  id: string;
+  kind: EventKind;
+  target: string;
+  title: string;
+  detail: string;
+  severity: "minor" | "major";
+  by: string;
+  at_h: number;
+  status: "open" | "handled" | "closed";
+  outcome: string;
+  affected: string[];
+}
+
+export interface Leg {
+  trip_id: string;
+  tanker_id: string;
+  well_id: string;
+  well: string;
+  depart_h: number;
+  arrive_h: number;
+  litres: number;
+}
+
+export interface Change {
+  kind: string;
+  village_id: string;
+  village: string;
+  before: Leg | null;
+  after: Leg | null;
+  why: string;
+  approved: boolean;
+}
+
+export interface Proposal {
+  id: string;
+  version: number;
+  cause: string;
+  scope: "affected" | "open";
+  changes: Change[];
+  kept: number;
+  before: { unmet_72h_l: number; below_72h: number };
+  after: { unmet_72h_l: number; below_72h: number };
+  villages: string[];
+  broken: { trip_id: string; why: string }[];
+  short: Short[];
+  events: string[];
+}
+
+export interface Short {
+  village_id: string;
+  village?: string;
+  litres: number;
+  by_day: number;
+  code: "road" | "well" | "time" | "fleet";
+  reason: string;
+}
+
+export interface PlanVersion {
+  version: number;
+  at_h: number;
+  why: string;
+  by: string;
+  scope: string;
+  trips: number;
+  litres: number;
+  villages: number;
+  changed: number;
+  short: Short[];
+}
+
+export interface Reading {
+  id: string;
+  village_id: string;
+  source: Source;
+  method: string;
+  share: number;
+  level_l: number;
+  sd_l: number;
+  at_h: number;
+  confidence: number;
+  expected_share: number;
+  error: number;
+  used: boolean;
+  simulated: boolean;
+}
+
+export interface DoneTrip {
+  id: string;
+  tanker_id: string;
+  village_id: string;
+  well_id: string;
+  planned_h: number;
+  depart_h: number;
+  arrive_h: number;
+  start_h: number;
+  back_h: number;
+  litres: number;
+  late_min: number;
+}
+
+export interface Decision {
+  action: "approved" | "rejected" | "shifted";
+  what: string;
+  note: string;
+  by: string;
+  level: Level;
+  at_h: number;
+}
+
+export interface Outcomes {
+  funnel: { step: string; n: number }[];
+  checks: Record<string, Record<string, "pass" | "fail" | "unknown">>;
+  status: Record<BillStatus, number>;
+  rupees: Record<BillStatus, number>;
+  trips: { done: number; lost: number; on_time: number; mean_late_min: number | null; rows: DoneTrip[] };
+  errors: {
+    rows: { village_id: string; at_h: number; source: Source; error: number; simulated: boolean }[];
+    mean_abs: number | null;
+    by_source: Partial<Record<Source, { n: number; mean_abs: number }>>;
+  };
+  tankers: { id: string; hours: number; open_h: number; trips: number }[];
+  learned: { village_id: string; factor: number }[];
+  decisions: { approved: number; rejected: number; overrides: number; automatic: number; log: Decision[] };
+}
+
+export type TripStatus = "proposed" | "approved" | "filling" | "on the way" | "delivered" | "back";
+
+/** The operations layer of the console: backend/app/engine/ops.py, view(). */
+export interface OpsView {
+  plan: {
+    version: number;
+    wells: { well_id: string; day: number; used_l: number; limit_l: number }[];
+    tanker_minutes: number;
+    tanker_minutes_open: number;
+    short: Short[];
+    history: PlanVersion[];
+  };
+  status: Record<string, TripStatus>;
+  recs: Recommendation[];
+  policy: { level: Level; name: string; rule: string; covers: string }[];
+  events: OpsEvent[];
+  proposal: Proposal | null;
+  villages: Record<string, VillageOps>;
+  curve: { step_h: number; approved: number[]; planned: number[] };
+  unmet_72h_l: { approved: number; planned: number };
+  readings: Reading[];
+  outcomes: Outcomes;
+  down: Record<string, [number, number][]>;
+  well_left: Record<string, number>;
+}
+
+/** State of a session opened with the console on. */
+export type ConsoleState = State & { ops: OpsView; paths: Record<string, LatLon[]> };
+
+export type ForecastPath = Summary & { step_h: number; level: number[]; low: number[]; high: number[]; p_low: number[] };
+
+export interface VillageForecast {
+  village_id: string;
+  name: string;
+  now_h: number;
+  capacity_l: number;
+  reserve_l: number;
+  approved: ForecastPath;
+  planned: ForecastPath;
+  demand: { part: "people" | "animals" | "heat" | "local" | "event" | "learned"; litres: number }[];
+  learned: number;
+  learned_sd: number;
+  surge: number;
+  readings: Reading[];
+  arrivals: { trip_id: string; arrive_h: number; litres: number; approved: boolean }[];
+}
+
+export interface Scenario {
+  well_id: string | null;
+  well_left: number;
+  tankers_out: number;
+  closed_village: string | null;
+  surge: number;
+}
+
+export type PlanName = "current" | "replanned" | "rota" | "harsh";
+export type SimMetric =
+  | "below_reserve"
+  | "unmet_l"
+  | "restore_h"
+  | "utilisation"
+  | "travel_h"
+  | "limit_breaks"
+  | "rupees_per_l";
+
+export interface SimRun {
+  id: string;
+  status: "queued" | "running" | "done" | "failed";
+  progress: number;
+  state_version: number;
+  setting: Scenario;
+  result: null | {
+    said: string[];
+    seeds: number;
+    hours: number;
+    step_h: number;
+    stopped: number;
+    changed: number;
+    short: Short[];
+    plans: Record<
+      PlanName,
+      {
+        trips: number;
+        metrics: Record<SimMetric, { mean: number; p10: number; p90: number }>;
+        below_by_hour: number[];
+        seeds: number[];
+      }
+    >;
+  };
 }
 
 export type Unchanged = { version: number; changed: false };
@@ -275,10 +561,13 @@ export interface Method {
       engineer_bills_per_day: Spread;
       note: string;
     };
+    forecast?: { inside_band: number; band: number; by_hour: { hour: number; mean_error_share: number; inside_band: number }[] };
+    timing?: Record<string, number>;
     lab?: {
       cases: {
         realistic: Record<Arm, Record<keyof Metrics, Spread>>;
-        /** The whole-number planner the live service runs. */
+        /** The same allocation solved in whole numbers, for comparison. */
+        first_planner?: Record<"jal_sakshi" | "planner_no_calls", Record<keyof Metrics, Spread>>;
         exact_allocator: Record<"jal_sakshi" | "planner_no_calls", Record<keyof Metrics, Spread>>;
       };
     };

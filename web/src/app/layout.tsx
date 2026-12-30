@@ -6,8 +6,8 @@ const anek = Anek_Latin({ variable: "--font-anek", subsets: ["latin", "latin-ext
 const anekDeva = Anek_Devanagari({ variable: "--font-anek-deva", subsets: ["devanagari"] });
 
 export const metadata: Metadata = {
-  title: "JAL SAKSHI: control room",
-  description: "Warns before a desert village runs out of water, sends a tanker, then asks the village if it came.",
+  title: "JAL SAKSHI: district water operations console",
+  description: "An AI operations console for district water: it forecasts every village tank, plans the tankers, replans when something breaks, and asks the village if the water came.",
 };
 
 export const viewport: Viewport = { themeColor: "#141e3c" };

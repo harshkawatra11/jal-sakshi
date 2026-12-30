@@ -98,12 +98,14 @@ interface Props {
   selectedTrip: string | null;
   claimed: Route | null;
   previewHour: number | null;
+  onlyApproved?: boolean;
+  plain?: boolean; // leaves out the wind note
   onVillage: (id: string | null) => void;
 }
 
 export default function MapView(props: Props) {
   const { w: noun } = useWords();
-  const { state, selectedVillage, selectedTrip, claimed, previewHour, onVillage } = props;
+  const { state, selectedVillage, selectedTrip, claimed, previewHour, onlyApproved = false, plain = false, onVillage } = props;
   const box = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<MlMap | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
@@ -217,8 +219,11 @@ export default function MapView(props: Props) {
   }, [map, state, selectedVillage, pins, noun]);
 
   useEffect(() => {
-    pins.forEach((el, key) => el.classList.toggle("is-front", key === selectedVillage || key === hovered));
-  }, [pins, selectedVillage, hovered]);
+    pins.forEach((el, key) => {
+      el.classList.toggle("is-front", key === selectedVillage || key === hovered);
+      el.classList.toggle("is-named", sides.has(key));
+    });
+  }, [pins, selectedVillage, hovered, sides]);
 
   const planned = state?.planned;
   const nowH = state?.now_h ?? 0;
@@ -226,10 +231,10 @@ export default function MapView(props: Props) {
   useEffect(() => {
     if (!map) return;
     const trips = (planned ?? [])
-      .filter((t) => t.arrive_h > nowH || t.id === selectedTrip)
+      .filter((t) => (t.arrive_h > nowH && t.arrive_h < nowH + 24 && (t.approved || !onlyApproved)) || t.id === selectedTrip)
       .map((t) => ({ route: t.route, approved: t.approved, on: t.id === selectedTrip }));
     (map.getSource("trips") as GeoJSONSource).setData(lines(trips));
-  }, [map, planned, selectedTrip, nowH]);
+  }, [map, planned, selectedTrip, nowH, onlyApproved]);
 
   // Frame the route being looked at, and go back to the district when it is closed.
   const focus = claimed ?? planned?.find((t) => t.id === selectedTrip)?.route ?? null;
@@ -346,7 +351,7 @@ export default function MapView(props: Props) {
 
       {state && (
         <div className="pointer-events-none absolute bottom-7 left-2 right-2 z-[4] flex flex-col items-start gap-1.5 text-xs xl:bottom-2">
-          <p className="rounded-md border border-line bg-white px-2 py-1">
+          <p hidden={plain} className="rounded-md border border-line bg-white px-2 py-1">
             <b className="font-semibold">
               {previewHour === null ? "Now" : clock(isoAt(state.day0, first + hour))}:{" "}
               {warned ? "marked storm warning" : `storm risk ${risk.toFixed(2)} (MODEL)`}
@@ -364,7 +369,7 @@ export default function MapView(props: Props) {
               ["size-3 rounded-full border-2 border-madder-600", "under 24 h"],
               ["size-3 rounded-full border-2 border-stone-400", "under 72 h"],
               ["size-3 rounded-full border-2 border-water-600", "stocked"],
-              ["w-4 border-t-2 border-dashed border-indigo-600", "planned"],
+              ["w-4 border-t-2 border-dashed border-indigo-600", "planned, next 24 h"],
               ["w-4 border-t-[3px] border-indigo-600", "approved"],
             ].map(([mark, label]) => (
               <li key={label} className="flex items-center gap-1">
@@ -390,7 +395,7 @@ function fitAll(m: MlMap, places: [string, number, number][], duration: number) 
   places.forEach(([, lat, lon]) => bounds.extend([lon, lat]));
   const { clientWidth: w, clientHeight: h } = m.getContainer();
   const side = Math.min(56, w * 0.09);
-  m.fitBounds(bounds, { padding: { top: 28, bottom: Math.min(76, h * 0.17), left: side, right: side }, duration });
+  m.fitBounds(bounds, { padding: { top: 28, bottom: Math.min(92, h * 0.23), left: side, right: side }, duration });
 }
 
 /** Point and heading at a share of the way along a route. */

@@ -4,7 +4,7 @@ import { DocPage, Title } from "@/components/DocPage";
 
 export const metadata: Metadata = {
   title: "Demo video, JAL SAKSHI",
-  description: "A three minute film of the control room and the village call.",
+  description: "A three minute film of the console and the village call.",
 };
 
 export default function Page() {
@@ -26,7 +26,7 @@ export default function Page() {
       </video>
       <div className="mt-5 flex flex-wrap gap-3">
         <Link href="/control" className="btn btn-primary">
-          Open the control room
+          Open the console
         </Link>
         <a href="/research" className="btn btn-quiet">
           Read the research (PDF)

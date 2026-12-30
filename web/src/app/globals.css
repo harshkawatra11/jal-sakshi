@@ -96,49 +96,51 @@ button:disabled {
 
 }
 
-/* Screen layout: one screen without page scroll on a laptop, stacked below that. */
-.room {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "head" "trim" "map" "strip" "list" "side";
-}
-.room > .a-head { grid-area: head; }
-.room > .a-trim { grid-area: trim; }
-.room > .a-list { grid-area: list; }
-.room > .a-map { grid-area: map; height: max(340px, 52dvh); }
-.room > .a-side { grid-area: side; }
-.room > .a-strip { grid-area: strip; }
-.a-side { min-height: 380px; max-height: 640px; }
-.a-side:has([role="dialog"]) { height: 640px; }
+/* The console. On a desk it is exactly one screen and nothing scrolls; below that the panels stack. */
+.shell { display: flex; min-height: 100dvh; flex-direction: column; }
+.side-nav { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 6px; }
+.side-group { flex: none; }
+.side-group > p, .side-foot { display: none; }
+.side-list { display: flex; gap: 2px; }
+.screen { display: grid; gap: 8px; padding: 8px; grid-template-columns: minmax(0, 1fr); }
+.screen > .panel, .screen > .stack > .panel { height: var(--h, 380px); }
+.stack { display: grid; gap: 8px; min-width: 0; min-height: 0; }
 
-@media (min-width: 700px) {
-  .room {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas: "head head" "trim trim" "map map" "strip strip" "list side";
-  }
-  .a-list { max-height: 620px; }
-}
-
-@media (min-width: 1100px) and (min-height: 640px) {
-  .room {
-    height: 100dvh;
-    grid-template-columns: 300px minmax(0, 1fr) 340px;
-    grid-template-rows: auto 12px minmax(0, 1fr) 144px;
-    grid-template-areas: "head head head" "trim trim trim" "list map side" "strip strip strip";
-  }
-  .room > .a-map,
-  .a-list,
-  .a-side,
-  .a-side:has([role="dialog"]) { height: auto; max-height: none; min-height: 0; }
-}
-@media (min-width: 1360px) and (min-height: 640px) {
-  .room { grid-template-columns: 340px minmax(0, 1fr) 380px; }
+@media (min-width: 1200px) and (min-height: 640px) {
+  .shell { display: grid; height: 100dvh; overflow: hidden; grid-template-columns: 208px minmax(0, 1fr); }
+  .side-nav { display: block; overflow: visible; }
+  .side-group > p, .side-foot { display: block; }
+  .side-list { display: block; }
+  .screen { flex: 1; min-height: 0; }
+  .screen > .panel, .screen > .stack > .panel { height: auto; min-height: 0; }
+  .s-overview { grid-template-columns: minmax(0, 1fr) minmax(430px, 0.66fr); grid-template-rows: 86px minmax(0, 1fr) 146px; grid-template-areas: "kpi kpi" "map list" "strip strip"; }
+  .s-overview > .g-kpi { grid-area: kpi; }
+  .s-overview > .g-map { grid-area: map; }
+  .s-overview > .g-list { grid-area: list; }
+  .s-overview > .g-strip { grid-area: strip; }
+  .s-intel { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(280px, 0.72fr); }
+  .s-intel > .stack:nth-child(2) { grid-template-rows: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .s-intel > .stack:nth-child(3) { grid-template-rows: minmax(0, 1.55fr) minmax(0, 1fr); }
+  .s-planner { grid-template-columns: minmax(0, 1fr) minmax(360px, 0.46fr); }
+  .s-planner > .stack:nth-child(1) { grid-template-rows: minmax(0, 1.12fr) minmax(0, 1fr); }
+  .s-planner > .stack:nth-child(2) { grid-template-rows: minmax(0, 1.72fr) minmax(0, 1fr); }
+  .s-lab { grid-template-columns: 262px minmax(0, 1.2fr) minmax(0, 1fr); }
+  .s-lab > .stack { grid-template-rows: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .s-weeks { grid-template-columns: 262px minmax(0, 1fr) minmax(330px, 0.62fr); }
+  .s-live { grid-template-columns: minmax(0, 1fr) minmax(440px, 0.72fr); }
+  .s-live > .stack:nth-child(1) { grid-template-rows: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .s-live > .stack:nth-child(2) { grid-template-rows: auto minmax(0, 1.3fr) minmax(0, 1fr); }
+  .s-outcomes { grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.15fr) minmax(0, 1fr); }
+  .s-outcomes > .stack:nth-child(1) { grid-template-rows: minmax(0, 1fr) minmax(0, 1.2fr); }
+  .s-method { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr) minmax(0, 1.12fr); }
+  .s-outcomes > .stack:nth-child(3) { grid-template-rows: minmax(0, 0.9fr) minmax(0, 1.2fr); }
 }
 
 /* Map markers and labels */
 /* MapLibre sets Arial on the whole map; names on it use the same face as the rest. */
 .maplibregl-map { font-family: var(--font-sans); }
 .maplibregl-marker { z-index: 1; }
+.maplibregl-marker.is-named { z-index: 2; }
 .maplibregl-marker.is-front { z-index: 3; }
 
 .storm-hatch {
@@ -175,4 +177,22 @@ dialog::backdrop { background: rgb(20 30 60 / 0.45); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .ring-pulse { animation: ring-pulse 1.4s ease-out infinite; }
+}
+
+/* The home page: one screen on a laptop, a plain column on a phone. */
+.home { display: flex; min-height: 100dvh; flex-direction: column; background: var(--color-cloth-50); }
+.home-main { display: grid; flex: 1; gap: 12px; padding: 16px; }
+@media (min-width: 1024px) {
+  .home-main { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); padding: 14px 24px 10px; gap: 10px 24px; }
+  .home-wide { grid-column: 1 / -1; }
+}
+@media (min-width: 1200px) and (min-height: 640px) {
+  .home { height: 100dvh; overflow: hidden; }
+  .home-main { min-height: 0; grid-template-rows: minmax(0, 1fr) auto auto auto; }
+}
+/* Large displays: these two pages are read from further away. */
+@media (min-width: 1800px) and (min-height: 900px) {
+  .home { zoom: 1.25; height: 80dvh; min-height: 80dvh; }
+  .home h1 { font-size: 44px; }
+  .s-method { zoom: 1.18; }
 }

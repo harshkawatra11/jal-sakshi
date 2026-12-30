@@ -204,7 +204,7 @@ export function PhoneCall() {
         hi="यह कॉल बंद हो चुकी है।"
         en="This call has ended."
         helpHi="कंट्रोल रूम से नया QR कोड लें।"
-        helpEn="Get a new QR code from the control room."
+        helpEn="Get a new QR code from the console."
       />
     );
   }

@@ -10,6 +10,7 @@ from math import hypot
 
 from . import decisions, ledger, outcomes, replan, simulate, tank, telemetry
 from .forecast import Forecast, demand_parts, risk_score
+from .lab import COMPLETION, WRONG, _fill
 from .plan import FILL_H, clock, inr
 from .types import Answer
 
@@ -21,6 +22,7 @@ SOURCES = {  # ASSUMPTION: error as a share of the tank
 }
 CONFLICT_SD = 2.5  # a reading further than this from the estimate needs a second one
 STEP_H = 3
+CALL_FROM, CALL_TO = 7, 21  # ASSUMPTION: hours in which a village is called
 KINDS = ("tanker_breakdown", "road_closed", "well_drop", "demand_rise", "delay")
 COMMANDS = ("tick", "plan", "replan", "approve", "approve_plan", "reject_plan", "recommend", "observe", "report", "resolve", "warn",
             "clear_warnings", "power", "answer", "missed", "decide")
@@ -56,6 +58,7 @@ class Ops:
         self.extra: set[str] = set()  # villages whose need has risen since the last plan
         self.rejected: dict[str, int] = {}
         self._finished: set[str] = set()
+        self._opening_bills = {b.id for b in world.bills}  # these wait for the person at the desk
         self._proposals = 0
         self._cause = ""
         self._ask = False  # a new proposal is wanted
@@ -445,11 +448,40 @@ class Ops:
         v = w.villages.get(bill.village_id)
         before = v.level_l if v else 0.0
         reply = Answer(**answer)
-        w.record_answer(bill_id, reply)
+        expected = before + self._record_answer(bill, reply)
         if v and reply.fill in tank.FILL and reply.confidence >= 0.7:
-            self._keep(v, "resident", tank.FILL[reply.fill], w.now_h, reply.confidence, before / v.capacity_l, used=True,
+            self._keep(v, "resident", tank.FILL[reply.fill], w.now_h, reply.confidence, expected / v.capacity_l, used=True,
                        method=f"Call about {bill_id}")
         self._after_bill(bill.village_id, before)
+
+    def _record_answer(self, bill, reply) -> float:
+        """Keep the answer. Returns the water it proved, which counts before the spoken level is compared."""
+        counted = bill.id in self.world.credited
+        self.world.record_answer(bill.id, reply)
+        return 0.0 if counted else self.world.credited.get(bill.id, 0.0)
+
+    def _calls(self) -> None:
+        """SIMULATED replies for the loads this session sends. No real phone rings. Each bill gets the lab's own
+        call model: 48 in 100 calls completed, up to three contacts, 11 in 100 answers wrong. One try every
+        half hour from 07:00 to 21:00."""
+        w = self.world
+        if not CALL_FROM <= w.now_h % 24 <= CALL_TO:
+            return
+        if any(b.id not in w._verdicts for b in w.bills):
+            w._settle()  # paper checks come before any call
+        for bill in [b for b in w.bills if b.id not in self._opening_bills and w._another_call(b)]:
+            tried = len(bill.answers) + bill.missed_calls
+            luck = random.Random(f"{w.seed}:{bill.id}:reply:{tried}")
+            if luck.random() >= COMPLETION:
+                w.record_missed(bill.id)
+                continue
+            v = w.villages[bill.village_id]
+            before = v.level_l
+            fill = _fill(v.true_l / v.capacity_l)
+            came = "no" if luck.random() < WRONG else "yes"  # every load this session sends does arrive
+            before += self._record_answer(bill, Answer(came, fill, confidence=1.0, transcript="Simulated reply, no real call was made."))
+            self._keep(v, "resident", tank.FILL[fill], w.now_h, 1.0, before / v.capacity_l, used=True,
+                       method=f"Simulated call about {bill.id}", simulated=True)
 
     def missed(self, bill_id: str) -> None:
         self.world.record_missed(bill_id)
@@ -502,6 +534,7 @@ class Ops:
             self._event("delay", trip.id, self._cause, f"{len(late)} trip{'s' if len(late) > 1 else ''} can no longer start on time.", "minor",
                         by="tracker", affected=sorted(late))
             self._ask = True
+        self._calls()
 
     # what the screens read
 
