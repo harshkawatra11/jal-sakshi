@@ -5,13 +5,13 @@ rota        each village in turn from its nearest well, no storm awareness, ever
 storm_rota  the same, but a trip is also only started if it can finish clear of the storm window
 jal_sakshi  the demo's own planner each morning (same programme and scheduler), paper checks, village calls
 
-What the numbers may be used for: JAL SAKSHI's fewer dry village-days come from the calls correcting the water
-estimate far more than from the optimiser. The same planner taking every bill at its word does only a little
-better than a rota. The ablation figures are in data/eval.json, planner_no_calls under lab.cases.
+What the numbers may be used for: both halves count. The three-day planner alone, taking every bill at its word,
+cuts dry village-days by about two fifths against a rota; the calls that correct its water estimate cut them again
+by more than half. The figures are in data/eval.json, lab.cases, with the first planner kept beside them.
 
 Simplifications, stated so they can be challenged:
-- The planner solves the linear relaxation of the live allocation, not the whole-number programme, so that
-  14 days fit in one request. evals/eval_lab.py reports both.
+- The planner is the live one: solved as a linear programme, then rounded to whole loads. evals/eval_lab.py also
+  reports the whole-number programme (exact_allocator) and the two-day planner of release 1 (first_planner).
 - Each morning is planned on its own. Calls about a day's trips are resolved before the next morning.
 - A storm day closes every road from 09:00 to 18:00 (ASSUMPTION). A tanker caught in it waits it out.
 - Weather supplies only each day's temperature (20 May to 2 June 2026); storm days come from the setting.
@@ -27,7 +27,7 @@ Simplifications, stated so they can be challenged:
 import random
 from functools import cache
 
-from . import dust, tank
+from . import allocate, dust, tank
 from .checks import MAX_ATTEMPTS, METER_SLACK, c7, c8
 from .geo import geo
 from .plan import DAY_END, DAY_START, FILL_H, UNLOAD_H, make_plan
@@ -118,8 +118,9 @@ def _outcome(bill: Bill, village, meter_matches: bool = True) -> str:
 
 
 class _Run:
-    def __init__(self, arm, heat, tankers, storm_days, false_rate, seed, days, completion, wrong, kinds, whole):
-        self.whole = whole
+    def __init__(self, arm, heat, tankers, storm_days, false_rate, seed, days, completion, wrong, kinds, whole,
+                 planner="three_day", learn=True):
+        self.whole, self.planner, self.learn = whole, planner, learn
         self.arm, self.heat, self.false_rate, self.seed, self.days = arm, heat, false_rate, seed, days
         self.completion, self.wrong, self.kinds = completion, wrong, kinds
         world = World(seed=seed)  # the demo's own villages, wells and opening levels
@@ -182,7 +183,7 @@ class _Run:
 
     def planned_day(self, day: int) -> list[tuple]:
         now = day * 24 + DAY_START
-        plan = make_plan(
+        plan = (allocate.make_plan if self.planner == "three_day" else make_plan)(
             now_h=now,
             villages=list(self.villages.values()),
             wells=list(self.wells.values()),
@@ -232,7 +233,7 @@ class _Run:
         for hour in range(24):
             for vid, v in self.villages.items():
                 noise = _draw(self.seed, "use", day, vid).uniform(0.9, 1.1)
-                want = tank.daily_use(v, heat) * self.use_factor[vid] * noise / 24
+                want = tank.base_use(v, heat) * self.use_factor[vid] * noise / 24
                 if want > v.true_l + 1e-6:
                     dry[vid] = True
                 v.true_l = max(0.0, v.true_l - want)
@@ -318,7 +319,7 @@ class _Run:
         else:
             self._end(outcome, honest, price)
         for answer in bill.answers:
-            tank.hear(v, answer.fill)
+            tank.hear(v, answer.fill, self.learn)
 
     def result(self) -> dict:
         return {
@@ -349,9 +350,11 @@ def simulate(
     wrong: float = WRONG,
     kinds: tuple[str, ...] = KINDS,
     whole: bool = False,
+    planner: str = "three_day",
+    learn: bool = True,
 ) -> dict:
     """One arm. The evaluation uses the call settings; kinds narrows what a false trip can be."""
-    run = _Run(arm, heat, tankers, storm_days, false_rate, seed, days, completion, wrong, kinds, whole)
+    run = _Run(arm, heat, tankers, storm_days, false_rate, seed, days, completion, wrong, kinds, whole, planner, learn)
     for day in range(days):
         run.day(day)
     return run.result()

@@ -2,7 +2,7 @@
 import json
 from functools import cache
 
-from app.engine import checks, plan, tank, world
+from app.engine import allocate, checks, forecast, ops, plan, replan, tank, world
 from app.engine.geo import DATA
 from app.engine.roads import CLOSE_AT, SPEED
 
@@ -42,6 +42,12 @@ def method() -> dict:
             _row("Daily limit by well", list(world.SAFE_L_DAY.values()), "litres", "assumed"),
             _row("Working day", [plan.DAY_START, plan.DAY_END], "hour", "assumed"),
             _row("Filling, and emptying", round(plan.FILL_H * 60), "minutes each", "assumed"),
+            _row("Days planned ahead", allocate.DAYS, "days", "design choice"),
+            _row("Drinking reserve", allocate.RESERVE_H, "hours of use", "design choice"),
+            _row("Tankers filling at one well at once", allocate.FILL_POINTS, "vehicles", "assumed"),
+            _row("Error by source of a reading", {k: v[0] for k, v in ops.SOURCES.items()}, "share of the tank", "assumed"),
+            _row("Doubt on a planned load", forecast.LOAD_ERR, "share of the load", "assumed"),
+            _row("Longest move made without asking", replan.AUTO_SHIFT_MIN, "minutes", "design choice"),
             _row("Speed by road class", SPEED, "km an hour", "assumed"),
             _row("Hourly storm level that closes roads", CLOSE_AT, "0 to 1", "assumed"),
             _row("Lowest confidence that counts as an answer", checks.CONFIDENT, "0 to 1", "assumed"),

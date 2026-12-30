@@ -1359,7 +1359,7 @@
   "run_seconds": 38.5
  },
  "lab": {
-  "date": "2026-12-26",
+  "date": "2026-12-31",
   "command": "uv run python evals/eval_lab.py",
   "seeds": [
    101,
@@ -1391,7 +1391,7 @@
    "days": 14,
    "call_completion": 0.48,
    "wrong_answers": 0.11,
-   "allocator": "linear relaxation, except in the exact_allocator case",
+   "allocator": "three days, solved then rounded, as in the live service; exact_allocator is whole-number, first_planner is the version live until 30 December 2026",
    "note": "on a simulated district"
   },
   "cases": {
@@ -1592,19 +1592,19 @@
     },
     "jal_sakshi": {
      "village_days_dry": {
-      "mean": 24.5,
-      "p5": 10.45,
-      "p95": 36.45
+      "mean": 11.2,
+      "p5": 0.95,
+      "p95": 22.2
      },
      "litres_per_tanker_hour": {
-      "mean": 2072.65,
-      "p5": 2034.6,
-      "p95": 2118.3
+      "mean": 2041.9,
+      "p5": 1998.5,
+      "p95": 2072.1
      },
      "rupees_paid_undelivered": {
-      "mean": 5640.0,
-      "p5": 1845.0,
-      "p95": 11185.0
+      "mean": 5280.0,
+      "p5": 1797.5,
+      "p95": 9790.0
      },
      "litres_over_limit": {
       "mean": 0.0,
@@ -1612,39 +1612,39 @@
       "p95": 0.0
      },
      "rupees_held_honest": {
-      "mean": 127707.5,
-      "p5": 91527.5,
-      "p95": 150662.5
+      "mean": 132610.0,
+      "p5": 103035.0,
+      "p95": 165450.0
      },
      "village_dry_share": {
-      "mean": 0.0795,
-      "p5": 0.0339,
-      "p95": 0.1183
+      "mean": 0.0364,
+      "p5": 0.0031,
+      "p95": 0.0721
      },
      "bills": {
-      "mean": 573.15,
-      "p5": 557.45,
-      "p95": 588.05
+      "mean": 585.8,
+      "p5": 579.0,
+      "p95": 592.1
      },
      "engineer_bills_per_day": {
-      "mean": 13.1,
-      "p5": 11.9107,
-      "p95": 15.5857
+      "mean": 13.4,
+      "p5": 12.0429,
+      "p95": 15.4036
      },
      "honest_held_share": {
-      "mean": 0.1309,
-      "p5": 0.0955,
-      "p95": 0.1541
+      "mean": 0.1331,
+      "p5": 0.1034,
+      "p95": 0.1695
      },
      "honest_share_held_paper": {
-      "mean": 0.0175,
-      "p5": 0.0094,
-      "p95": 0.0296
+      "mean": 0.0171,
+      "p5": 0.0093,
+      "p95": 0.0275
      },
      "honest_share_held_no": {
-      "mean": 0.0485,
-      "p5": 0.0328,
-      "p95": 0.057
+      "mean": 0.0489,
+      "p5": 0.0341,
+      "p95": 0.0614
      },
      "honest_share_held_c8": {
       "mean": 0.0,
@@ -1652,56 +1652,56 @@
       "p95": 0.0
      },
      "honest_share_disputed": {
-      "mean": 0.0453,
-      "p5": 0.0355,
-      "p95": 0.0586
+      "mean": 0.0451,
+      "p5": 0.0327,
+      "p95": 0.0594
      },
      "honest_share_unreached_open": {
-      "mean": 0.0196,
-      "p5": 0.0073,
-      "p95": 0.0349
+      "mean": 0.022,
+      "p5": 0.0057,
+      "p95": 0.0385
      },
      "honest_share_unreached_cleared": {
-      "mean": 0.1175,
-      "p5": 0.0852,
-      "p95": 0.1549
+      "mean": 0.1163,
+      "p5": 0.0836,
+      "p95": 0.1391
      },
      "per_day_held": {
-      "mean": 6.1821,
-      "p5": 4.925,
-      "p95": 7.95
+      "mean": 6.2786,
+      "p5": 5.0607,
+      "p95": 7.875
      },
      "per_day_disputed": {
-      "mean": 1.7143,
-      "p5": 1.3536,
-      "p95": 2.1536
+      "mean": 1.7393,
+      "p5": 1.2857,
+      "p95": 2.225
      },
      "per_day_unreached_open": {
-      "mean": 0.7893,
-      "p5": 0.2786,
-      "p95": 1.3643
+      "mean": 0.9286,
+      "p5": 0.2857,
+      "p95": 1.4607
      },
      "per_day_cleared_by_engineer": {
-      "mean": 4.4143,
+      "mean": 4.4536,
       "p5": 3.2107,
-      "p95": 5.6429
+      "p95": 5.375
      }
     },
     "planner_no_calls": {
      "village_days_dry": {
-      "mean": 45.35,
-      "p5": 24.75,
-      "p95": 61.65
+      "mean": 27.55,
+      "p5": 6.95,
+      "p95": 44.05
      },
      "litres_per_tanker_hour": {
-      "mean": 2056.3,
-      "p5": 2003.9,
-      "p95": 2122.95
+      "mean": 2030.8,
+      "p5": 1983.4,
+      "p95": 2102.6
      },
      "rupees_paid_undelivered": {
-      "mean": 99445.0,
-      "p5": 76795.0,
-      "p95": 120990.0
+      "mean": 105825.0,
+      "p5": 73905.0,
+      "p95": 129392.5
      },
      "litres_over_limit": {
       "mean": 0.0,
@@ -1714,14 +1714,14 @@
       "p95": 0.0
      },
      "village_dry_share": {
-      "mean": 0.1472,
-      "p5": 0.0804,
-      "p95": 0.2002
+      "mean": 0.0894,
+      "p5": 0.0226,
+      "p95": 0.143
      },
      "bills": {
-      "mean": 535.2,
-      "p5": 508.75,
-      "p95": 559.0
+      "mean": 566.35,
+      "p5": 542.95,
+      "p95": 579.3
      },
      "engineer_bills_per_day": {
       "mean": 0.0,
@@ -1982,14 +1982,14 @@
     },
     "jal_sakshi": {
      "village_days_dry": {
-      "mean": 23.65,
-      "p5": 8.55,
-      "p95": 33.65
+      "mean": 8.65,
+      "p5": 0.0,
+      "p95": 23.1
      },
      "litres_per_tanker_hour": {
-      "mean": 2078.65,
-      "p5": 2035.6,
-      "p95": 2124.95
+      "mean": 2050.4,
+      "p5": 2000.0,
+      "p95": 2086.4
      },
      "rupees_paid_undelivered": {
       "mean": 0.0,
@@ -2002,34 +2002,34 @@
       "p95": 0.0
      },
      "rupees_held_honest": {
-      "mean": 16447.5,
-      "p5": 5025.0,
-      "p95": 30630.0
+      "mean": 17147.5,
+      "p5": 9585.0,
+      "p95": 29285.0
      },
      "village_dry_share": {
-      "mean": 0.0768,
-      "p5": 0.0278,
-      "p95": 0.1093
+      "mean": 0.0281,
+      "p5": 0.0,
+      "p95": 0.075
      },
      "bills": {
-      "mean": 567.1,
-      "p5": 549.3,
-      "p95": 583.1
+      "mean": 583.4,
+      "p5": 576.75,
+      "p95": 591.05
      },
      "engineer_bills_per_day": {
-      "mean": 4.5857,
-      "p5": 3.35,
-      "p95": 5.9429
+      "mean": 4.7679,
+      "p5": 3.5536,
+      "p95": 5.7393
      },
      "honest_held_share": {
-      "mean": 0.017,
-      "p5": 0.0058,
-      "p95": 0.0317
+      "mean": 0.0174,
+      "p5": 0.0094,
+      "p95": 0.0292
      },
      "honest_share_held_paper": {
-      "mean": 0.017,
-      "p5": 0.0058,
-      "p95": 0.0317
+      "mean": 0.0174,
+      "p5": 0.0094,
+      "p95": 0.0292
      },
      "honest_share_held_no": {
       "mean": 0.0,
@@ -2057,9 +2057,9 @@
       "p95": 0.0
      },
      "per_day_held": {
-      "mean": 4.5857,
-      "p5": 3.35,
-      "p95": 5.9429
+      "mean": 4.7679,
+      "p5": 3.5536,
+      "p95": 5.7393
      },
      "per_day_disputed": {
       "mean": 0.0,
@@ -2275,19 +2275,19 @@
     },
     "jal_sakshi": {
      "village_days_dry": {
-      "mean": 23.45,
-      "p5": 5.85,
-      "p95": 36.05
+      "mean": 11.9,
+      "p5": 1.9,
+      "p95": 23.1
      },
      "litres_per_tanker_hour": {
-      "mean": 2071.65,
-      "p5": 2033.3,
-      "p95": 2118.95
+      "mean": 2041.5,
+      "p5": 1999.5,
+      "p95": 2077.6
      },
      "rupees_paid_undelivered": {
-      "mean": 8707.5,
-      "p5": 3595.0,
-      "p95": 18855.0
+      "mean": 8885.0,
+      "p5": 1985.0,
+      "p95": 17205.0
      },
      "litres_over_limit": {
       "mean": 0.0,
@@ -2295,39 +2295,39 @@
       "p95": 0.0
      },
      "rupees_held_honest": {
-      "mean": 139435.0,
-      "p5": 84607.5,
-      "p95": 183652.5
+      "mean": 138780.0,
+      "p5": 100102.5,
+      "p95": 176750.0
      },
      "village_dry_share": {
-      "mean": 0.0761,
-      "p5": 0.019,
-      "p95": 0.117
+      "mean": 0.0386,
+      "p5": 0.0062,
+      "p95": 0.075
      },
      "bills": {
-      "mean": 572.1,
-      "p5": 556.05,
-      "p95": 590.0
+      "mean": 586.25,
+      "p5": 580.8,
+      "p95": 593.05
      },
      "engineer_bills_per_day": {
-      "mean": 19.375,
-      "p5": 17.4071,
-      "p95": 21.725
+      "mean": 19.9321,
+      "p5": 18.3857,
+      "p95": 21.8357
      },
      "honest_held_share": {
-      "mean": 0.1429,
-      "p5": 0.0879,
-      "p95": 0.1877
+      "mean": 0.1394,
+      "p5": 0.0981,
+      "p95": 0.1789
      },
      "honest_share_held_paper": {
-      "mean": 0.0172,
-      "p5": 0.0097,
-      "p95": 0.0281
+      "mean": 0.0177,
+      "p5": 0.0107,
+      "p95": 0.0308
      },
      "honest_share_held_no": {
-      "mean": 0.0503,
-      "p5": 0.0312,
-      "p95": 0.0657
+      "mean": 0.0506,
+      "p5": 0.0342,
+      "p95": 0.0694
      },
      "honest_share_held_c8": {
       "mean": 0.0,
@@ -2335,39 +2335,39 @@
       "p95": 0.0
      },
      "honest_share_disputed": {
-      "mean": 0.02,
+      "mean": 0.0205,
       "p5": 0.0132,
-      "p95": 0.0272
+      "p95": 0.0286
      },
      "honest_share_unreached_open": {
-      "mean": 0.0555,
-      "p5": 0.0264,
-      "p95": 0.0897
+      "mean": 0.0505,
+      "p5": 0.0216,
+      "p95": 0.0742
      },
      "honest_share_unreached_cleared": {
-      "mean": 0.2755,
-      "p5": 0.236,
-      "p95": 0.327
+      "mean": 0.2808,
+      "p5": 0.244,
+      "p95": 0.3281
      },
      "per_day_held": {
-      "mean": 5.9464,
-      "p5": 4.5,
-      "p95": 7.9357
+      "mean": 6.1464,
+      "p5": 4.9107,
+      "p95": 7.8821
      },
      "per_day_disputed": {
-      "mean": 0.7643,
-      "p5": 0.5607,
-      "p95": 1.0071
+      "mean": 0.8036,
+      "p5": 0.5,
+      "p95": 1.0714
      },
      "per_day_unreached_open": {
-      "mean": 2.275,
-      "p5": 1.1964,
-      "p95": 3.6107
+      "mean": 2.1464,
+      "p5": 0.9143,
+      "p95": 3.05
      },
      "per_day_cleared_by_engineer": {
-      "mean": 10.3893,
-      "p5": 8.9536,
-      "p95": 12.0893
+      "mean": 10.8357,
+      "p5": 9.2,
+      "p95": 12.6071
      }
     }
    },
@@ -2568,19 +2568,19 @@
     },
     "jal_sakshi": {
      "village_days_dry": {
-      "mean": 23.8,
-      "p5": 13.3,
-      "p95": 35.3
+      "mean": 10.55,
+      "p5": 0.0,
+      "p95": 20.55
      },
      "litres_per_tanker_hour": {
-      "mean": 2075.2,
-      "p5": 2029.8,
-      "p95": 2110.35
+      "mean": 2047.4,
+      "p5": 1999.6,
+      "p95": 2085.65
      },
      "rupees_paid_undelivered": {
-      "mean": 23402.5,
-      "p5": 12610.0,
-      "p95": 34782.5
+      "mean": 24045.0,
+      "p5": 12997.5,
+      "p95": 35920.0
      },
      "litres_over_limit": {
       "mean": 0.0,
@@ -2588,29 +2588,29 @@
       "p95": 0.0
      },
      "rupees_held_honest": {
-      "mean": 92960.0,
-      "p5": 73465.0,
-      "p95": 106477.5
+      "mean": 95572.5,
+      "p5": 76837.5,
+      "p95": 113110.0
      },
      "village_dry_share": {
-      "mean": 0.0773,
-      "p5": 0.0432,
-      "p95": 0.1146
+      "mean": 0.0343,
+      "p5": 0.0,
+      "p95": 0.0667
      },
      "bills": {
-      "mean": 570.1,
-      "p5": 550.55,
-      "p95": 584.55
+      "mean": 584.65,
+      "p5": 576.9,
+      "p95": 592.05
      },
      "engineer_bills_per_day": {
-      "mean": 12.3107,
-      "p5": 11.3929,
-      "p95": 14.0786
+      "mean": 12.6964,
+      "p5": 11.6714,
+      "p95": 14.2536
      },
      "honest_held_share": {
-      "mean": 0.0955,
-      "p5": 0.0737,
-      "p95": 0.1112
+      "mean": 0.0963,
+      "p5": 0.0766,
+      "p95": 0.1165
      },
      "honest_share_held_paper": {
       "mean": 0.0,
@@ -2618,9 +2618,9 @@
       "p95": 0.0
      },
      "honest_share_held_no": {
-      "mean": 0.0496,
-      "p5": 0.0352,
-      "p95": 0.0624
+      "mean": 0.0495,
+      "p5": 0.0342,
+      "p95": 0.0603
      },
      "honest_share_held_c8": {
       "mean": 0.0,
@@ -2628,9 +2628,9 @@
       "p95": 0.0
      },
      "honest_share_disputed": {
-      "mean": 0.0459,
-      "p5": 0.0341,
-      "p95": 0.0598
+      "mean": 0.0468,
+      "p5": 0.0354,
+      "p95": 0.0599
      },
      "honest_share_unreached_open": {
       "mean": 0.0,
@@ -2638,19 +2638,19 @@
       "p95": 0.0
      },
      "honest_share_unreached_cleared": {
-      "mean": 0.1404,
-      "p5": 0.1148,
-      "p95": 0.1649
+      "mean": 0.14,
+      "p5": 0.1172,
+      "p95": 0.1641
      },
      "per_day_held": {
-      "mean": 4.7286,
-      "p5": 3.7857,
-      "p95": 5.725
+      "mean": 4.9107,
+      "p5": 4.2,
+      "p95": 5.5429
      },
      "per_day_disputed": {
-      "mean": 1.8786,
-      "p5": 1.5571,
-      "p95": 2.4357
+      "mean": 1.9607,
+      "p5": 1.4893,
+      "p95": 2.4536
      },
      "per_day_unreached_open": {
       "mean": 0.0,
@@ -2658,28 +2658,28 @@
       "p95": 0.0
      },
      "per_day_cleared_by_engineer": {
-      "mean": 5.7036,
-      "p5": 4.5714,
-      "p95": 6.575
+      "mean": 5.825,
+      "p5": 4.7821,
+      "p95": 6.5143
      }
     }
    },
    "exact_allocator": {
     "jal_sakshi": {
      "village_days_dry": {
-      "mean": 26.65,
-      "p5": 11.45,
-      "p95": 43.3
+      "mean": 14.05,
+      "p5": 4.85,
+      "p95": 21.6
      },
      "litres_per_tanker_hour": {
-      "mean": 2067.05,
-      "p5": 2023.95,
-      "p95": 2110.9
+      "mean": 2064.8,
+      "p5": 2010.6,
+      "p95": 2107.7
      },
      "rupees_paid_undelivered": {
       "mean": 5030.0,
-      "p5": 1847.5,
-      "p95": 9880.0
+      "p5": 1940.0,
+      "p95": 11292.5
      },
      "litres_over_limit": {
       "mean": 0.0,
@@ -2687,29 +2687,225 @@
       "p95": 0.0
      },
      "rupees_held_honest": {
-      "mean": 130047.5,
-      "p5": 107800.0,
-      "p95": 153265.0
+      "mean": 130882.5,
+      "p5": 98965.0,
+      "p95": 156642.5
      },
      "village_dry_share": {
-      "mean": 0.0865,
-      "p5": 0.0372,
-      "p95": 0.1406
+      "mean": 0.0456,
+      "p5": 0.0157,
+      "p95": 0.0701
      },
      "bills": {
-      "mean": 574.15,
+      "mean": 571.95,
+      "p5": 560.6,
+      "p95": 582.15
+     },
+     "engineer_bills_per_day": {
+      "mean": 13.1714,
+      "p5": 11.8929,
+      "p95": 15.4464
+     },
+     "honest_held_share": {
+      "mean": 0.1346,
+      "p5": 0.0987,
+      "p95": 0.1619
+     },
+     "honest_share_held_paper": {
+      "mean": 0.0184,
+      "p5": 0.0096,
+      "p95": 0.03
+     },
+     "honest_share_held_no": {
+      "mean": 0.0485,
+      "p5": 0.033,
+      "p95": 0.0611
+     },
+     "honest_share_held_c8": {
+      "mean": 0.0,
+      "p5": 0.0,
+      "p95": 0.0
+     },
+     "honest_share_disputed": {
+      "mean": 0.0454,
+      "p5": 0.0325,
+      "p95": 0.0603
+     },
+     "honest_share_unreached_open": {
+      "mean": 0.0223,
+      "p5": 0.0113,
+      "p95": 0.0372
+     },
+     "honest_share_unreached_cleared": {
+      "mean": 0.1156,
+      "p5": 0.0913,
+      "p95": 0.1447
+     },
+     "per_day_held": {
+      "mean": 6.2429,
+      "p5": 4.8464,
+      "p95": 7.8821
+     },
+     "per_day_disputed": {
+      "mean": 1.7071,
+      "p5": 1.2143,
+      "p95": 2.2214
+     },
+     "per_day_unreached_open": {
+      "mean": 0.9036,
+      "p5": 0.4857,
+      "p95": 1.4464
+     },
+     "per_day_cleared_by_engineer": {
+      "mean": 4.3179,
+      "p5": 3.475,
+      "p95": 5.3607
+     }
+    },
+    "planner_no_calls": {
+     "village_days_dry": {
+      "mean": 42.0,
+      "p5": 29.55,
+      "p95": 60.1
+     },
+     "litres_per_tanker_hour": {
+      "mean": 2053.85,
+      "p5": 2005.5,
+      "p95": 2126.35
+     },
+     "rupees_paid_undelivered": {
+      "mean": 102350.0,
+      "p5": 75685.0,
+      "p95": 119497.5
+     },
+     "litres_over_limit": {
+      "mean": 0.0,
+      "p5": 0.0,
+      "p95": 0.0
+     },
+     "rupees_held_honest": {
+      "mean": 0.0,
+      "p5": 0.0,
+      "p95": 0.0
+     },
+     "village_dry_share": {
+      "mean": 0.1364,
+      "p5": 0.0959,
+      "p95": 0.1951
+     },
+     "bills": {
+      "mean": 541.9,
+      "p5": 515.65,
+      "p95": 565.15
+     },
+     "engineer_bills_per_day": {
+      "mean": 0.0,
+      "p5": 0.0,
+      "p95": 0.0
+     },
+     "honest_held_share": {
+      "mean": 0.0,
+      "p5": 0.0,
+      "p95": 0.0
+     },
+     "honest_share_held_paper": {
+      "mean": 0.0,
+      "p5": 0.0,
+      "p95": 0.0
+     },
+     "honest_share_held_no": {
+      "mean": 0.0,
+      "p5": 0.0,
+      "p95": 0.0
+     },
+     "honest_share_held_c8": {
+      "mean": 0.0,
+      "p5": 0.0,
+      "p95": 0.0
+     },
+     "honest_share_disputed": {
+      "mean": 0.0,
+      "p5": 0.0,
+      "p95": 0.0
+     },
+     "honest_share_unreached_open": {
+      "mean": 0.0,
+      "p5": 0.0,
+      "p95": 0.0
+     },
+     "honest_share_unreached_cleared": {
+      "mean": 0.0,
+      "p5": 0.0,
+      "p95": 0.0
+     },
+     "per_day_held": {
+      "mean": 0.0,
+      "p5": 0.0,
+      "p95": 0.0
+     },
+     "per_day_disputed": {
+      "mean": 0.0,
+      "p5": 0.0,
+      "p95": 0.0
+     },
+     "per_day_unreached_open": {
+      "mean": 0.0,
+      "p5": 0.0,
+      "p95": 0.0
+     },
+     "per_day_cleared_by_engineer": {
+      "mean": 0.0,
+      "p5": 0.0,
+      "p95": 0.0
+     }
+    }
+   },
+   "first_planner": {
+    "jal_sakshi": {
+     "village_days_dry": {
+      "mean": 27.0,
+      "p5": 11.65,
+      "p95": 42.35
+     },
+     "litres_per_tanker_hour": {
+      "mean": 2067.05,
+      "p5": 2023.95,
+      "p95": 2110.9
+     },
+     "rupees_paid_undelivered": {
+      "mean": 5225.0,
+      "p5": 1847.5,
+      "p95": 9887.5
+     },
+     "litres_over_limit": {
+      "mean": 0.0,
+      "p5": 0.0,
+      "p95": 0.0
+     },
+     "rupees_held_honest": {
+      "mean": 130560.0,
+      "p5": 107800.0,
+      "p95": 155857.5
+     },
+     "village_dry_share": {
+      "mean": 0.0877,
+      "p5": 0.0378,
+      "p95": 0.1375
+     },
+     "bills": {
+      "mean": 574.25,
       "p5": 560.4,
       "p95": 585.15
      },
      "engineer_bills_per_day": {
-      "mean": 13.1143,
+      "mean": 13.1464,
       "p5": 11.9679,
       "p95": 15.3107
      },
      "honest_held_share": {
-      "mean": 0.1328,
+      "mean": 0.1333,
       "p5": 0.108,
-      "p95": 0.1561
+      "p95": 0.1629
      },
      "honest_share_held_paper": {
       "mean": 0.0176,
@@ -2717,7 +2913,7 @@
       "p95": 0.0315
      },
      "honest_share_held_no": {
-      "mean": 0.0492,
+      "mean": 0.0491,
       "p5": 0.0311,
       "p95": 0.061
      },
@@ -2727,55 +2923,55 @@
       "p95": 0.0
      },
      "honest_share_disputed": {
-      "mean": 0.0446,
+      "mean": 0.0449,
       "p5": 0.0316,
-      "p95": 0.0592
+      "p95": 0.0594
      },
      "honest_share_unreached_open": {
-      "mean": 0.0214,
+      "mean": 0.0216,
       "p5": 0.0117,
-      "p95": 0.0366
+      "p95": 0.0347
      },
      "honest_share_unreached_cleared": {
-      "mean": 0.1158,
-      "p5": 0.0919,
+      "mean": 0.116,
+      "p5": 0.0845,
       "p95": 0.1436
      },
      "per_day_held": {
-      "mean": 6.2107,
+      "mean": 6.2143,
       "p5": 5.0714,
       "p95": 7.9321
      },
      "per_day_disputed": {
-      "mean": 1.6857,
+      "mean": 1.7,
       "p5": 1.2107,
-      "p95": 2.2214
+      "p95": 2.2286
      },
      "per_day_unreached_open": {
       "mean": 0.8714,
       "p5": 0.4286,
-      "p95": 1.575
+      "p95": 1.3714
      },
      "per_day_cleared_by_engineer": {
-      "mean": 4.3464,
-      "p5": 3.4179,
+      "mean": 4.3607,
+      "p5": 3.2107,
       "p95": 5.2321
      }
     },
     "planner_no_calls": {
      "village_days_dry": {
-      "mean": 42.6,
+      "mean": 42.85,
       "p5": 24.75,
       "p95": 57.25
      },
      "litres_per_tanker_hour": {
-      "mean": 2047.6,
+      "mean": 2047.85,
       "p5": 1996.65,
-      "p95": 2110.7
+      "p95": 2113.55
      },
      "rupees_paid_undelivered": {
-      "mean": 102090.0,
-      "p5": 76257.5,
+      "mean": 101982.5,
+      "p5": 74310.0,
       "p95": 121425.0
      },
      "litres_over_limit": {
@@ -2789,12 +2985,12 @@
       "p95": 0.0
      },
      "village_dry_share": {
-      "mean": 0.1383,
+      "mean": 0.1391,
       "p5": 0.0804,
       "p95": 0.1859
      },
      "bills": {
-      "mean": 540.3,
+      "mean": 540.25,
       "p5": 514.7,
       "p95": 560.05
      },
@@ -3057,14 +3253,14 @@
     },
     "jal_sakshi": {
      "village_days_dry": {
-      "mean": 9.45,
+      "mean": 1.0,
       "p5": 0.0,
-      "p95": 20.35
+      "p95": 5.25
      },
      "litres_per_tanker_hour": {
-      "mean": 2271.05,
-      "p5": 2247.35,
-      "p95": 2301.1
+      "mean": 2225.8,
+      "p5": 2190.95,
+      "p95": 2267.2
      },
      "rupees_paid_undelivered": {
       "mean": 0.0,
@@ -3077,29 +3273,29 @@
       "p95": 0.0
      },
      "rupees_held_honest": {
-      "mean": 99172.5,
-      "p5": 77147.5,
-      "p95": 115887.5
+      "mean": 103542.5,
+      "p5": 78487.5,
+      "p95": 119390.0
      },
      "village_dry_share": {
-      "mean": 0.0307,
+      "mean": 0.0032,
       "p5": 0.0,
-      "p95": 0.0661
+      "p95": 0.017
      },
      "bills": {
-      "mean": 543.75,
-      "p5": 516.6,
-      "p95": 563.1
+      "mean": 572.6,
+      "p5": 556.95,
+      "p95": 585.1
      },
      "engineer_bills_per_day": {
-      "mean": 9.1893,
-      "p5": 8.4857,
-      "p95": 10.8571
+      "mean": 9.6143,
+      "p5": 8.7786,
+      "p95": 11.0107
      },
      "honest_held_share": {
-      "mean": 0.0966,
-      "p5": 0.0766,
-      "p95": 0.1123
+      "mean": 0.0959,
+      "p5": 0.0754,
+      "p95": 0.1104
      },
      "honest_share_held_paper": {
       "mean": 0.0,
@@ -3107,9 +3303,9 @@
       "p95": 0.0
      },
      "honest_share_held_no": {
-      "mean": 0.0502,
-      "p5": 0.0407,
-      "p95": 0.0616
+      "mean": 0.0496,
+      "p5": 0.0358,
+      "p95": 0.0598
      },
      "honest_share_held_c8": {
       "mean": 0.0,
@@ -3117,9 +3313,9 @@
       "p95": 0.0
      },
      "honest_share_disputed": {
-      "mean": 0.0465,
-      "p5": 0.0358,
-      "p95": 0.0624
+      "mean": 0.0463,
+      "p5": 0.0317,
+      "p95": 0.0573
      },
      "honest_share_unreached_open": {
       "mean": 0.0,
@@ -3127,19 +3323,19 @@
       "p95": 0.0
      },
      "honest_share_unreached_cleared": {
-      "mean": 0.14,
-      "p5": 0.109,
-      "p95": 0.1622
+      "mean": 0.1392,
+      "p5": 0.1105,
+      "p95": 0.1578
      },
      "per_day_held": {
-      "mean": 1.95,
+      "mean": 2.0286,
       "p5": 1.4821,
-      "p95": 2.3607
+      "p95": 2.5036
      },
      "per_day_disputed": {
-      "mean": 1.8036,
-      "p5": 1.4179,
-      "p95": 2.4429
+      "mean": 1.8929,
+      "p5": 1.2821,
+      "p95": 2.375
      },
      "per_day_unreached_open": {
       "mean": 0.0,
@@ -3147,9 +3343,9 @@
       "p95": 0.0
      },
      "per_day_cleared_by_engineer": {
-      "mean": 5.4357,
-      "p5": 4.275,
-      "p95": 6.4393
+      "mean": 5.6929,
+      "p5": 4.5679,
+      "p95": 6.5857
      }
     }
    }
@@ -3375,19 +3571,19 @@
      },
      "jal_sakshi": {
       "village_days_dry": {
-       "mean": 24.6,
-       "p5": 14.35,
-       "p95": 34.15
+       "mean": 10.15,
+       "p5": 0.0,
+       "p95": 18.1
       },
       "litres_per_tanker_hour": {
-       "mean": 2085.45,
-       "p5": 2041.35,
-       "p95": 2138.05
+       "mean": 2050.65,
+       "p5": 1999.25,
+       "p95": 2115.3
       },
       "rupees_paid_undelivered": {
-       "mean": 6100.0,
-       "p5": 1615.0,
-       "p95": 9742.5
+       "mean": 6832.5,
+       "p5": 1700.0,
+       "p95": 12420.0
       },
       "litres_over_limit": {
        "mean": 0.0,
@@ -3395,39 +3591,39 @@
        "p95": 0.0
       },
       "rupees_held_honest": {
-       "mean": 132022.5,
-       "p5": 108997.5,
-       "p95": 154855.0
+       "mean": 139837.5,
+       "p5": 116430.0,
+       "p95": 164472.5
       },
       "village_dry_share": {
-       "mean": 0.0799,
-       "p5": 0.0466,
-       "p95": 0.1109
+       "mean": 0.033,
+       "p5": 0.0,
+       "p95": 0.0588
       },
       "bills": {
-       "mean": 574.3,
-       "p5": 557.85,
-       "p95": 591.15
+       "mean": 589.0,
+       "p5": 576.0,
+       "p95": 599.15
       },
       "engineer_bills_per_day": {
-       "mean": 13.2964,
-       "p5": 12.425,
-       "p95": 14.65
+       "mean": 13.6321,
+       "p5": 12.475,
+       "p95": 14.9357
       },
       "honest_held_share": {
-       "mean": 0.1353,
-       "p5": 0.1078,
-       "p95": 0.1601
+       "mean": 0.1397,
+       "p5": 0.1117,
+       "p95": 0.1638
       },
       "honest_share_held_paper": {
-       "mean": 0.0192,
-       "p5": 0.0116,
-       "p95": 0.0251
+       "mean": 0.0187,
+       "p5": 0.0107,
+       "p95": 0.0263
       },
       "honest_share_held_no": {
-       "mean": 0.0496,
-       "p5": 0.0368,
-       "p95": 0.066
+       "mean": 0.0511,
+       "p5": 0.0352,
+       "p95": 0.0641
       },
       "honest_share_held_c8": {
        "mean": 0.0,
@@ -3435,56 +3631,56 @@
        "p95": 0.0
       },
       "honest_share_disputed": {
-       "mean": 0.0459,
-       "p5": 0.0318,
-       "p95": 0.0577
+       "mean": 0.0457,
+       "p5": 0.0313,
+       "p95": 0.056
       },
       "honest_share_unreached_open": {
-       "mean": 0.0206,
-       "p5": 0.0096,
-       "p95": 0.0312
+       "mean": 0.0242,
+       "p5": 0.0111,
+       "p95": 0.034
       },
       "honest_share_unreached_cleared": {
-       "mean": 0.1177,
-       "p5": 0.0968,
-       "p95": 0.1437
+       "mean": 0.1128,
+       "p5": 0.0929,
+       "p95": 0.1389
       },
       "per_day_held": {
-       "mean": 6.25,
-       "p5": 4.7107,
-       "p95": 7.3607
+       "mean": 6.4464,
+       "p5": 5.25,
+       "p95": 7.3179
       },
       "per_day_disputed": {
-       "mean": 1.7429,
-       "p5": 1.2,
-       "p95": 2.3643
+       "mean": 1.7929,
+       "p5": 1.1964,
+       "p95": 2.3071
       },
       "per_day_unreached_open": {
-       "mean": 0.8393,
-       "p5": 0.4214,
-       "p95": 1.2179
+       "mean": 0.9893,
+       "p5": 0.4964,
+       "p95": 1.4393
       },
       "per_day_cleared_by_engineer": {
-       "mean": 4.4643,
-       "p5": 3.7714,
-       "p95": 5.4536
+       "mean": 4.4036,
+       "p5": 3.55,
+       "p95": 5.3893
       }
      },
      "planner_no_calls": {
       "village_days_dry": {
-       "mean": 44.85,
-       "p5": 30.35,
-       "p95": 60.4
+       "mean": 29.0,
+       "p5": 11.9,
+       "p95": 42.0
       },
       "litres_per_tanker_hour": {
-       "mean": 2063.5,
-       "p5": 2015.25,
-       "p95": 2101.9
+       "mean": 2041.75,
+       "p5": 2000.55,
+       "p95": 2094.85
       },
       "rupees_paid_undelivered": {
-       "mean": 101032.5,
-       "p5": 78955.0,
-       "p95": 117655.0
+       "mean": 107425.0,
+       "p5": 88900.0,
+       "p95": 123600.0
       },
       "litres_over_limit": {
        "mean": 0.0,
@@ -3497,14 +3693,14 @@
        "p95": 0.0
       },
       "village_dry_share": {
-       "mean": 0.1456,
-       "p5": 0.0985,
-       "p95": 0.1961
+       "mean": 0.0942,
+       "p5": 0.0386,
+       "p95": 0.1364
       },
       "bills": {
-       "mean": 538.4,
-       "p5": 508.25,
-       "p95": 571.05
+       "mean": 569.75,
+       "p5": 546.5,
+       "p95": 588.0
       },
       "engineer_bills_per_day": {
        "mean": 0.0,
@@ -3765,19 +3961,19 @@
      },
      "jal_sakshi": {
       "village_days_dry": {
-       "mean": 23.8,
-       "p5": 11.4,
-       "p95": 34.0
+       "mean": 10.4,
+       "p5": 1.9,
+       "p95": 20.25
       },
       "litres_per_tanker_hour": {
-       "mean": 2081.45,
-       "p5": 2030.9,
-       "p95": 2139.35
+       "mean": 2051.85,
+       "p5": 2002.3,
+       "p95": 2110.9
       },
       "rupees_paid_undelivered": {
-       "mean": 9842.5,
-       "p5": 5075.0,
-       "p95": 16500.0
+       "mean": 9657.5,
+       "p5": 5317.5,
+       "p95": 15955.0
       },
       "litres_over_limit": {
        "mean": 0.0,
@@ -3785,39 +3981,39 @@
        "p95": 0.0
       },
       "rupees_held_honest": {
-       "mean": 140515.0,
-       "p5": 115820.0,
-       "p95": 166687.5
+       "mean": 148337.5,
+       "p5": 115117.5,
+       "p95": 177885.0
       },
       "village_dry_share": {
-       "mean": 0.0773,
-       "p5": 0.037,
-       "p95": 0.1104
+       "mean": 0.0338,
+       "p5": 0.0062,
+       "p95": 0.0657
       },
       "bills": {
-       "mean": 573.55,
-       "p5": 556.9,
-       "p95": 590.05
+       "mean": 589.2,
+       "p5": 578.25,
+       "p95": 599.05
       },
       "engineer_bills_per_day": {
-       "mean": 19.7143,
-       "p5": 18.6071,
-       "p95": 20.725
+       "mean": 20.25,
+       "p5": 18.9893,
+       "p95": 21.2286
       },
       "honest_held_share": {
-       "mean": 0.145,
-       "p5": 0.1171,
-       "p95": 0.1726
+       "mean": 0.1487,
+       "p5": 0.1175,
+       "p95": 0.1782
       },
       "honest_share_held_paper": {
-       "mean": 0.019,
+       "mean": 0.0187,
        "p5": 0.0111,
-       "p95": 0.026
+       "p95": 0.0262
       },
       "honest_share_held_no": {
-       "mean": 0.0541,
-       "p5": 0.041,
-       "p95": 0.0637
+       "mean": 0.0536,
+       "p5": 0.0356,
+       "p95": 0.0672
       },
       "honest_share_held_c8": {
        "mean": 0.0,
@@ -3825,39 +4021,39 @@
        "p95": 0.0
       },
       "honest_share_disputed": {
-       "mean": 0.0206,
-       "p5": 0.0077,
-       "p95": 0.0278
+       "mean": 0.0204,
+       "p5": 0.0075,
+       "p95": 0.0265
       },
       "honest_share_unreached_open": {
-       "mean": 0.0513,
-       "p5": 0.0308,
-       "p95": 0.0773
+       "mean": 0.0559,
+       "p5": 0.0263,
+       "p95": 0.0871
       },
       "honest_share_unreached_cleared": {
-       "mean": 0.2815,
-       "p5": 0.249,
-       "p95": 0.3119
+       "mean": 0.2781,
+       "p5": 0.2325,
+       "p95": 0.3198
       },
       "per_day_held": {
-       "mean": 6.2179,
-       "p5": 5.0,
-       "p95": 7.1571
+       "mean": 6.3536,
+       "p5": 5.0679,
+       "p95": 7.2214
       },
       "per_day_disputed": {
-       "mean": 0.7786,
-       "p5": 0.2821,
+       "mean": 0.7964,
+       "p5": 0.2857,
        "p95": 1.0714
       },
       "per_day_unreached_open": {
-       "mean": 2.0714,
-       "p5": 1.2071,
-       "p95": 3.0893
+       "mean": 2.3107,
+       "p5": 1.1393,
+       "p95": 3.45
       },
       "per_day_cleared_by_engineer": {
-       "mean": 10.6464,
-       "p5": 9.1214,
-       "p95": 12.0786
+       "mean": 10.7893,
+       "p5": 8.6893,
+       "p95": 12.0321
       }
      }
     },
@@ -4058,14 +4254,14 @@
      },
      "jal_sakshi": {
       "village_days_dry": {
-       "mean": 23.3,
-       "p5": 12.45,
-       "p95": 33.1
+       "mean": 8.85,
+       "p5": 0.0,
+       "p95": 20.0
       },
       "litres_per_tanker_hour": {
-       "mean": 2088.1,
-       "p5": 2043.85,
-       "p95": 2140.35
+       "mean": 2060.15,
+       "p5": 2006.8,
+       "p95": 2110.95
       },
       "rupees_paid_undelivered": {
        "mean": 0.0,
@@ -4078,34 +4274,34 @@
        "p95": 0.0
       },
       "rupees_held_honest": {
-       "mean": 18222.5,
-       "p5": 11067.5,
-       "p95": 24102.5
+       "mean": 18132.5,
+       "p5": 9360.0,
+       "p95": 22897.5
       },
       "village_dry_share": {
-       "mean": 0.0756,
-       "p5": 0.0404,
-       "p95": 0.1075
+       "mean": 0.0287,
+       "p5": 0.0,
+       "p95": 0.0649
       },
       "bills": {
-       "mean": 568.8,
-       "p5": 549.4,
-       "p95": 589.0
+       "mean": 585.9,
+       "p5": 573.25,
+       "p95": 597.15
       },
       "engineer_bills_per_day": {
-       "mean": 4.7214,
-       "p5": 3.7821,
-       "p95": 5.5821
+       "mean": 4.8143,
+       "p5": 4.1107,
+       "p95": 5.5857
       },
       "honest_held_share": {
-       "mean": 0.0189,
-       "p5": 0.0112,
-       "p95": 0.0256
+       "mean": 0.0182,
+       "p5": 0.0092,
+       "p95": 0.0239
       },
       "honest_share_held_paper": {
-       "mean": 0.0189,
-       "p5": 0.0112,
-       "p95": 0.0256
+       "mean": 0.0182,
+       "p5": 0.0092,
+       "p95": 0.0239
       },
       "honest_share_held_no": {
        "mean": 0.0,
@@ -4133,9 +4329,9 @@
        "p95": 0.0
       },
       "per_day_held": {
-       "mean": 4.7214,
-       "p5": 3.7821,
-       "p95": 5.5821
+       "mean": 4.8143,
+       "p5": 4.1107,
+       "p95": 5.5857
       },
       "per_day_disputed": {
        "mean": 0.0,
@@ -4156,39 +4352,854 @@
     }
    }
   },
-  "run_seconds": 60.3
+  "fresh_seeds": {
+   "seeds": [
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207,
+    208,
+    209,
+    210,
+    211,
+    212,
+    213,
+    214,
+    215,
+    216,
+    217,
+    218,
+    219,
+    220
+   ],
+   "cases": {
+    "realistic": {
+     "rota": {
+      "village_days_dry": {
+       "mean": 45.75,
+       "p5": 31.6,
+       "p95": 57.15
+      },
+      "litres_per_tanker_hour": {
+       "mean": 1442.55,
+       "p5": 1359.8,
+       "p95": 1495.95
+      },
+      "rupees_paid_undelivered": {
+       "mean": 128082.5,
+       "p5": 117137.5,
+       "p95": 145907.5
+      },
+      "litres_over_limit": {
+       "mean": 127000.0,
+       "p5": 94250.0,
+       "p95": 160000.0
+      },
+      "rupees_held_honest": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "village_dry_share": {
+       "mean": 0.1485,
+       "p5": 0.1026,
+       "p95": 0.1856
+      },
+      "bills": {
+       "mean": 692.25,
+       "p5": 689.95,
+       "p95": 695.0
+      },
+      "engineer_bills_per_day": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_held_share": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_share_held_paper": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_share_held_no": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_share_held_c8": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_share_disputed": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_share_unreached_open": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_share_unreached_cleared": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "per_day_held": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "per_day_disputed": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "per_day_unreached_open": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "per_day_cleared_by_engineer": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      }
+     },
+     "storm_rota": {
+      "village_days_dry": {
+       "mean": 44.45,
+       "p5": 23.95,
+       "p95": 61.1
+      },
+      "litres_per_tanker_hour": {
+       "mean": 1591.25,
+       "p5": 1508.3,
+       "p95": 1655.0
+      },
+      "rupees_paid_undelivered": {
+       "mean": 127935.0,
+       "p5": 118025.0,
+       "p95": 142775.0
+      },
+      "litres_over_limit": {
+       "mean": 130000.0,
+       "p5": 99750.0,
+       "p95": 155750.0
+      },
+      "rupees_held_honest": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "village_dry_share": {
+       "mean": 0.1443,
+       "p5": 0.0778,
+       "p95": 0.1984
+      },
+      "bills": {
+       "mean": 693.0,
+       "p5": 689.85,
+       "p95": 697.1
+      },
+      "engineer_bills_per_day": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_held_share": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_share_held_paper": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_share_held_no": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_share_held_c8": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_share_disputed": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_share_unreached_open": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_share_unreached_cleared": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "per_day_held": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "per_day_disputed": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "per_day_unreached_open": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "per_day_cleared_by_engineer": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      }
+     },
+     "jal_sakshi": {
+      "village_days_dry": {
+       "mean": 8.3,
+       "p5": 0.0,
+       "p95": 17.05
+      },
+      "litres_per_tanker_hour": {
+       "mean": 2043.0,
+       "p5": 1976.1,
+       "p95": 2092.5
+      },
+      "rupees_paid_undelivered": {
+       "mean": 6015.0,
+       "p5": 1662.5,
+       "p95": 10800.0
+      },
+      "litres_over_limit": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "rupees_held_honest": {
+       "mean": 137367.5,
+       "p5": 112687.5,
+       "p95": 166320.0
+      },
+      "village_dry_share": {
+       "mean": 0.0269,
+       "p5": 0.0,
+       "p95": 0.0554
+      },
+      "bills": {
+       "mean": 586.9,
+       "p5": 576.6,
+       "p95": 594.0
+      },
+      "engineer_bills_per_day": {
+       "mean": 13.6393,
+       "p5": 11.9821,
+       "p95": 14.9
+      },
+      "honest_held_share": {
+       "mean": 0.1377,
+       "p5": 0.1128,
+       "p95": 0.166
+      },
+      "honest_share_held_paper": {
+       "mean": 0.019,
+       "p5": 0.0114,
+       "p95": 0.0246
+      },
+      "honest_share_held_no": {
+       "mean": 0.0498,
+       "p5": 0.0343,
+       "p95": 0.0641
+      },
+      "honest_share_held_c8": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_share_disputed": {
+       "mean": 0.0464,
+       "p5": 0.0331,
+       "p95": 0.0589
+      },
+      "honest_share_unreached_open": {
+       "mean": 0.0224,
+       "p5": 0.011,
+       "p95": 0.0373
+      },
+      "honest_share_unreached_cleared": {
+       "mean": 0.1163,
+       "p5": 0.0822,
+       "p95": 0.138
+      },
+      "per_day_held": {
+       "mean": 6.3929,
+       "p5": 5.5,
+       "p95": 7.0107
+      },
+      "per_day_disputed": {
+       "mean": 1.7929,
+       "p5": 1.2143,
+       "p95": 2.2929
+      },
+      "per_day_unreached_open": {
+       "mean": 0.9571,
+       "p5": 0.4857,
+       "p95": 1.6429
+      },
+      "per_day_cleared_by_engineer": {
+       "mean": 4.4964,
+       "p5": 3.1429,
+       "p95": 5.3857
+      }
+     },
+     "planner_no_calls": {
+      "village_days_dry": {
+       "mean": 24.5,
+       "p5": 7.85,
+       "p95": 42.65
+      },
+      "litres_per_tanker_hour": {
+       "mean": 2033.95,
+       "p5": 1960.95,
+       "p95": 2072.4
+      },
+      "rupees_paid_undelivered": {
+       "mean": 107572.5,
+       "p5": 91280.0,
+       "p95": 125232.5
+      },
+      "litres_over_limit": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "rupees_held_honest": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "village_dry_share": {
+       "mean": 0.0795,
+       "p5": 0.0255,
+       "p95": 0.1385
+      },
+      "bills": {
+       "mean": 568.95,
+       "p5": 540.75,
+       "p95": 587.1
+      },
+      "engineer_bills_per_day": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_held_share": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_share_held_paper": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_share_held_no": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_share_held_c8": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_share_disputed": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_share_unreached_open": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_share_unreached_cleared": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "per_day_held": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "per_day_disputed": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "per_day_unreached_open": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "per_day_cleared_by_engineer": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      }
+     }
+    },
+    "exact_allocator": {
+     "jal_sakshi": {
+      "village_days_dry": {
+       "mean": 11.55,
+       "p5": 2.95,
+       "p95": 19.25
+      },
+      "litres_per_tanker_hour": {
+       "mean": 2065.6,
+       "p5": 1997.8,
+       "p95": 2110.2
+      },
+      "rupees_paid_undelivered": {
+       "mean": 5940.0,
+       "p5": 3550.0,
+       "p95": 9332.5
+      },
+      "litres_over_limit": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "rupees_held_honest": {
+       "mean": 136565.0,
+       "p5": 120470.0,
+       "p95": 153305.0
+      },
+      "village_dry_share": {
+       "mean": 0.0375,
+       "p5": 0.0096,
+       "p95": 0.0625
+      },
+      "bills": {
+       "mean": 572.5,
+       "p5": 553.75,
+       "p95": 588.25
+      },
+      "engineer_bills_per_day": {
+       "mean": 13.3393,
+       "p5": 12.1643,
+       "p95": 14.5107
+      },
+      "honest_held_share": {
+       "mean": 0.1407,
+       "p5": 0.122,
+       "p95": 0.1569
+      },
+      "honest_share_held_paper": {
+       "mean": 0.0194,
+       "p5": 0.0118,
+       "p95": 0.0263
+      },
+      "honest_share_held_no": {
+       "mean": 0.0493,
+       "p5": 0.0355,
+       "p95": 0.0646
+      },
+      "honest_share_held_c8": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_share_disputed": {
+       "mean": 0.0473,
+       "p5": 0.0382,
+       "p95": 0.059
+      },
+      "honest_share_unreached_open": {
+       "mean": 0.0247,
+       "p5": 0.0118,
+       "p95": 0.0412
+      },
+      "honest_share_unreached_cleared": {
+       "mean": 0.1142,
+       "p5": 0.0841,
+       "p95": 0.132
+      },
+      "per_day_held": {
+       "mean": 6.2286,
+       "p5": 5.6107,
+       "p95": 6.9429
+      },
+      "per_day_disputed": {
+       "mean": 1.775,
+       "p5": 1.3571,
+       "p95": 2.2143
+      },
+      "per_day_unreached_open": {
+       "mean": 1.0321,
+       "p5": 0.4964,
+       "p95": 1.7143
+      },
+      "per_day_cleared_by_engineer": {
+       "mean": 4.3036,
+       "p5": 3.3964,
+       "p95": 5.1464
+      }
+     },
+     "planner_no_calls": {
+      "village_days_dry": {
+       "mean": 42.3,
+       "p5": 28.5,
+       "p95": 54.1
+      },
+      "litres_per_tanker_hour": {
+       "mean": 2054.4,
+       "p5": 1982.85,
+       "p95": 2095.0
+      },
+      "rupees_paid_undelivered": {
+       "mean": 103115.0,
+       "p5": 89397.5,
+       "p95": 117235.0
+      },
+      "litres_over_limit": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "rupees_held_honest": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "village_dry_share": {
+       "mean": 0.1373,
+       "p5": 0.0925,
+       "p95": 0.1756
+      },
+      "bills": {
+       "mean": 543.1,
+       "p5": 508.75,
+       "p95": 569.15
+      },
+      "engineer_bills_per_day": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_held_share": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_share_held_paper": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_share_held_no": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_share_held_c8": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_share_disputed": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_share_unreached_open": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_share_unreached_cleared": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "per_day_held": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "per_day_disputed": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "per_day_unreached_open": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "per_day_cleared_by_engineer": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      }
+     }
+    },
+    "first_planner": {
+     "jal_sakshi": {
+      "village_days_dry": {
+       "mean": 23.15,
+       "p5": 6.65,
+       "p95": 36.1
+      },
+      "litres_per_tanker_hour": {
+       "mean": 2066.5,
+       "p5": 2017.75,
+       "p95": 2101.3
+      },
+      "rupees_paid_undelivered": {
+       "mean": 5890.0,
+       "p5": 3407.5,
+       "p95": 9110.0
+      },
+      "litres_over_limit": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "rupees_held_honest": {
+       "mean": 133337.5,
+       "p5": 109662.5,
+       "p95": 157635.0
+      },
+      "village_dry_share": {
+       "mean": 0.0752,
+       "p5": 0.0216,
+       "p95": 0.1172
+      },
+      "bills": {
+       "mean": 573.5,
+       "p5": 552.95,
+       "p95": 588.3
+      },
+      "engineer_bills_per_day": {
+       "mean": 13.4107,
+       "p5": 12.1821,
+       "p95": 14.6429
+      },
+      "honest_held_share": {
+       "mean": 0.1368,
+       "p5": 0.1159,
+       "p95": 0.1617
+      },
+      "honest_share_held_paper": {
+       "mean": 0.0188,
+       "p5": 0.0115,
+       "p95": 0.0246
+      },
+      "honest_share_held_no": {
+       "mean": 0.0487,
+       "p5": 0.0378,
+       "p95": 0.0618
+      },
+      "honest_share_held_c8": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_share_disputed": {
+       "mean": 0.0476,
+       "p5": 0.034,
+       "p95": 0.0628
+      },
+      "honest_share_unreached_open": {
+       "mean": 0.0217,
+       "p5": 0.0039,
+       "p95": 0.0427
+      },
+      "honest_share_unreached_cleared": {
+       "mean": 0.1186,
+       "p5": 0.0896,
+       "p95": 0.1426
+      },
+      "per_day_held": {
+       "mean": 6.2214,
+       "p5": 5.3536,
+       "p95": 6.8679
+      },
+      "per_day_disputed": {
+       "mean": 1.7964,
+       "p5": 1.3429,
+       "p95": 2.4286
+      },
+      "per_day_unreached_open": {
+       "mean": 0.9107,
+       "p5": 0.1429,
+       "p95": 1.7357
+      },
+      "per_day_cleared_by_engineer": {
+       "mean": 4.4821,
+       "p5": 3.4929,
+       "p95": 5.4536
+      }
+     },
+     "planner_no_calls": {
+      "village_days_dry": {
+       "mean": 41.7,
+       "p5": 21.0,
+       "p95": 65.2
+      },
+      "litres_per_tanker_hour": {
+       "mean": 2046.6,
+       "p5": 1968.0,
+       "p95": 2082.25
+      },
+      "rupees_paid_undelivered": {
+       "mean": 103662.5,
+       "p5": 89905.0,
+       "p95": 118907.5
+      },
+      "litres_over_limit": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "rupees_held_honest": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "village_dry_share": {
+       "mean": 0.1354,
+       "p5": 0.0682,
+       "p95": 0.2117
+      },
+      "bills": {
+       "mean": 541.2,
+       "p5": 507.0,
+       "p95": 565.05
+      },
+      "engineer_bills_per_day": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_held_share": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_share_held_paper": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_share_held_no": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_share_held_c8": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_share_disputed": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_share_unreached_open": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "honest_share_unreached_cleared": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "per_day_held": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "per_day_disputed": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "per_day_unreached_open": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      },
+      "per_day_cleared_by_engineer": {
+       "mean": 0.0,
+       "p5": 0.0,
+       "p95": 0.0
+      }
+     }
+    }
+   }
+  },
+  "seeds_better_than_first_planner": {
+   "seeds": 20,
+   "fresh_seeds": 18
+  },
+  "run_seconds": 574.7
  },
  "timing": {
-  "date": "2026-12-26",
+  "date": "2026-12-31",
   "command": "uv run python evals/eval_lab.py",
   "machine": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel, 12 logical processors",
-  "plan_p50_s": 0.081,
-  "plan_p95_s": 0.166,
+  "plan_p50_s": 0.086,
+  "plan_p95_s": 0.119,
   "plan_runs": 20,
-  "route_p50_ms": 3.73,
+  "route_p50_ms": 0.95,
   "route_runs": 200,
   "road_nodes": 4016,
+  "forecast_p50_s": 0.004,
+  "replan_p50_s": 0.029,
+  "simulate_p50_s": 0.516,
   "plan_by_villages": [
    {
     "villages": 22,
     "tankers": 8,
-    "trips": 47,
-    "plan_s_with_routing": 0.85,
-    "plan_s": 0.047
+    "trips": 161,
+    "plan_s_with_routing": 0.284,
+    "plan_s": 0.059
    },
    {
     "villages": 100,
     "tankers": 36,
-    "trips": 207,
-    "plan_s_with_routing": 3.467,
-    "plan_s": 0.155
+    "trips": 483,
+    "plan_s_with_routing": 1.73,
+    "plan_s": 0.471
    },
    {
     "villages": 300,
     "tankers": 109,
-    "trips": 595,
-    "plan_s_with_routing": 10.488,
-    "plan_s": 0.662
+    "trips": 541,
+    "plan_s_with_routing": 7.797,
+    "plan_s": 4.294
    }
   ]
  },
@@ -4375,7 +5386,7 @@
   }
  },
  "headline": {
-  "date": "2026-12-26",
+  "date": "2026-12-31",
   "seeds": [
    101,
    102,
@@ -4411,14 +5422,14 @@
     "p95": 59.1
    },
    "jal_sakshi": {
-    "mean": 26.65,
-    "p5": 11.45,
-    "p95": 43.3
+    "mean": 11.2,
+    "p5": 0.95,
+    "p95": 22.2
    },
    "planner_no_calls": {
-    "mean": 42.6,
-    "p5": 24.75,
-    "p95": 57.25
+    "mean": 27.55,
+    "p5": 6.95,
+    "p95": 44.05
    }
   },
   "recall_by_stage": {
@@ -4459,16 +5470,79 @@
     "not_paid": 0.1323
    },
    "lab_share": {
-    "mean": 0.1328,
-    "p5": 0.108,
-    "p95": 0.1561
+    "mean": 0.1331,
+    "p5": 0.1034,
+    "p95": 0.1695
    }
   },
   "engineer_bills_per_day": {
-   "mean": 13.1143,
-   "p5": 11.9679,
-   "p95": 15.3107
+   "mean": 13.4,
+   "p5": 12.0429,
+   "p95": 15.4036
   },
   "note": "on a simulated district with planted trips"
+ },
+ "forecast": {
+  "date": "2026-12-31",
+  "command": "uv run python evals/eval_forecast.py",
+  "seeds": [
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109,
+   110,
+   111,
+   112,
+   113,
+   114,
+   115,
+   116,
+   117,
+   118,
+   119,
+   120
+  ],
+  "villages": 22,
+  "band": 0.8,
+  "readings": 2200,
+  "by_hour": [
+   {
+    "hour": 6,
+    "mean_error_share": 0.034,
+    "inside_band": 1.0,
+    "reserve_call_right": 1.0
+   },
+   {
+    "hour": 12,
+    "mean_error_share": 0.035,
+    "inside_band": 1.0,
+    "reserve_call_right": 0.991
+   },
+   {
+    "hour": 24,
+    "mean_error_share": 0.041,
+    "inside_band": 0.993,
+    "reserve_call_right": 0.998
+   },
+   {
+    "hour": 36,
+    "mean_error_share": 0.039,
+    "inside_band": 1.0,
+    "reserve_call_right": 0.984
+   },
+   {
+    "hour": 48,
+    "mean_error_share": 0.058,
+    "inside_band": 0.982,
+    "reserve_call_right": 1.0
+   }
+  ],
+  "inside_band": 0.995,
+  "note": "on a simulated district; the error is a share of the tank"
  }
 }

@@ -29,8 +29,18 @@ class Roads:
     def nearest(self, lat: float, lon: float) -> int:
         return min(range(len(self.nodes)), key=lambda i: metres(self.nodes[i], (lat, lon)))
 
-    def route(self, a: int, b: int, risk: float = 0.0, weight: float = 3.0) -> Route | None:
-        """A* on minutes, with dusty roads costing more. None when no open road exists."""
+    def route(self, a: int, b: int, risk: float = 0.0, weight: float = 3.0, closed=frozenset()) -> Route | None:
+        """A* on minutes, with dusty roads costing more. None when no open road exists. closed holds road
+        pieces as (node, node) pairs, lower number first."""
+        found = self._search(a, b, risk, weight, closed)
+        return found and found[0]
+
+    def pieces(self, a: int, b: int, closed=frozenset()) -> list[tuple[int, int]]:
+        """The road pieces a calm trip uses, in order."""
+        found = self._search(a, b, 0.0, 3.0, closed)
+        return found[1] if found else []
+
+    def _search(self, a, b, risk, weight, closed):
         goal = self.nodes[b]
 
         def h(n):
@@ -47,6 +57,8 @@ class Roads:
             for m, dist, cls, geom in self.adj[n]:
                 if risk >= CLOSE_AT and cls in UNPAVED:
                     continue
+                if closed and (min(n, m), max(n, m)) in closed:
+                    continue
                 mins = dist / 1000 / SPEED[cls] * 60
                 g = best[n] + mins * (1 + weight * risk * EXPOSED[cls])
                 if g < best.get(m, float("inf")):
@@ -55,10 +67,11 @@ class Roads:
                     heapq.heappush(heap, (g + h(m), m))
         if b != a and b not in came:
             return None
-        legs, km, minutes, worst, n = [], 0.0, 0.0, 0.0, b
+        legs, used, km, minutes, worst, n = [], [], 0.0, 0.0, 0.0, b
         while n != a:
             p, dist, cls, geom = came[n]
             legs.append(geom)
+            used.append((min(n, p), max(n, p)))
             km += dist / 1000
             minutes += dist / 1000 / SPEED[cls] * 60
             worst = max(worst, min(1.0, risk * EXPOSED[cls]))
@@ -66,4 +79,4 @@ class Roads:
         path = []
         for geom in reversed(legs):
             path.extend(tuple(q) for q in (geom[1:] if path else geom))
-        return Route(minutes, km, worst, path or [self.nodes[a]])
+        return Route(minutes, km, worst, path or [self.nodes[a]]), used[::-1]

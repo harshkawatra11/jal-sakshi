@@ -10,6 +10,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile
 
 from app.engine.lab import run_lab
+from app.engine.ops import Stale
 from app.voice import assistant
 from app.voice.sarvam import Sarvam
 
@@ -35,6 +36,17 @@ def known(what: str):
         raise fail(404, "not_found", f"That {what} is not in this session.") from None
 
 
+def change(desk, command: str, first_release, **args) -> None:
+    """A console session changes only through a stored command; a session without one changes its world."""
+    if desk.ops is None:
+        first_release(desk.world)
+        return
+    try:
+        desk.do(command, **args)
+    except Stale as err:
+        raise fail(409, "plan_changed", str(err)) from None
+
+
 def store(request: Request):
     return request.app.state.store
 
@@ -42,6 +54,7 @@ def store(request: Request):
 class NewSession(BaseModel):
     mode: Literal["storm", "live"] = "storm"
     seed: int = Field(1, ge=1, le=9999)
+    console: bool = False
 
 
 class Tick(BaseModel):
@@ -89,8 +102,10 @@ def health(request: Request) -> dict:
 
 @router.post("/sessions")
 def new_session(body: NewSession, request: Request) -> dict:
-    sid, desk = store(request).create(body.mode, body.seed)
-    return {"sid": sid, "state": desk.world.state()}
+    sid, desk = store(request).create(body.mode, body.seed, console=body.console)
+    if desk.ops:
+        desk.keep_in(request.app.state.db, sid)
+    return {"sid": sid, "state": desk.view()}
 
 
 @router.get("/s/{sid}")
@@ -98,29 +113,29 @@ def state(sid: str, request: Request, since: int = -1) -> dict:
     with store(request).use(sid) as desk:
         if since == desk.world.version:
             return {"version": since, "changed": False}
-        return desk.world.state()
+        return desk.view()
 
 
 @router.post("/s/{sid}/tick")
 def tick(sid: str, body: Tick, request: Request) -> dict:
     with store(request).use(sid) as desk:
-        desk.world.tick(body.hours)
-        return desk.world.state()
+        change(desk, "tick", lambda w: w.tick(body.hours), hours=body.hours)
+        return desk.view()
 
 
 @router.post("/s/{sid}/plan")
 def make_plan(sid: str, request: Request) -> dict:
     with store(request).use(sid) as desk:
-        desk.world.make_plan()
-        return desk.world.state()
+        change(desk, "plan", lambda w: w.make_plan())
+        return desk.view()
 
 
 @router.post("/s/{sid}/plan/{trip_id}/approve")
 def approve(sid: str, trip_id: str, request: Request) -> dict:
     with store(request).use(sid) as desk:
         with known("trip"):
-            desk.world.approve(trip_id)
-        return desk.world.state()
+            change(desk, "approve", lambda w: w.approve(trip_id), trip_ids=[trip_id])
+        return desk.view()
 
 
 @router.post("/s/{sid}/plan/approve")
@@ -131,9 +146,8 @@ def approve_many(sid: str, body: Approval, request: Request) -> dict:
         wanted = dict.fromkeys(body.tripIds)
         if not open_ids.issuperset(wanted):
             raise fail(409, "plan_changed", "The plan has changed. Look at it again before you approve.")
-        for trip_id in wanted:
-            desk.world.approve(trip_id)
-        return desk.world.state()
+        change(desk, "approve", lambda w: [w.approve(t) for t in wanted], trip_ids=list(wanted))
+        return desk.view()
 
 
 @router.post("/s/{sid}/warnings")
@@ -141,23 +155,23 @@ def add_warning(sid: str, body: Window, request: Request) -> dict:
     with store(request).use(sid) as desk:
         if not 0 < body.to_h - body.from_h <= 72:
             raise fail(400, "window", "A warning needs a start before its end, at most 72 hours apart.")
-        desk.world.add_warning(body.from_h, body.to_h)
-        return desk.world.state()
+        change(desk, "warn", lambda w: w.add_warning(body.from_h, body.to_h), from_h=body.from_h, to_h=body.to_h)
+        return desk.view()
 
 
 @router.delete("/s/{sid}/warnings")
 def clear_warnings(sid: str, request: Request) -> dict:
     with store(request).use(sid) as desk:
-        desk.world.clear_warnings()
-        return desk.world.state()
+        change(desk, "clear_warnings", lambda w: w.clear_warnings())
+        return desk.view()
 
 
 @router.post("/s/{sid}/wells/{well_id}/power")
 def well_power(sid: str, well_id: str, body: Power, request: Request) -> dict:
     with store(request).use(sid) as desk:
         with known("well"):
-            desk.world.set_well_power(well_id, body.on)
-        return desk.world.state()
+            change(desk, "power", lambda w: w.set_well_power(well_id, body.on), well_id=well_id, on=body.on)
+        return desk.view()
 
 
 @router.get("/s/{sid}/bills/{bill_id}")
@@ -170,8 +184,9 @@ def bill(sid: str, bill_id: str, request: Request) -> dict:
 def decide(sid: str, bill_id: str, body: Decision, request: Request) -> dict:
     with store(request).use(sid) as desk:
         with known("bill"):
-            desk.world.decide(bill_id, body.action, body.note)
-        return desk.world.state()
+            change(desk, "decide", lambda w: w.decide(bill_id, body.action, body.note),
+                   bill_id=bill_id, action=body.action, note=body.note)
+        return desk.view()
 
 
 @router.post("/s/{sid}/bills/{bill_id}/missed")
@@ -182,8 +197,8 @@ def missed(sid: str, bill_id: str, request: Request) -> dict:
             contact = desk.world.next_contact(bill_id)
         if contact is None:
             raise fail(409, "no_contact_left", "Three calls have been made. An engineer decides now.")
-        desk.world.record_missed(bill_id)
-        return desk.world.state()
+        change(desk, "missed", lambda w: w.record_missed(bill_id), bill_id=bill_id)
+        return desk.view()
 
 
 @router.post("/s/{sid}/calls")

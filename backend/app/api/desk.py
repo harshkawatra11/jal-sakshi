@@ -7,6 +7,9 @@ import wave
 from dataclasses import dataclass, field
 from datetime import datetime
 
+from app.db.store import Store
+from app.engine.ops import COMMANDS, Ops
+from app.engine.snapshot import DistrictState
 from app.engine.types import public
 from app.engine.world import IST, World
 from app.voice import call
@@ -84,10 +87,61 @@ class Call:
 
 
 class Desk:
-    def __init__(self, seed: int = 1, mode: str = "storm"):
-        self.world = World(seed=seed, mode=mode)
+    """console=True adds the operations layer. Without it the desk behaves as the first release did."""
+
+    def __init__(self, seed: int = 1, mode: str = "storm", console: bool = False, weather=None, start=None):
+        self.world = World(seed=seed, mode=mode, weather=weather, start=start)
+        self.ops = Ops(self.world) if console else None
         self.calls: dict[str, Call] = {}
         self.turns = 0
+        self.sims: dict[str, dict] = {}
+        self.store, self.sid, self.seq = None, "", 0
+
+    @classmethod
+    def restore(cls, store: Store, sid: str) -> "Desk | None":
+        """The district as it was, from its opening and its commands. A mismatch is refused, not hidden."""
+        kept = store.load(sid)
+        if kept is None:
+            return None
+        opened, events = kept
+        desk = cls(opened["seed"], opened["mode"], console=True, weather=opened["weather"],
+                   start=(opened["opened_day"], opened["opened_h"]))
+        for e in events:
+            getattr(desk.ops, e["command"])(**e["args"])
+            if DistrictState.of(desk.ops).fingerprint() != e["check"]:
+                raise RuntimeError(f"replay of {sid} differs at event {e['seq']}")
+        desk.store, desk.sid, desk.seq = store, sid, len(events)
+        desk.ops.written = {
+            "readings": len(desk.ops.readings), "plans": len(desk.ops.plans), "done": len(desk.ops.done),
+            "lost": len(desk.world.lost), "log": len(desk.ops.log), "ledger": len(desk.world.ledger),
+        }
+        return desk
+
+    def keep_in(self, store: Store, sid: str) -> None:
+        self.store, self.sid = store, sid
+        store.open(sid, self.ops)
+
+    def do(self, command: str, **args) -> None:
+        """The only way a console session changes. The command is stored with what it produced."""
+        if command not in COMMANDS:
+            raise ValueError(command)
+        getattr(self.ops, command)(**args)
+        self.seq += 1
+        if self.store:
+            self.store.record(self.sid, self.ops, self.seq, command, args)
+
+    def view(self) -> dict:
+        state = self.world.state()
+        if not self.ops:
+            return state
+        paths = {}
+        for t in state["planned"]:  # many trips share a road, so each road is sent once
+            route = t["route"]
+            line = [[round(a, 5), round(b, 5)] for a, b in route.pop("path")]
+            key = f"{t['well_id']}|{t['village_id']}|{len(line)}|{route['km']:.2f}"
+            paths[key] = line
+            t["path"] = key
+        return state | {"paths": paths, "ops": self.ops.view()}
 
     # Call these three while holding the session's lock.
 
@@ -112,7 +166,10 @@ class Desk:
         if answer is None or made.recorded:
             return
         made.recorded = True
-        self.world.record_answer(made.bill_id, answer)
+        if self.ops:
+            self.do("answer", bill_id=made.bill_id, answer=public(answer))
+        else:
+            self.world.record_answer(made.bill_id, answer)
 
     def bill_detail(self, bill_id: str) -> dict:
         detail = self.world.bill_detail(bill_id)

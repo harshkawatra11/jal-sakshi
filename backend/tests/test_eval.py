@@ -59,8 +59,7 @@ def test_first_rules_are_kept_for_before_and_after(data):
 def test_headline_numbers_match_their_blocks(data):
     h, lab, checks = data["headline"], data["lab"], data["checks"]
     for arm in [*ARMS, "planner_no_calls"]:
-        case = "exact_allocator" if arm in ("jal_sakshi", "planner_no_calls") else "realistic"
-        assert h["village_days_dry"][arm] == lab["cases"][case][arm]["village_days_dry"]
+        assert h["village_days_dry"][arm] == lab["cases"]["realistic"][arm]["village_days_dry"]
     assert list(h["recall_by_stage"]) == STAGES
     assert set(h["perfect_paper_recall"]) == {"calls_0.48", "calls_0.30", "ideal"}
     assert h["perfect_paper_recall"]["calls_0.48"] == checks["stages"]["realistic"]["village_call"]["recall_by_kind"][

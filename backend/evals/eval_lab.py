@@ -18,15 +18,18 @@ sys.path[:0] = [str(ROOT), str(ROOT / "evals")]
 
 from eval_checks import save
 
+from app.engine import simulate as simulation
 from app.engine import tank
+from app.engine.allocate import make_plan
 from app.engine.geo import geo
 from app.engine.lab import ARMS, COMPLETION, DAYS, WRONG, simulate
-from app.engine.plan import make_plan
+from app.engine.ops import Ops
 from app.engine.types import Tanker, Village, Well
 from app.engine.world import World
 
 SEEDS = list(range(101, 121))  # fresh after the rule change
-OLD_SEEDS = list(range(1, 21))  # the first rules were measured on these
+OLD_SEEDS = list(range(1, 21))  # the first rules were measured on these; the planner's settings were chosen on 1 to 16
+FRESH_SEEDS = list(range(201, 221))  # used once, after every setting was fixed
 REASONS = ("held_paper", "held_no", "held_c8", "disputed", "unreached_open", "unreached_cleared")
 BASE = {"heat": 0.0, "tankers": 8, "storm_days": 2, "false_rate": 0.1}
 METRICS = ("village_days_dry", "litres_per_tanker_hour", "rupees_paid_undelivered", "litres_over_limit",
@@ -38,18 +41,22 @@ CASES = {
     "ideal": {a: (a, IDEAL) for a in ARMS},
     "automated_calls_30": {a: (a, {"completion": 0.30}) for a in ARMS},
     "only_perfect_paper": {a: (a, {"kinds": ("no_water",)}) for a in ARMS},
-    # the whole-number planner that the live service runs; the rotas do not use a planner
+    # the same three-day programme solved in whole numbers
     "exact_allocator": {"jal_sakshi": ("jal_sakshi", {"whole": True}),
                         "planner_no_calls": ("planner_only", {"whole": True})},
+    # the first live planner: two days ahead, one weighted cost, no learned demand
+    "first_planner": {"jal_sakshi": ("jal_sakshi", {"whole": True, "planner": "two_day", "learn": False}),
+                      "planner_no_calls": ("planner_only", {"whole": True, "planner": "two_day", "learn": False})},
     "no_false_trips": {a: (a, {"false_rate": 0.0}) for a in ARMS},
 }
 
 OLD_CASES = ("realistic", "automated_calls_30", "ideal")
+FRESH_CASES = ("realistic", "exact_allocator", "first_planner")
 
 def one_seed(seed: int) -> dict:
     out = {}
     # the old seeds are only there to separate the rule change from the seeds, so they run fewer cases
-    for case in CASES if seed in SEEDS else OLD_CASES:
+    for case in CASES if seed in SEEDS else OLD_CASES if seed in OLD_SEEDS else FRESH_CASES:
         for name, (arm, extra) in CASES[case].items():
             result = simulate(arm, seed=seed, **(BASE | extra))
             c = result["counts"]
@@ -120,6 +127,25 @@ def time_synthetic(n: int) -> dict:
             "plan_s": round(warm, 3)}
 
 
+def time_console() -> dict:
+    """One forecast, one replan after a well loses water, and one 20-seed simulation of 72 hours."""
+    took = {"forecast": [], "replan": [], "simulate": []}
+
+    def clock(name, act):
+        start = time.perf_counter()
+        act()
+        took[name].append(time.perf_counter() - start)
+
+    for seed in SEEDS[:8]:
+        ops = Ops(World(seed=seed))
+        ops.approve([t.id for t in ops.world.planned if not t.approved])
+        clock("forecast", ops._forecasts)
+        clock("replan", lambda ops=ops: ops.report("well_drop", "biramsar", 0.4, 24))
+        if seed < SEEDS[3]:
+            clock("simulate", lambda ops=ops: simulation.run(ops.world, {"tankers_out": 2}))
+    return {f"{k}_p50_s": round(float(np.percentile(v, 50)), 3) for k, v in took.items()}
+
+
 def timing() -> dict:
     g = geo()
     world = World(seed=1)
@@ -149,35 +175,48 @@ def timing() -> dict:
         "route_p50_ms": round(float(np.percentile(routes, 50)), 2),
         "route_runs": len(routes),
         "road_nodes": len(g.roads.nodes),
+        **time_console(),
         "plan_by_villages": [time_synthetic(n) for n in (22, 100, 300)],
     }
 
 
 def main() -> None:
+    if "--timing-only" in sys.argv:
+        save("timing", timing())
+        return
     started = time.perf_counter()
-    with ProcessPoolExecutor(min(10, os.cpu_count() or 2)) as pool:
-        results = list(pool.map(one_seed, SEEDS))
-        old = list(pool.map(one_seed, OLD_SEEDS))
+    with ProcessPoolExecutor(min(7, os.cpu_count() or 2)) as pool:
+        runs = list(pool.map(one_seed, SEEDS + OLD_SEEDS + FRESH_SEEDS))
+    results, old, fresh = runs[:20], runs[20:40], runs[40:]
     cases = cases_for(results, CASES)
     block = {
         "date": date.today().isoformat(),
         "command": "uv run python evals/eval_lab.py",
         "seeds": SEEDS,
         "settings": BASE | {"days": DAYS, "call_completion": COMPLETION, "wrong_answers": WRONG,
-                            "allocator": "linear relaxation, except in the exact_allocator case",
+                            "allocator": "three days, solved then rounded, as in the live service; exact_allocator is whole-number, "
+                                         "first_planner is the version live until 30 December 2026",
                             "note": "on a simulated district"},
         "cases": cases,
         "old_seeds": {"seeds": OLD_SEEDS, "cases": cases_for(old, OLD_CASES)},
+        "fresh_seeds": {"seeds": FRESH_SEEDS, "cases": cases_for(fresh, FRESH_CASES)},
+        "seeds_better_than_first_planner": {
+            name: sum(r["exact_allocator", "jal_sakshi"]["village_days_dry"]
+                      < r["first_planner", "jal_sakshi"]["village_days_dry"] for r in rows)
+            for name, rows in (("seeds", results), ("fresh_seeds", fresh))
+        },
         "run_seconds": round(time.perf_counter() - started, 1),
     }
     save("lab", block)
-    for label, table in (("new", cases), ("old", block["old_seeds"]["cases"])):
+    for label, table in (("new", cases), ("fresh", block["fresh_seeds"]["cases"])):
         for case, arms in table.items():
             for name, row in arms.items():
                 if name in ("jal_sakshi", "planner_no_calls") or case == "realistic":
                     print(label, case, name, {m: (v["mean"], v["p5"], v["p95"]) for m, v in row.items()
                                               if name == "jal_sakshi" or m in METRICS})
     print(block["run_seconds"], "s")
+    if "--lab-only" in sys.argv:
+        return
     times = timing()  # measured after the worker processes have gone
     save("timing", times)
     print(times)

@@ -29,6 +29,10 @@ def _found(tokens: list[str], phrases: list[list[str]]) -> bool:
 DOUBT = _phrases(
     "पता नहीं", "पता नही", "नहीं पता", "मालूम नहीं", "मालूम नही", "नहीं मालूम", "शायद",
     "pata nahi", "pata nahin", "nahi pata", "maloom nahi", "malum nahi", "shayad", "dont know", "not sure",
+    # "cannot say for sure" was read as "no" in the recorded test of 30 Dec 2026
+    "पक्का नहीं", "नहीं कह सकता", "नहीं कह सकती", "नहीं कह सकते", "कह नहीं सकता", "कह नहीं सकती", "कह नहीं सकते",
+    "pakka nahi", "pakka nahin", "nahi keh sakta", "nahi keh sakti", "nahi keh sakte", "nahi kah sakta", "nahi kah sakti",
+    "keh nahi sakta", "keh nahi sakti", "keh nahi sakte", "kah nahi sakta", "kah nahi sakti",
     # a bad line is not an answer
     "आवाज़ नहीं", "सुनाई नहीं", "awaaz nahi", "awaz nahi", "sunai nahi",
     # complaints whose words point the wrong way: ask again

@@ -21,6 +21,10 @@ class Village:
     true_l: float  # simulator only
     contacts: list[str] = field(default_factory=list)  # masked, for example "98xxxxxx12"
     local_share: float = 0.0  # simulated: share of demand met by pipe or local source, not by tanker
+    learned: float = 1.0  # correction to daily use, learned from readings
+    learned_sd: float = 0.04
+    used_l: float = 0.0  # expected use since the last reading, before the learned correction
+    surge: float = 1.0  # a rise in demand an engineer has reported
 
 
 @dataclass
@@ -62,6 +66,9 @@ class PlannedTrip:
     route: Route
     reason: str
     approved: bool = False
+    first_depart_h: float | None = None  # as first planned, so planned and actual can be compared
+    late_min: float = 0.0
+    version: int = 1  # the plan version that made this trip
 
 
 @dataclass

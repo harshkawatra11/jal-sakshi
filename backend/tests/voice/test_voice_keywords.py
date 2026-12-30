@@ -118,3 +118,10 @@ def test_fill_level(text, level):
 )
 def test_bad_line_and_complaints_are_asked_again(text):
     assert yes_no(text) == "unsure"
+
+
+@pytest.mark.parametrize("text", [
+    "मैं पक्का नहीं कह सकता", "पक्का नहीं है", "नहीं कह सकती जी", "main keh nahi sakta", "pakka nahi keh sakte",
+])  # fmt: skip
+def test_cannot_say_for_sure_is_not_a_no(text):
+    assert yes_no(text) == "unsure"

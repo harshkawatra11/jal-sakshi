@@ -13,10 +13,10 @@ from math import ceil, floor, hypot
 
 import httpx
 
-from . import dust, ledger, tank
+from . import allocate, dust, ledger, tank
 from .checks import CONFIDENT, MAX_ATTEMPTS, run_checks, verdict
 from .geo import DATA, geo
-from .plan import FILL_H, MARKED, UNLOAD_H, WINDY, make_plan
+from .plan import DAY_END, FILL_H, MARKED, UNLOAD_H, WINDY
 from .roads import CLOSE_AT
 from .types import Answer, Bill, Tanker, Village, Well, public
 
@@ -75,13 +75,14 @@ def warning_hours(from_h: float, to_h: float) -> range:
 
 
 class World:
-    def __init__(self, seed: int = 1, mode: str = "storm", fetch=None):
+    def __init__(self, seed: int = 1, mode: str = "storm", fetch=None, weather: dict | None = None, start=None):
         if mode not in ("storm", "live"):
             raise ValueError("mode must be storm or live")
         self.seed, self.mode, self.notice = seed, mode, ""
         self.day0, self.now_h = REPLAY_DAY, REPLAY_HOUR
-        weather = None
-        if mode == "live":
+        if weather is not None:  # a stored run: the same forecast and the same opening hour as the first time
+            self.day0, self.now_h = date.fromisoformat(start[0]), float(start[1])
+        elif mode == "live":
             try:
                 weather = _live_weather(fetch or fetch_json)
                 now = datetime.now(IST)
@@ -90,6 +91,8 @@ class World:
                 self.day0, self.now_h = now.date(), float(now.hour)
             except (OSError, ValueError, KeyError, httpx.HTTPError):
                 weather, self.mode, self.notice = None, "storm", LIVE_NOTICE
+        self.live_weather = weather
+        self.opened = (self.day0.isoformat(), self.now_h)
         self._load_weather(weather or _replay_weather())
         self.geo = geo()
         self.version = 1
@@ -106,6 +109,17 @@ class World:
         self._verdicts: dict[str, tuple[str, str]] = {}
         self._progress: dict[str, set] = {}
         self._next_trip = 1
+        self.plan_version = 0
+        self.plan_info: dict = {}  # objective, limits used and unmet litres of the last plan
+        self.down: dict[str, list[tuple[float, float]]] = {}  # tanker id -> hours off the road
+        self.well_cut: dict[str, float] = {}  # well id -> share of its safe limit that is left
+        self.closed: frozenset = frozenset()  # road pieces reported closed
+        self.lost: list[dict] = []  # approved trips that could not be finished
+        self.late = lambda trip: 0.0  # minutes a trip runs late, found out as it starts
+        self.after_step = lambda: None
+        self.tanker_back: dict[str, float] = {}
+        self.blocked = lambda trip: ""  # why an approved trip cannot start now
+        self.auto = True  # plan again by itself after a warning; the operations layer asks the engineer instead
         self._rng = random.Random(seed)
         self._build_places()
         self._build_opening_bills()
@@ -204,6 +218,15 @@ class World:
 
     def route(self, well_id: str, village_id: str, risk: float = 0.0):
         return self.geo.route(well_id, village_id, risk)
+
+    def open_route(self, well_id: str, village_id: str, risk: float = 0.0):
+        """As route, but around roads reported closed. Bills are checked on the full map."""
+        return self.geo.route(well_id, village_id, risk, self.closed)
+
+    def safe_l(self, well_id: str) -> float:
+        """The well's daily limit as it stands now."""
+        well = self.wells[well_id]
+        return well.safe_l_day * self.well_cut.get(well_id, 1.0) if well.power else 0.0
 
     def metered_l(self, well_id: str, day: int) -> float | None:
         return None if day > self.now_h // 24 else self.meter.get((well_id, day), 0.0)
@@ -332,7 +355,7 @@ class World:
         )
         self._settle()  # credit or take back the load first, then listen to the level
         if answer.confidence >= CONFIDENT and bill.village_id in self.villages:
-            tank.hear(self.villages[bill.village_id], answer.fill)
+            tank.hear(self.villages[bill.village_id], answer.fill, learn=True)
         self.version += 1
         return self.bill_detail(bill_id)
 
@@ -429,37 +452,57 @@ class World:
 
     # plan, warnings and time
 
-    def make_plan(self) -> None:
-        kept = [t for t in self.planned if t.approved and self._back(t) > self.now_h]
-        pending, busy, booked = defaultdict(float), {}, dict(self.meter)
-        for t in kept:
-            done = self._progress[t.id]
+    def plan_for(self, villages=None, keep=None):
+        """A plan for these villages (all of them by default) around the trips in keep, which do not move.
+        Nothing is changed: the caller decides whether to use it."""
+        if keep is None:
+            keep = [t for t in self.planned if t.approved and self._back(t) > self.now_h]
+        pending, busy, fills, booked = defaultdict(float), defaultdict(list), defaultdict(list), dict(self.meter)
+        for t in keep:
+            done, start = self._progress.get(t.id, ()), t.depart_h - FILL_H
             if "arrive" not in done:
                 pending[t.village_id] += t.litres
             if "fill" not in done:
-                key = (t.well_id, int((t.depart_h - FILL_H) // 24))
+                key = (t.well_id, int(start // 24))
                 booked[key] = booked.get(key, 0.0) + t.litres
-            busy[t.tanker_id] = max(busy.get(t.tanker_id, 0.0), self._back(t))
-        out = make_plan(
+                fills[t.well_id].append((start, start + FILL_H))
+            busy[t.tanker_id].append((start, self._back(t)))
+        wells = [copy.copy(w) for w in self.wells.values()]
+        for w in wells:
+            w.safe_l_day = self.safe_l(w.id)
+        return allocate.make_plan(
             now_h=self.now_h,
-            villages=list(self.villages.values()),
-            wells=list(self.wells.values()),
+            villages=list(self.villages.values()) if villages is None else [self.villages[v] for v in villages],
+            wells=wells,
             tankers=list(self.tankers.values()),
             tmax=self.tmax,
             risk=self._plan_risk,
-            route=self.route,
+            route=self.open_route,
             day0=self.day0,
             pending=pending,
             busy=busy,
             pumped=booked,
+            fills=fills,
+            down=self.down,
             first_id=self._next_trip,
             warned=self.warned,
+            version=self.plan_version + 1,
         )
+
+    def use_plan(self, out, keep, why: str = "") -> None:
+        """Make out the current plan, beside the trips in keep."""
+        self.plan_version += 1
         self._next_trip += len(out.trips)
-        self.planned = kept + out.trips
+        self.planned = keep + out.trips
         self.waiting = out.waiting
-        ledger.append(self.ledger, "plan", {"trips": [t.id for t in out.trips], "at_h": self.now_h})
+        self.plan_info = {"objective": out.objective, "use": out.use, "short": out.short}
+        body = {"trips": [t.id for t in out.trips], "at_h": self.now_h}
+        ledger.append(self.ledger, "plan", body | ({"version": self.plan_version, "why": why} if why else {}))
         self.version += 1
+
+    def make_plan(self) -> None:
+        keep = [t for t in self.planned if t.approved and self._back(t) > self.now_h]
+        self.use_plan(self.plan_for(keep=keep), keep)
 
     def approve(self, trip_id: str) -> None:
         trip = next((t for t in self.planned if t.id == trip_id and not t.approved), None)
@@ -481,7 +524,7 @@ class World:
         return any(self.warned(h) for h in warning_hours(trip.depart_h - FILL_H, self._back(trip)))
 
     def _replan_if_open(self) -> None:
-        if self.waiting or any(not t.approved for t in self.planned):
+        if self.auto and (self.waiting or any(not t.approved for t in self.planned)):
             self.make_plan()
 
     def add_warning(self, from_h: float, to_h: float) -> None:
@@ -512,10 +555,11 @@ class World:
         for _ in range(int(hours * 2)):
             heat = self.tmax(int(self.now_h // 24))
             for vid, v in self.villages.items():
-                v.true_l = max(0.0, v.true_l - tank.daily_use(v, heat) * self.use_factor[vid] * 0.5 / 24)
+                v.true_l = max(0.0, v.true_l - tank.base_use(v, heat) * self.use_factor[vid] * 0.5 / 24)
                 tank.advance(v, 0.5, heat)
             self.now_h += 0.5
             self._run_trips()
+            self.after_step()
         self.planned = [t for t in self.planned if t.approved or t.depart_h - FILL_H >= self.now_h]
         today = int(self.now_h // 24)
         for well in self.wells.values():
@@ -524,11 +568,23 @@ class World:
         self.version += 1
 
     def _run_trips(self) -> None:
-        for t in self.planned:
+        for t in list(self.planned):
             if not t.approved:
+                continue
+            if "fill" not in self._progress[t.id] and t.depart_h - FILL_H <= self.now_h and (why := self.blocked(t)):
+                if self.now_h % 24 >= DAY_END:  # held for the engineer all day, and the day is over
+                    self.lose(t, why)
                 continue
             done, start, back = self._progress[t.id], t.depart_h - FILL_H, self._back(t)
             if "fill" not in done and start <= self.now_h:
+                wait = 60 * max(0.0, self.tanker_back.get(t.tanker_id, 0.0) - start)
+                late = self.late(t) + wait
+                if late:
+                    t.late_min += late
+                    t.depart_h += late / 60
+                    t.arrive_h += late / 60
+                    back = self._back(t)
+                self.tanker_back[t.tanker_id] = back
                 self.meter[t.well_id, int(start // 24)] += t.litres
                 done.add("fill")
             if "arrive" not in done and t.arrive_h <= self.now_h:
@@ -544,6 +600,13 @@ class World:
                 self.bills.append(bill)
                 self._file(bill)
                 done.add("bill")
+
+    def lose(self, trip, why: str) -> None:
+        """An approved trip that did not finish. No water is counted and no bill is filed."""
+        self.planned = [t for t in self.planned if t.id != trip.id]
+        self.lost.append({"id": trip.id, "tanker_id": trip.tanker_id, "village_id": trip.village_id,
+                          "well_id": trip.well_id, "litres": trip.litres, "at_h": self.now_h, "why": why})
+        ledger.append(self.ledger, "lost", {"trip": trip.id, "why": why, "at_h": self.now_h})
 
     # what the screens read
 

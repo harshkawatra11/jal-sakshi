@@ -20,10 +20,14 @@ class Geo:
         # distance to the nearest mapped road itself, not just to a junction
         self.gap_m = {s["id"]: min(metres((s["lat"], s["lon"]), q) for q in shape) for s in spots}
         self.route = lru_cache(maxsize=4096)(self._route)
+        self.pieces = lru_cache(maxsize=1024)(self._pieces)
 
-    def _route(self, start: str, end: str, risk: float = 0.0) -> Route | None:
+    def _route(self, start: str, end: str, risk: float = 0.0, closed: frozenset = frozenset()) -> Route | None:
         """Between two place ids. Routes are shared between sessions, so callers must not change them."""
-        return self.roads.route(self.node[start], self.node[end], risk)
+        return self.roads.route(self.node[start], self.node[end], risk, closed=closed)
+
+    def _pieces(self, start: str, end: str, closed: frozenset = frozenset()) -> list[tuple[int, int]]:
+        return self.roads.pieces(self.node[start], self.node[end], closed)
 
 
 @cache

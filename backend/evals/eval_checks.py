@@ -62,8 +62,7 @@ def headline(everything: dict) -> dict:
     """The few numbers the slides quote, copied from the blocks so they cannot drift."""
     lab, checked = everything["lab"], everything["checks"]
     stages = checked["stages"]
-    # planned arms come from the whole-number planner that the live service runs, not the lab's faster relaxation
-    arms = lab["cases"]["realistic"] | lab["cases"]["exact_allocator"]
+    arms = lab["cases"]["realistic"]
     return {
         "date": date.today().isoformat(),
         "seeds": lab["seeds"],

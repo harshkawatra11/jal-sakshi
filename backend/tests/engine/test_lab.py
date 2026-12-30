@@ -43,7 +43,7 @@ def test_it_is_quick_enough_to_call_live():
         start = time.perf_counter()
         run(seed=12)
         took.append(time.perf_counter() - start)
-    assert min(took) < 1.5
+    assert min(took) < 3  # 14 mornings, each planned three days ahead
 
 
 @pytest.mark.parametrize(
