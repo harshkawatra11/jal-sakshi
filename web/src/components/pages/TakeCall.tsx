@@ -47,11 +47,11 @@ export function TakeCall() {
 
   return (
     <>
-      <button type="button" className="btn btn-quiet !min-h-11 !px-5 !text-base" disabled={busy} onClick={open}>
+      <button type="button" className="btn btn-quiet btn-lg" disabled={busy} onClick={open}>
         <PhoneCall aria-hidden="true" weight="fill" />
         {busy ? "Ringing" : "Take a village call"}
       </button>
-      <p role="status" className="text-sm text-madder-600 empty:hidden">
+      <p role="status" className="text-body text-madder-600 empty:hidden">
         {problem}
       </p>
     </>

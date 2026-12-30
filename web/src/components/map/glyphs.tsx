@@ -9,7 +9,7 @@ export function Cistern({ v, active }: { v: Village; active: boolean }) {
   const clip = `level-${v.id}`;
   return (
     <svg width={26} height={26} viewBox="-13 -13 26 26" aria-hidden="true">
-      {active && <circle r={12.5} fill="none" stroke="#2b4a9b" strokeWidth={1.5} />}
+      {active && <circle r={12.5} fill="none" stroke="#2c4a9e" strokeWidth={1.5} />}
       <clipPath id={clip}>
         <rect x={-8} y={8 - 16 * full} width={16} height={16 * full} />
       </clipPath>
@@ -24,7 +24,7 @@ export function WellGlyph({ w }: { w: Well }) {
   const used = Math.min(1, w.pumped_l / w.safe_l_day);
   return (
     <svg width={20} height={20} viewBox="0 0 20 20" aria-hidden="true">
-      <rect x={2} y={2} width={16} height={16} rx={2} fill={w.power ? "#141e3c" : "#ffffff"} stroke="#141e3c" />
+      <rect x={2} y={2} width={16} height={16} rx={2} fill={w.power ? "#182036" : "#ffffff"} stroke="#182036" />
       {w.power ? (
         <>
           <circle cx={10} cy={10} r={4.5} fill="none" stroke="#ffffff" strokeOpacity={0.35} strokeWidth={2.5} />
@@ -51,8 +51,8 @@ export function WellGlyph({ w }: { w: Well }) {
 export function Truck() {
   return (
     <svg width={16} height={28} viewBox="0 0 16 28" aria-hidden="true">
-      <rect x={3} y={1} width={10} height={7} rx={2} fill="#141e3c" />
-      <rect x={2} y={9} width={12} height={18} rx={5} fill="#2b4a9b" stroke="#ffffff" strokeWidth={1.5} />
+      <rect x={3} y={1} width={10} height={7} rx={2} fill="#182036" />
+      <rect x={2} y={9} width={12} height={18} rx={5} fill="#2c4a9e" stroke="#ffffff" strokeWidth={1.5} />
       <path d="M2 15h12M2 21h12" stroke="#ffffff" strokeOpacity={0.6} />
     </svg>
   );

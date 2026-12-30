@@ -51,6 +51,7 @@ test("time passes: trips finish, villages answer, and the outcome screens fill",
   await page.getByRole("button", { name: "Approve all" }).click();
   await expect(page.getByRole("heading", { name: /open trips are approved/ })).toBeVisible();
   await page.getByRole("button", { name: "+24 h" }).click();
+  await page.getByRole("button", { name: /Done$/ }).click();
   await expect(page.getByRole("list", { name: "Done" }).getByRole("listitem").first()).toBeVisible();
   await go(page, "Outcomes and audit");
   await expect(page.getByRole("heading", { name: /of open tanker hours were on a trip/ })).toBeVisible();
@@ -158,6 +159,12 @@ for (const [width, height] of SIZES) {
       if (round === "running") {
         await page.goto("/control");
         await page.getByRole("button", { name: /^Approve plan/ }).click();
+        await page.goto("/live");
+        await page.getByRole("button", { name: "Report", exact: true }).click();
+        await expect(page.getByRole("heading", { name: /trips change/ })).toBeVisible();
+        await page.waitForTimeout(1200);
+        expect.soft(await clipped(page), "/live with a new plan").toEqual([]);
+        await page.getByRole("button", { name: /^Approve plan \d/ }).click();
         await page.getByRole("button", { name: "+24 h" }).click();
         await expect(page.getByText("30 May 2026, 17:00")).toBeVisible();
       }
@@ -165,17 +172,25 @@ for (const [width, height] of SIZES) {
         await page.goto(path);
         if (path === "/lab") await expect(page.getByRole("heading", { name: /if we replan and|no better/ })).toBeVisible({ timeout: 30_000 });
         else await page.waitForTimeout(1200);
+        await expect(page.locator(".bone")).toHaveCount(0, { timeout: 30_000 });
         expect.soft(await clipped(page), `${path}, ${round}`).toEqual([]);
+        if (path === "/lab") {
+          await page.getByRole("button", { name: "14 days" }).click();
+          await expect(page.getByRole("img", { name: /JAL SAKSHI, day/ })).toBeVisible({ timeout: 30_000 });
+          expect.soft(await clipped(page), "14 days").toEqual([]);
+        }
       }
     }
   });
 }
 
-test("a phone gets one column and no sideways scroll", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test("a phone gets one column and no sideways scroll", async ({ browser }) => {
+  // A real phone zooms out to fit what sticks out, so the page's own width is what tells.
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
   for (const path of SCREENS) {
     await page.goto(path);
     await page.waitForTimeout(1200);
-    expect.soft(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
+    expect.soft(await page.evaluate(() => document.documentElement.scrollWidth), path).toBe(390);
   }
 });

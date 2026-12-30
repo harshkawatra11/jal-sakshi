@@ -25,7 +25,7 @@ export function useTip() {
     createPortal(
       <div
         role="tooltip"
-        className="pointer-events-none fixed z-[70] max-w-64 rounded-md bg-indigo-900 px-2.5 py-1.5 text-[12.5px] leading-snug text-white shadow-lift"
+        className="pointer-events-none fixed z-[70] max-w-64 rounded-md bg-indigo-900 px-2.5 py-1.5 text-note text-white shadow-lift"
         style={{
           left: Math.min(at.x + 14, window.innerWidth - 268),
           top: at.y > window.innerHeight - 130 ? undefined : at.y + 14,

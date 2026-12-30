@@ -34,14 +34,14 @@ export function Drawer({
   }, [bare]);
   return (
     <>
-      <div aria-hidden="true" className="fixed inset-0 z-40 bg-indigo-900/25" onClick={onClose} />
+      <div aria-hidden="true" className="fixed inset-0 z-40 bg-indigo-900/20" onClick={onClose} />
       <div
         ref={ref}
         {...(bare ? {} : { role: "dialog", "aria-label": label, tabIndex: -1 })}
-        className="slide-in fixed inset-y-0 right-0 z-50 flex w-[min(460px,100vw)] flex-col bg-white shadow-lift outline-none"
+        className="slide-in fixed inset-y-0 right-0 z-50 flex w-[min(480px,100vw)] flex-col bg-white shadow-lift outline-none"
       >
         {!bare && (
-          <button type="button" aria-label="Close" onClick={onClose} className="btn btn-quiet absolute right-3 top-3 z-10 w-9 !px-0">
+          <button type="button" aria-label="Close" onClick={onClose} className="btn absolute right-3 top-3 z-10 w-8 !px-0 text-ink-500 hover:bg-cloth-50">
             <X aria-hidden="true" />
           </button>
         )}

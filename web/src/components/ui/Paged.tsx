@@ -51,11 +51,11 @@ export function Paged<T>({
             </ul>
           )}
           {many && items.length > 0 && (
-            <div className="flex h-[26px] shrink-0 items-center justify-between gap-2 text-[12px] text-ink-500">
-              <span>{foot}</span>
+            <div className="flex h-[26px] shrink-0 items-center justify-between gap-2 text-note text-ink-500">
+              <span className="min-w-0 truncate">{foot}</span>
               {pages > 1 && (
                 <span className="ml-auto flex items-center gap-1">
-                  {from + 1} to {Math.min(items.length, from + fit)} of {items.length}
+                  <span className="mr-0.5 whitespace-nowrap">{from + 1} to {Math.min(items.length, from + fit)} of {items.length}</span>
                   {(
                     [
                       ["Previous", CaretLeft, at - 1, at === 0],
@@ -68,7 +68,7 @@ export function Paged<T>({
                       aria-label={`${name}: ${label}`}
                       disabled={off}
                       onClick={() => setPage(to)}
-                      className="grid size-6 place-items-center rounded border border-line bg-white text-indigo-900 hover:border-indigo-600 disabled:opacity-40"
+                      className="grid size-6 place-items-center rounded-[6px] text-indigo-900 hover:bg-cloth-50 disabled:opacity-35"
                     >
                       <Icon aria-hidden="true" size={12} weight="bold" />
                     </button>

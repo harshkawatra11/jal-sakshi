@@ -1,8 +1,8 @@
 import type { Picture } from "@/lib/call";
 
 // Drawn for someone who does not read: each answer is told apart by shape, not by colour alone.
-const INDIGO = "#141e3c";
-const BLUE = "#2b4a9b";
+const INDIGO = "#182036";
+const BLUE = "#2c4a9e";
 const WATER = "#0f7c86";
 const MADDER = "#a62b32";
 const OCHRE = "#d9a441";

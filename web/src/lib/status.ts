@@ -68,4 +68,5 @@ export function byDay(trips: PlannedTrip[]): { day: number; trips: PlannedTrip[]
 export const backAt = (t: PlannedTrip) => t.arrive_h + 25 / 60 + t.route.minutes / 60;
 
 export const litres = (n: number) => `${Math.round(n).toLocaleString("en-IN")} L`;
-export const rupees = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
+/** Half a rupee rounds down, as in the README. Adding 0 turns minus zero into zero. */
+export const rupees = (n: number) => `₹${(Math.ceil(n - 0.5) + 0).toLocaleString("en-IN")}`;

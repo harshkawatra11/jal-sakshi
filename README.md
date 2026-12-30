@@ -2,11 +2,11 @@
 
 # JAL SAKSHI
 
-*जल साक्षी: the water witness. It warns before a desert village runs out of water, sends a tanker around the storm, then phones the village to check that the water came.*
+*जल साक्षी: the water witness. An operations console for a district that sends drinking water to its villages by tanker. It forecasts who runs short, plans three days of trips, changes the plan when something breaks, and asks the village whether the water came.*
 
 [![Live app](https://img.shields.io/badge/LIVE_APP-jalsakshi.vercel.app-2B4A9B?style=for-the-badge)](https://jalsakshi.vercel.app)
 [![Demo video](https://img.shields.io/badge/DEMO_VIDEO-3_minutes-A62B32?style=for-the-badge)](https://jalsakshi.vercel.app/video)
-[![Research](https://img.shields.io/badge/RESEARCH-45_pages,_76_sources-0F7C86?style=for-the-badge)](https://jalsakshi.vercel.app/research)
+[![Research](https://img.shields.io/badge/RESEARCH-50_pages,_76_sources-0F7C86?style=for-the-badge)](https://jalsakshi.vercel.app/research)
 
 ![Saaras](https://img.shields.io/badge/Sarvam-Saaras_v4-141E3C)
 ![Prism](https://img.shields.io/badge/Sarvam-Prism-141E3C)
@@ -14,19 +14,20 @@
 ![105B](https://img.shields.io/badge/Sarvam-105B-141E3C)
 ![Python](https://img.shields.io/badge/Python-3.12-2B4A9B)
 ![Next.js](https://img.shields.io/badge/Next.js-16-2B4A9B)
-![Backend tests](https://img.shields.io/badge/backend_tests-301_passing-0F7C86)
-![Web tests](https://img.shields.io/badge/web_tests-24_unit,_6_end_to_end-0F7C86)
+![PostGIS](https://img.shields.io/badge/PostgreSQL_+_PostGIS-tested-2B4A9B)
+![Backend tests](https://img.shields.io/badge/backend_tests-355_passing-0F7C86)
+![Web tests](https://img.shields.io/badge/web_tests-26_unit,_13_end_to_end-0F7C86)
 [![Licence](https://img.shields.io/badge/licence-MIT-D9A441)](LICENSE)
 
 [Try it](#try-it-in-90-seconds) &middot;
 [The problem](#the-problem-in-numbers) &middot;
 [The loop](#the-loop) &middot;
+[Six screens](#six-screens) &middot;
 [Results](#results) &middot;
 [Architecture](#architecture) &middot;
 [The engine](#the-engine-part-by-part) &middot;
 [Eight checks](#the-eight-checks) &middot;
 [Voice](#the-village-call) &middot;
-[Every page](#every-page) &middot;
 [Cost](#what-it-costs) &middot;
 [Run it](#run-it) &middot;
 [Limits](#limits)
@@ -35,18 +36,15 @@
 
 ---
 
-It is 29 May 2026, five in the evening, near Jaisalmer. The village of Lanela has about 19 hours of water left. A bill on the engineer's screen says a tanker brought 5,000 litres there at two o'clock.
+It is 29 May 2026, five in the evening, near Jaisalmer. One engineer has eight tankers, three wells with a daily limit each, and 22 villages. Nine of those villages will probably be dry within two days if nothing is sent. Lanela has about 19 hours of water left.
 
-The bill looks right. The vehicle is a tanker, a road joins the well to the village, the trip took long enough, and the well meter agrees. An office has no reason to refuse it.
+JAL SAKSHI puts that on one screen and proposes 131 trips over three days, each with a reason. The engineer approves them. Then the Baramsar well drops to 40% of its limit:
 
-JAL SAKSHI calls a resident of Lanela and asks in Hindi whether the tanker came. The resident says no, and that there is only a little water in the tank. Two things change on the engineer's screen:
+1. The console finds the 16 trips that can no longer run and leaves the other 115 alone.
+2. It offers a new plan that closes a gap of 2,953 litres, and waits for the engineer.
+3. After a delivery it phones a resident. If the resident says no tanker came, the bill is held and the forecast for that village starts again from the lower level.
 
-1. The bill moves to **Held for a check**, so ₹1,700 is not paid yet.
-2. The estimate for Lanela drops from 19 hours to about 14, so the next plan starts from a level closer to the truth.
-
-No village here has a water level sensor. The phone call confirms the delivery and also corrects the water estimate.
-
-![The Lanela bill held after a resident said no tanker came. The estimate for Lanela now reads 14 hours.](docs/screens/held.png)
+![District overview: villages short of a day of water, the map, what needs a decision, the wells and the next 48 hours](docs/screens/overview.png)
 
 > **Simulated data.** The tankers, drivers, bills, tank levels and false trips in this app are made up, and the call runs in a phone browser. Places, roads, airport dust reports and tanker prices are real. No department uses this, and we claim no tanker fraud in Jaisalmer. The [full list](#what-is-real-and-what-is-simulated) is below.
 
@@ -54,12 +52,12 @@ Built by Team IdeaForge for Dunesday (IGDTUW), Track 2, Arrakis Pulse.
 
 ## Try it in 90 seconds
 
-1. Open the [control room](https://jalsakshi.vercel.app/control). It is 29 May 2026, 17:00. Lanela has about 19 hours of water.
-2. Press **Plan tanker trips**. Trips are placed around the windy hours. Read a reason and approve one.
-3. Open **Bills**. A motorcycle billed as a tanker is already held, with the reason.
-4. Open bill **B-15**, Baramsar to Lanela. Vehicle, road, time and well meter all pass.
-5. Press **Call the village** and scan the code with a phone. Answer in Hindi, or press the pictures.
-6. Say the tanker did not come and the tank has little water. The laptop shows the bill held and the estimate drop.
+1. Open the [console](https://jalsakshi.vercel.app/control). It is 29 May 2026, 17:00. Lanela is at the top of the list with about 19 hours of water.
+2. Open its recommendation. It shows the trigger, the effect on risk, the limits checked and the other options. Approve it, then approve the plan.
+3. Go to [Live operations](https://jalsakshi.vercel.app/live) and report that the Baramsar well gives less. Read what changes and what stays, then approve the new plan.
+4. Go to [Outcomes and audit](https://jalsakshi.vercel.app/outcomes) and open bill **B-15**, Baramsar to Lanela. Vehicle, road, time and well meter all pass.
+5. Press **Call the village** and scan the code with a phone. Answer in Hindi, or press the pictures. Say the tanker did not come and the tank has little water.
+6. The laptop shows the bill held, and the forecast for Lanela falls.
 
 The first load can take several seconds, because the server sleeps when nobody is using it.
 
@@ -71,30 +69,29 @@ The first load can take several seconds, because the server sleeps when nobody i
 %%{init: {"themeVariables": {"cScale0": "#2B4A9B", "cScaleLabel0": "#FFFFFF", "cScaleInv0": "#2B4A9B", "cScale1": "#0F7C86", "cScaleLabel1": "#FFFFFF", "cScaleInv1": "#0F7C86", "cScale2": "#8A5A12", "cScaleLabel2": "#FFFFFF", "cScaleInv2": "#8A5A12", "cScale3": "#A62B32", "cScaleLabel3": "#FFFFFF", "cScaleInv3": "#A62B32", "cScale4": "#5A6478", "cScaleLabel4": "#FFFFFF", "cScaleInv4": "#5A6478", "cScale5": "#22315E", "cScaleLabel5": "#FFFFFF", "cScaleInv5": "#22315E", "cScale6": "#2B4A9B", "cScaleLabel6": "#FFFFFF", "cScaleInv6": "#2B4A9B", "cScale7": "#0F7C86", "cScaleLabel7": "#FFFFFF", "cScaleInv7": "#0F7C86", "cScale8": "#8A5A12", "cScaleLabel8": "#FFFFFF", "cScaleInv8": "#8A5A12", "cScale9": "#A62B32", "cScaleLabel9": "#FFFFFF", "cScaleInv9": "#A62B32", "cScale10": "#5A6478", "cScaleLabel10": "#FFFFFF", "cScaleInv10": "#5A6478", "cScale11": "#22315E", "cScaleLabel11": "#FFFFFF", "cScaleInv11": "#22315E", "git0": "#141E3C", "gitBranchLabel0": "#FFFFFF"}}}%%
 mindmap
   root((JAL SAKSHI))
-    Warn
-      Water left in 22 villages
-      Error band on every estimate
-      Chance of running dry in 48 hours
-    Plan
-      3 wells, each with a daily limit
-      8 tankers
-      3,002 km of real roads
-      Windy hours avoided
+    Sense
+      Sensor, field, resident and trip record
+      Each with its own error
+      One versioned state
+    Predict
+      22 villages for 72 hours
+      A range on every forecast
+      Chance of running dry
+    Allocate
+      3 wells, 8 tankers, 3 days
+      Drinking reserve before cost
+      A cause for every litre not sent
     Approve
-      A written reason for every trip
-      Engineer approves or holds back
-    Deliver
-      Trip record
-      Well meter reading
-    Ask
-      Hindi call
-      Picture keys for people who cannot read
-      Did it come
-      How full is the tank
-      Is it clean
-    Pay or hold
-      Eight checks
-      A person decides
+      Trigger, effect, limits, options
+      Three levels of autonomy
+    Adapt
+      Well, road, tanker, demand, delay
+      Only affected trips change
+      Played forward 20 times
+    Learn
+      Hindi call to a resident
+      Eight checks on each bill
+      Daily use corrected by village
       Hash chained ledger
 ```
 
@@ -142,31 +139,31 @@ There is evidence that checking by phone works. In Telangana, officials were tol
 
 ```mermaid
 flowchart TB
-  W["1 Warn<br/>water left, by village"] --> P["2 Plan<br/>well, tanker, road, hour"]
-  P --> A["3 Approve<br/>engineer reads the reason"]
-  A --> D["4 Deliver<br/>trip is logged"]
-  D --> K["5 Ask<br/>resident answers a call"]
-  K --> H["6 Pay or hold<br/>engineer has the last word"]
-  K -. "tank level heard on the call" .-> W
-  H -. "held water is not counted" .-> W
+  S["1 Sense<br/>readings with source and error"] --> P["2 Predict<br/>72 hours, every village"]
+  P --> A["3 Allocate<br/>well, village, tanker, hour"]
+  A --> V["4 Approve<br/>engineer reads the reason"]
+  V --> D["5 Adapt<br/>a failure changes only what it touches"]
+  D --> L["6 Learn<br/>what arrived, against what was planned"]
+  D -. "new plan waits for approval" .-> V
+  L -. "level and daily use corrected" .-> S
   classDef sys fill:#E9EEFA,stroke:#2B4A9B,color:#141E3C
   classDef person fill:#FBF0D6,stroke:#D9A441,color:#141E3C
   classDef voice fill:#DDF1F2,stroke:#0F7C86,color:#141E3C
-  class W,P sys
-  class A,D,H person
-  class K voice
+  class S,P,A,D sys
+  class V person
+  class L voice
 ```
 
-Blue steps are done by the system, yellow by a person, and teal by the voice agent and a resident together.
+Blue steps are done by the system and yellow by a person. The teal step needs the village.
 
 | Step | Who acts | What happens |
 |---|---|---|
-| Warn | System | Estimates the water left in each village and when it runs out |
-| Plan | System | Picks well, tanker, road and hour around storms and pumping limits |
-| Approve | District engineer | Reads the reason, then approves or holds back |
-| Deliver | Driver | Fills, drives, empties. The trip is logged |
-| Ask | Voice agent and a resident | Did it come, how full is the tank, is it clean |
-| Pay or hold | District engineer | Matching trips are cleared, others held with the reason |
+| Sense | Sensor, field staff, resident or trip record | A level arrives with its source, its time and how far to trust it |
+| Predict | System | Every tank is carried 72 hours ahead with a range |
+| Allocate | System | Loads go from wells to villages over three days, drinking reserve first |
+| Approve | District engineer | Reads the reason, the limits and the options, then approves or refuses |
+| Adapt | System, then the engineer | A failure changes only the trips it touches, and the new plan waits |
+| Learn | Resident, trip record and system | What arrived corrects the forecast, and clears or holds the bill |
 
 ### What the system decides and what it only suggests
 
@@ -174,27 +171,85 @@ Models listen and suggest, arithmetic decides, a person approves.
 
 | Question | Arithmetic in code | Language or speech model | Person |
 |---|---|---|---|
-| How much water is left | Decides | Never | |
-| Which well, tanker, road and hour | Decides | Never | Approves each trip |
+| How much water is left, and for how long | Decides | Never | Can add a reading |
+| Which well, tanker, road and hour | Decides | Never | Approves the plan |
 | Is a storm hour closed | Decides, by a gust rule | Never | Can mark a warning |
 | What did the resident say | Sets the confidence bar at 0.7 | Turns speech into words and words into a choice | Confirms the summary on the call |
 | Is this bill cleared or held | Decides, by eight checks | Never | Can overrule, with a note |
 | What does the engineer hear back | Writes the sentence from data | Picks the lookup, if word matching cannot | |
 
+### How much it may do alone
+
+| Level | What it covers | Who acts |
+|---|---|---|
+| **L1 Recommend** | Trips from an approved well, village calls, second readings | The engineer |
+| **L2 Act and tell** | A late tanker leaves later: same load, same well, same day, 60 minutes in total at most | The console, and it is recorded |
+| **L3 Engineer decides** | Any bill that is held, disputed or unanswered, priorities, any change of well, tanker or village, any refusal | The engineer. Nothing moves until then |
+
+## Six screens
+
+Each screen answers one question and fits a laptop without scrolling, from 1366 by 768 up. Lists turn pages, and detail opens in a drawer.
+
+| Screen | Question | What is on it |
+|---|---|---|
+| [District overview](https://jalsakshi.vercel.app/control) | What needs me now | Villages short of a day of water, map, decisions that can be approved in place, wells, 48 hours of wind and trips |
+| [Resource intelligence](https://jalsakshi.vercel.app/intelligence) | Who runs short, and why | Risk by village and hour, one village's forecast with its range, what makes up its demand, readings with source and error |
+| [Operations planner](https://jalsakshi.vercel.app/planner) | What do we send, and from where | Decisions from proposed to done, three days of each tanker, loads from each well to each village, the cause of any litre not sent |
+| [Scenario lab](https://jalsakshi.vercel.app/lab) | What happens when something fails | A well, road, fleet or demand shock, four plans, 20 runs each. Also 14 days against a rota |
+| [Live operations](https://jalsakshi.vercel.app/live) | What changed, and what do we do | Trips planned and actual, reported events, the new plan with before and after |
+| [Outcomes and audit](https://jalsakshi.vercel.app/outcomes) | Did it arrive, and what did we learn | Bills against eight checks, forecast error by source, tanker hours, decisions, the ledger |
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screens/intelligence.png" alt="Resource intelligence"></td>
+<td width="50%"><img src="docs/screens/planner.png" alt="Operations planner"></td>
+</tr>
+<tr>
+<td><sub><b>Resource intelligence.</b> Every village for 72 hours, and one of them in detail.</sub></td>
+<td><sub><b>Operations planner.</b> Three days of trips with wells, tankers and decisions.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/screens/lab.png" alt="Scenario lab"></td>
+<td><img src="docs/screens/live.png" alt="Live operations after the Baramsar well drops"></td>
+</tr>
+<tr>
+<td><sub><b>Scenario lab.</b> Four plans on the same 20 runs of luck.</sub></td>
+<td><sub><b>Live operations.</b> The well has dropped. 16 trips change and 115 stay.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/screens/outcomes.png" alt="Outcomes and audit"></td>
+<td><img src="docs/screens/recommendation.png" alt="One recommendation with its trigger, effect, limits and options"></td>
+</tr>
+<tr>
+<td><sub><b>Outcomes and audit.</b> From trips billed to trips a village confirmed.</sub></td>
+<td><sub><b>One recommendation.</b> Trigger, effect, limits checked and other options.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/screens/held.png" alt="The Lanela bill held after a resident said no tanker came"></td>
+<td><img src="docs/screens/method.png" alt="Method page"></td>
+</tr>
+<tr>
+<td><sub><b>Held for a check.</b> The paper was perfect. The village said no.</sub></td>
+<td><sub><b>Method.</b> What is real, the results and every assumption.</sub></td>
+</tr>
+</table>
+
+Other pages: [`/`](https://jalsakshi.vercel.app) home, `/call/...` the resident's phone, [`/method`](https://jalsakshi.vercel.app/method) results and assumptions, [`/video`](https://jalsakshi.vercel.app/video) the film, [`/research`](https://jalsakshi.vercel.app/research) the dossier. The first release's `/ledger` and `/storm` links open the screens that now hold them.
+
 ## How it answers Track 2
 
 | The brief asks for | In the story | In JAL SAKSHI | Code |
 |---|---|---|---|
-| Resource extraction | Spice | Which tubewell to pump, never above its daily limit | [`plan.py`](backend/app/engine/plan.py) |
+| Resource extraction | Spice | Which tubewell fills which tanker over three days, never above a daily limit | [`allocate.py`](backend/app/engine/allocate.py) |
 | Environmental threat prediction | Sandworm | Windy hours by road, and storm warnings the engineer marks | [`dust.py`](backend/app/engine/dust.py) |
-| Smart water management | Water reserves | Hours of water left in each village, and the tanker plan | [`tank.py`](backend/app/engine/tank.py) |
+| Smart water management | Water reserves | A 72 hour forecast for each village, and a plan that repairs itself | [`forecast.py`](backend/app/engine/forecast.py), [`replan.py`](backend/app/engine/replan.py) |
 | Fraud detection | Sabotaged ledgers | Eight checks on every trip bill, two of them by asking the village | [`checks.py`](backend/app/engine/checks.py) |
 
-The **Arrakis names** switch in the header renames the whole app for the theme. Villages become sietches, wells become spice fields and dust storms become sandworms. The data and the engine stay the same.
+The **Arrakis names** switch renames the whole app for the theme. Villages become sietches, wells become spice fields and dust storms become sandworms. The data and the engine stay the same.
 
 ## Results
 
-These numbers come from a simulated district with false trips we planted, measured on 26 and 27 December 2026. They do not show what would happen in a real one. The raw files are [`eval.json`](backend/data/eval.json) and [`sensitivity.json`](backend/data/sensitivity.json).
+These numbers come from a simulated district with false trips we planted, measured between 26 and 31 December 2026. They do not show what would happen in a real one. The raw files are [`eval.json`](backend/data/eval.json) and [`sensitivity.json`](backend/data/sensitivity.json).
 
 ### Village-days without water
 
@@ -206,32 +261,41 @@ xychart-beta
   title "Village-days without water, out of 308 (mean of 20 seeds)"
   x-axis ["Fixed rota", "Rota that avoids storms", "Our planner, no calls", "JAL SAKSHI"]
   y-axis "Village-days dry" 0 --> 60
-  bar [46.0, 46.55, 42.6, 26.65]
+  bar [46.0, 46.55, 27.55, 11.2]
 ```
 
 | Over 14 days | Fixed rota | JAL SAKSHI |
 |---|---|---|
-| Village-days dry, mean | 46.0 | 26.65 |
-| Village-days dry, 5th to 95th percentile | 35.65 to 58.2 | 11.45 to 43.3 |
-| Litres delivered per tanker-hour | 1,450 | 2,067 |
-| Paid for trips that brought no water | ₹1,29,373 | ₹5,030 |
+| Village-days dry, mean | 46.0 | 11.2 |
+| Village-days dry, 5th to 95th percentile | 35.7 to 58.2 | 1.0 to 22.2 |
+| Litres delivered per tanker-hour | 1,450 | 2,042 |
+| Paid for trips that brought no water | ₹1,29,372 | ₹5,280 |
 | Litres pumped above the safe limits | 1,23,750 | 0 |
-| Honest money waiting for the engineer | ₹0 | ₹1,30,048 |
+| Honest money waiting for the engineer | ₹0 | ₹1,32,610 |
 
 The last row is the price of the other rows. The money held on honest trips is about as much as the rota pays for nothing, so held bills have to be settled quickly.
 
-A better planner that believes every bill does little better than the rota. The gain comes from doubting the paper and then asking:
+Two things produce the gain. Planning on a forecast takes the dry days from 46.0 to 27.6, even when every bill is believed. Checking what arrived takes them to 11.2, because a planner that trusts a false bill thinks the village is full.
 
-```mermaid
-%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#8FA8DE", "dataLabelColor": "#0A0A0A"}}, "xyChart": {"showDataLabel": true, "height": 380}}}%%
-xychart-beta
-  title "Where the gain comes from: village-days dry"
-  x-axis ["Fixed rota", "Believes all bills", "Checks, no answers", "Checks and calls"]
-  y-axis "Village-days dry" 0 --> 50
-  bar [46.0, 45.35, 35.4, 24.5]
-```
+### Three versions of the planner
 
-This second chart uses the faster planner that the app's scenario lab uses, which rounds part loads. That is why its last bar is 24.5 and not 26.65.
+| Planner | Every bill believed | With checks and calls |
+|---|:---:|:---:|
+| First release, two days ahead | 42.9 | 27.0 |
+| Three days ahead, exact whole loads | 42.0 | 14.1 |
+| **Three days ahead, rounded, in use** | **27.6** | **11.2** |
+
+The exact version solves its own problem better and still does worse over two weeks. We think rounding up sends slightly fuller tanks ahead of storm days, but we have not isolated the cause. On 20 more seeds that were not used while building, the version in use had 8.3 dry days, the exact one 11.6 and the first release 23.2.
+
+### Is the forecast any good
+
+We made 2,200 forecasts and let the simulated district run on without looking.
+
+| Hours ahead | 6 | 48 |
+|---|:---:|:---:|
+| Mean error, share of the tank | 3.4% | 5.8% |
+
+The band should hold 80% of outcomes and held 99.5%, so it is wider than this tidy district needs. Whether a village would be under its reserve was called right at least 98% of the time. The simulator shares our demand formula, so a real district will be harder.
 
 ### Which check catches what
 
@@ -260,23 +324,23 @@ The perfect paper row is the reason this project exists. A trip like that passes
 
 ### If one assumption is wrong
 
-We moved one assumption at a time and ran all 20 seeds again. The dashed lines mark our base case. The lab's faster planner is used here too.
+We moved one assumption at a time and ran all 20 seeds again on the live planner. The dashed lines mark our base case.
 
 ![Village-days dry for the rota and JAL SAKSHI as six assumptions change](docs/figures/sens.svg)
 
 | Change | Rota | JAL SAKSHI | Village-days saved (95% interval) |
 |---|---|---|---|
-| Base case | 46.0 | 24.5 | 21.5 (17.4 to 25.6) |
-| 4 tankers | 152.9 | 112.8 | 40.2 (34.8 to 45.5) |
-| 12 tankers | 10.5 | 4.7 | 5.8 (2.6 to 9.0) |
-| No storm days | 36.8 | 3.6 | 33.1 (29.5 to 36.7) |
-| **5 storm days in 14** | 67.8 | 63.8 | **4.1 (-1.0 to 9.2), no clear gain** |
-| No false trips at all | 34.8 | 9.4 | 25.3 (21.2 to 29.4) |
-| 30 false trips in 100 | 84.2 | 69.9 | 14.3 (10.7 to 17.8) |
-| 15% of calls completed | 46.0 | 26.4 | 19.7 (15.9 to 23.4) |
-| Nobody ever answers | 46.0 | 35.4 | 10.7 (6.6 to 14.7) |
+| Base case | 46.0 | 11.2 | 34.8 (31.8 to 37.8) |
+| 4 tankers | 152.9 | 84.7 | 68.3 (63.1 to 73.4) |
+| 12 tankers | 10.5 | 0.0 | 10.5 (7.6 to 13.5) |
+| No storm days | 36.8 | 0.3 | 36.5 (32.5 to 40.4) |
+| 5 storm days in 14 | 67.8 | 37.0 | 30.9 (27.1 to 34.6) |
+| No false trips at all | 34.8 | 1.0 | 33.8 (30.6 to 36.9) |
+| 30 false trips in 100 | 84.2 | 54.0 | 30.1 (26.4 to 33.8) |
+| 15% of calls completed | 46.0 | 14.4 | 31.6 (28.7 to 34.4) |
+| Nobody ever answers | 46.0 | 24.5 | 21.5 (17.8 to 25.2) |
 
-When storms close the roads for five days in fourteen, no plan helps much. Those weeks need water stored in the village before the storm.
+JAL SAKSHI did better on all 20 seeds in every row. Storms still set the floor: with five storm days in fourteen, 37 village-days stay dry whatever the plan. Those weeks need water stored in the village before the storm.
 
 ### If residents lie
 
@@ -293,12 +357,15 @@ A lying contact mostly hurts honest drivers. That is why a "no" can be checked w
 
 ### Speed
 
-| Task | Result |
+| Task | Median |
 |---|---|
-| Plan 22 villages | 0.08 s median, 0.17 s at the 95th percentile |
-| Find one route across 4,016 road junctions | 3.7 ms median |
-| First plan for 100 villages and 36 tankers | 3.5 s |
-| First plan for 300 villages and 109 tankers | 10.5 s, then 0.7 s once the routes are in memory |
+| Forecast 22 villages for 72 hours | 4 ms |
+| Plan three days for 22 villages | 86 ms, and 119 ms at the 95th percentile |
+| Replan after a failure | 29 ms |
+| Play four plans forward 72 hours, 20 times each | 0.52 s |
+| Find one route across 4,016 road junctions | 0.95 ms |
+| First plan for 100 villages and 36 tankers | 1.7 s, then 0.5 s once the routes are in memory |
+| First plan for 300 villages and 109 tankers | 7.8 s, then 4.3 s |
 
 ### Hindi replies
 
@@ -319,6 +386,8 @@ The spoken test is small. One team member read lines we wrote, and the recording
 | A small model to predict dust days | Beat a plain gust rule in one year and lost in the other | Shipped the gust rule |
 | Open-Meteo's dust reading as a measurement | Read far too high at Jaisalmer on most days | Used it only as a rank, and scored against airport reports |
 | Letting the well meter hold a bill | It cannot say which trip from that well is false, so honest bills were held | It now only adds weight to the call |
+| Our first planner, two days ahead with a weighted sum | 27.0 dry village-days, and no clear gain when storms were frequent | Replaced by three days in strict order: 11.2 |
+| Solving for whole loads exactly | Better on paper, worse over two weeks: 14.1 dry days | Kept it as a test and shipped the rounded plan |
 | Matching the word for "came" | The Hindi for "did not come" contains the word for "came" | Checked "no" first, and sent mixed answers back to be asked again |
 
 ## Architecture
@@ -328,28 +397,39 @@ The spoken test is small. One team member read lines we wrote, and the recording
 flowchart TB
   ENG["Engineer's laptop"] --> WEB
   VIL["Resident's phone"] --> WEB
-  WEB["<b>Next.js app on Vercel</b><br/>control room, call, lab, ledger, storm, method<br/>18 recorded Hindi prompts"]
-  WEB <-->|"JSON, asked for every 1.5 s"| API
+  WEB["<b>Next.js app on Vercel</b><br/>six screens, village call, method<br/>18 recorded Hindi prompts"]
+  WEB <-->|"JSON"| API
   subgraph RUN["Google Cloud Run, Mumbai, one instance"]
-    API["<b>FastAPI routes</b><br/>300 demo sessions at most, in memory"]
-    API --> WORLD["<b>Engine, no language model</b><br/>tank.py: water estimate<br/>dust.py: storm level<br/>roads.py: A* search<br/>plan.py: HiGHS solver<br/>checks.py: eight checks<br/>ledger.py: hash chain<br/>lab.py: 14-day comparison"]
+    API["<b>FastAPI routes</b>"] --> STATE["<b>One versioned state of the district</b><br/>snapshot.py, ops.py"]
+    STATE --> PLAN["<b>Predict and allocate</b><br/>tank.py, forecast.py: levels and ranges<br/>dust.py, roads.py: storm hours, A* search<br/>allocate.py: HiGHS, three stages"]
+    STATE --> ACT["<b>Decide and adapt</b><br/>decisions.py: recommendations, L1 to L3<br/>replan.py: only what is affected<br/>simulate.py: 72 hours, 20 seeds"]
+    STATE --> PROOF["<b>Prove and learn</b><br/>checks.py: eight checks<br/>outcomes.py: planned against actual<br/>ledger.py: hash chain"]
     API --> VOICE["<b>Voice</b><br/>call.py: fixed script<br/>turn.py: one reply<br/>keywords.py: word list fallback<br/>assistant.py: engineer's questions"]
+    STATE <--> DB[("<b>15 tables</b><br/>SQLite here<br/>PostgreSQL and PostGIS tested")]
   end
   VOICE --> SAR["<b>Sarvam AI</b><br/>Saaras: speech to text<br/>Prism: reply to a choice<br/>105B: picks a lookup<br/>Bulbul: text to speech"]
-  DATA[("<b>Files in this repository</b><br/>OpenStreetMap roads and places<br/>Open-Meteo weather<br/>airport dust reports<br/>Census 2011")] --> WORLD
+  DATA[("<b>Files in this repository</b><br/>OpenStreetMap roads and places<br/>Open-Meteo weather<br/>airport dust reports<br/>Census 2011")] --> STATE
   classDef web fill:#E9EEFA,stroke:#2B4A9B,color:#141E3C
   classDef eng fill:#DDF1F2,stroke:#0F7C86,color:#141E3C
   classDef ext fill:#FBF0D6,stroke:#D9A441,color:#141E3C
   class ENG,VIL,WEB,API web
-  class WORLD,VOICE eng
-  class SAR,DATA ext
+  class STATE,PLAN,ACT,PROOF,VOICE eng
+  class SAR,DATA,DB ext
 ```
 
-Two choices shape everything else.
+Three choices shape everything else.
 
-**One process.** Sessions live in memory, so the service runs as a single instance and the phone and the laptop always reach the same one. There is no database. A restart ends a demo session and the app starts a new one.
+**One state.** The planner, the simulator and all six screens read the same versioned picture of the district, so two screens cannot disagree about a tank.
+
+**Every command is an event.** Each approval, reading, failure and call is stored in order with its inputs and a fingerprint of the state it produced. A district is rebuilt by running its events again, and a rebuild that differs is noticed.
 
 **Data is in the repository.** Roads, places, weather and airport reports were fetched once by the scripts in [`scripts`](scripts) and committed. The map draws its own roads, so it needs no tile server.
+
+### The database
+
+![Fifteen tables grouped by what exists, what was read and expected, what was planned and done, and what was decided and proved](docs/figures/tables.svg)
+
+The same code runs on SQLite and on PostgreSQL with PostGIS shapes for villages, wells and roads. Both pass the same tests, with [Alembic migrations](backend/migrations). **The public site uses a temporary SQLite file**, because a hosted database costs money. A restart of the server ends a visitor's demo and loses nothing else.
 
 ### One call, from the button to the held bill
 
@@ -357,7 +437,7 @@ Two choices shape everything else.
 sequenceDiagram
   autonumber
   actor E as Engineer
-  participant W as Control room
+  participant W as Console
   participant S as Service
   participant V as Sarvam
   actor R as Resident
@@ -380,7 +460,7 @@ sequenceDiagram
   R->>S: Right
   S->>S: Correct the estimate, run eight checks, write the ledger
   W->>S: Anything new?
-  S-->>W: Bill held, Lanela 19 h to about 14 h
+  S-->>W: Bill held, forecast for Lanela falls
   E->>W: Clears it, holds it or asks a second resident
 ```
 
@@ -398,7 +478,8 @@ mindmap
       MapLibre GL
         own map style
         no tile server
-      Anek Latin and Devanagari
+      IBM Plex Sans and Devanagari
+      Charts drawn as SVG
       AudioWorklet
         16 kHz mono WAV
     Service
@@ -406,7 +487,9 @@ mindmap
       FastAPI
       NumPy
       SciPy HiGHS
-      httpx
+      SQLAlchemy and Alembic
+      SQLite or PostGIS
+      OpenTelemetry
     Voice
       Saaras v4, then v3
       Prism
@@ -430,9 +513,11 @@ mindmap
 
 | Technology | What it does here | Where |
 |---|---|---|
-| FastAPI | 22 routes, one service, plain error messages | [`backend/app/api`](backend/app/api) |
-| SciPy HiGHS | Decides how many loads each well sends to each village | [`plan.py`](backend/app/engine/plan.py) |
-| NumPy | Builds the solver's matrices | [`plan.py`](backend/app/engine/plan.py) |
+| FastAPI | 37 routes, one service, plain error messages | [`backend/app/api`](backend/app/api) |
+| SciPy HiGHS, NumPy | Three days of loads from each well to each village, in three stages | [`allocate.py`](backend/app/engine/allocate.py) |
+| SQLAlchemy, Alembic | Fifteen tables, and a district rebuilt from its events | [`backend/app/db`](backend/app/db) |
+| PostgreSQL, PostGIS | The lasting database for a real rollout, tested in Docker | [`docker-compose.yml`](docker-compose.yml) |
+| OpenTelemetry | Traces on forecast, plan, replan and simulate. Off unless an address is set | [`telemetry.py`](backend/app/engine/telemetry.py) |
 | scikit-learn | Trains the dust model offline. The running service does not load it | [`train_dust.py`](scripts/train_dust.py) |
 | Next.js 16, React 19 | Every page, including the resident's phone screen | [`web/src/app`](web/src/app) |
 | MapLibre GL | Map, tank levels, wells, routes and the storm layer | [`web/src/components/map`](web/src/components/map) |
@@ -454,6 +539,19 @@ The places are real: 22 villages, 3 wells and the roads between them, from OpenS
 </tr>
 </table>
 
+### Readings, and how far to trust them
+
+[`forecast.py`](backend/app/engine/forecast.py) and [`ops.py`](backend/app/engine/ops.py). A level can come from four kinds of source. Each has its own error, a share of the tank, which is our assumption:
+
+| Source | Error | In this prototype |
+|---|:---:|---|
+| Level sensor | 3% | Typed in. No sensor is connected |
+| Field report | 6% | Typed in |
+| Resident on a call | 12% | From the village call, or simulated |
+| Trip record | 20% | Simulated |
+
+A reading that sits more than 2.5 standard deviations from the estimate is kept and not used until a second one agrees. The engineer is told that two sources conflict.
+
 ### Water left in a village
 
 [`tank.py`](backend/app/engine/tank.py). Nobody measures the level, so we keep an estimate and how far off it may be. Daily use depends on people, animals, heat, and the share of demand met by pipes and local sources:
@@ -468,11 +566,21 @@ Here `z` is what the resident said and `r` is 12% of the tank, our guess at how 
 
 ![Estimated water over 48 hours with and without a call at hour 24](docs/figures/kalman.svg)
 
-With no deliveries at all, this is how the 22 villages would run dry over three days:
+With no trips at all, this is how the 22 villages would run dry over three days:
 
 ![Hours of water left in each village over 72 hours with no delivery](docs/figures/water_heat.svg)
 
 Water from an unconfirmed bill is not added to the estimate. A bill nobody has confirmed must not make a village look safe.
+
+### The 72 hour forecast
+
+[`forecast.py`](backend/app/engine/forecast.py) carries each estimate forward hour by hour with the approved trips added when they are due. The range widens with doubt about daily use and about each planned load, because one load in ten is assumed not to arrive.
+
+![Lanela for 72 hours with no trip approved and with the proposed plan](docs/figures/fan.svg)
+
+Each village gets the hours until it falls below its reserve, the chance of that within 24 hours, the chance of an empty tank within 48, and a risk score from 0 to 100. The reserve is one day of use. There is no term for the season, because we have no data for one.
+
+Every reading also corrects the village's daily use, between 0.7 and 1.4 times the formula. A village that keeps drawing more than expected is then planned for as it behaves.
 
 ### Storm hours
 
@@ -514,28 +622,49 @@ Half of the network is track or unclassified road, the two classes that close in
 
 ### Tanker plan
 
-[`plan.py`](backend/app/engine/plan.py) works in two steps.
+[`allocate.py`](backend/app/engine/allocate.py) decides how many loads go from each well to each village on each of three days. A linear programme is solved three times in strict order, so a cheap trip can never outvote a thirsty village.
 
 ```mermaid
 flowchart LR
-  N["Need of each village<br/>3 days of use, less what it has"] --> M
-  U["Urgency 1, 2 or 3<br/>from the chance of running dry"] --> M
-  L["Daily limit of each well"] --> M
-  T["Round trip minutes<br/>from the road search"] --> M
-  M["Integer programme, HiGHS<br/>fewest minutes, least unmet need"] --> G["Schedule<br/>driest village first"]
-  R["Storm level by hour"] --> G
-  F["Free tankers, 05:00 to 20:00"] --> G
+  F["Forecast<br/>level less one standard deviation"] --> A
+  L["Daily limit of each well"] --> A
+  T["Minutes by road<br/>closed roads left out"] --> A
+  A["<b>1</b> Fewest hours below<br/>the drinking reserve"] --> B["<b>2</b> Then fewest hours<br/>short of full, by risk"]
+  B --> C["<b>3</b> Then fewest<br/>tanker minutes"]
+  C --> G["Round to whole loads<br/>give each a tanker and an hour"]
+  R["Storm hours, 05:00 to 20:00 shift,<br/>two filling points a well"] --> G
   G --> O["Trips with a written reason"]
-  G --> X["Loads that must wait,<br/>and what they wait for"]
+  G --> X["Litres not sent,<br/>each with one cause"]
 ```
 
-The solver may never pump a well above its limit. If there is too little water or too few tankers, it records the gap instead of hiding it. Every trip then gets a sentence built from the numbers, such as "Lanela has 19 hours of water. Leaving at 17:25 returns before the windy hours in the model from 23:00."
+The first stage counts hours, so a hamlet weighs as much as a large village. Every litre that cannot be sent has one of four causes: the well limit, tanker hours, no open road, or no start time that fits. This is the first plan of the demo:
 
-![Litres planned from each well against its daily limit](docs/figures/wells.svg)
+![Loads from each well to each village in the first three day plan](docs/figures/alloc.svg)
+
+![Litres planned from each well against its daily limit, for three days](docs/figures/wells.svg)
+
+### When something breaks
+
+[`replan.py`](backend/app/engine/replan.py) handles five events: a tanker breaks down, a road closes, a well gives less, demand rises, or a trip is late.
+
+1. Walk the trips in time order and list the ones that can no longer run, each with its cause.
+2. Leave every other trip alone and plan again only for the villages that lost one.
+3. If more than one load is still missing, try again with trips that are not approved yet. Use that wider plan only if it halves the gap.
+4. Show the difference and wait for the engineer.
+
+![Villages below their reserve for 72 hours after the Baramsar well drops, with the old plan and the new one](docs/figures/replan.svg)
+
+### Playing a plan forward
+
+[`simulate.py`](backend/app/engine/simulate.py). A forecast assumes that trips run on time. The simulation does not. It plays 72 hours event by event on a copy of the district: tankers queue for a filling point, start late when the last trip was late, wait out storm hours, and one load in ten never arrives. Four plans meet the same luck 20 times.
+
+![Villages below reserve and litres people went without, for four plans after the well drops](docs/figures/simcurves.svg)
+
+It runs as a background job. The page gets a job number at once and asks for progress. It never reads the simulator's true levels.
 
 ### Ledger
 
-[`ledger.py`](backend/app/engine/ledger.py). Each bill, call, verdict and decision is stored with a SHA-256 fingerprint of the entry before it. Change an old entry and every fingerprint after it stops matching. You can try this on the [ledger page](https://jalsakshi.vercel.app/ledger), on a copy.
+[`ledger.py`](backend/app/engine/ledger.py). Each bill, call, verdict and decision is stored with a SHA-256 fingerprint of the entry before it. Change an old entry and every fingerprint after it stops matching. You can try this in [Outcomes and audit](https://jalsakshi.vercel.app/outcomes), on a copy.
 
 ## The eight checks
 
@@ -619,65 +748,6 @@ Recordings are sent to Sarvam to become text, and we do not keep them. Contact n
 | No map server | Nothing changes, because the roads are in this repository |
 | The server restarts | The app starts a new demo session |
 
-## Every page
-
-| Page | What it is for |
-|---|---|
-| [`/`](https://jalsakshi.vercel.app) | What the product does, the loop and the sources |
-| [`/control`](https://jalsakshi.vercel.app/control) | The engineer's screen: villages by water left, map, plan, bills, wells and a 48-hour strip |
-| `/call/...` | The resident's phone, opened from the QR code |
-| [`/lab`](https://jalsakshi.vercel.app/lab) | Two maps of the same 14 days, rota against JAL SAKSHI, with four sliders |
-| [`/ledger`](https://jalsakshi.vercel.app/ledger) | The hash chain, and a button that breaks a copy of it |
-| [`/storm`](https://jalsakshi.vercel.app/storm) | How the gust rule was tested against airport reports |
-| [`/method`](https://jalsakshi.vercel.app/method) | What is real, every assumption with its value, results and limits |
-| [`/video`](https://jalsakshi.vercel.app/video) | The three-minute film with captions |
-| [`/research`](https://jalsakshi.vercel.app/research) | The research dossier, a PDF |
-
-<table>
-<tr>
-<td width="50%"><img src="docs/screens/plan.png" alt="Control room with planned trips"></td>
-<td width="50%"><img src="docs/screens/bills.png" alt="Bills waiting and held"></td>
-</tr>
-<tr>
-<td><sub><b>Plan.</b> 53 trips placed between the windy hours, each with a reason.</sub></td>
-<td><sub><b>Bills.</b> Three wait for a call. Five are held, each with a reason.</sub></td>
-</tr>
-<tr>
-<td><img src="docs/screens/bill.png" alt="Bill B-15 before the call"></td>
-<td><img src="docs/screens/qr.png" alt="QR code to answer as the resident"></td>
-</tr>
-<tr>
-<td><sub><b>Bill B-15 before the call.</b> Six checks pass and two are not known.</sub></td>
-<td><sub><b>Call the village.</b> Any phone can scan and answer.</sub></td>
-</tr>
-<tr>
-<td><img src="docs/screens/wells.png" alt="Wells with litres pumped against the safe limit"></td>
-<td><img src="docs/screens/lab.png" alt="Scenario lab on day 9 of 14"></td>
-</tr>
-<tr>
-<td><sub><b>Wells.</b> Pumped and planned litres against each limit. Power can be switched off.</sub></td>
-<td><sub><b>Lab.</b> Day 9 of 14 for one seed: 20 dry village-days with the rota, 11 with JAL SAKSHI.</sub></td>
-</tr>
-<tr>
-<td><img src="docs/screens/ledger.png" alt="Ledger with entry 3 changed"></td>
-<td><img src="docs/screens/storm.png" alt="Storm page with the gust rule test"></td>
-</tr>
-<tr>
-<td><sub><b>Ledger.</b> Entry 3 changed in a copy. Every later entry now rests on a broken one.</sub></td>
-<td><sub><b>Storm.</b> The gust rule, the small model and the month, with ranges.</sub></td>
-</tr>
-<tr>
-<td><img src="docs/screens/method.png" alt="Method page with results and assumptions"></td>
-<td><img src="docs/screens/arrakis.png" alt="Control room with Arrakis names"></td>
-</tr>
-<tr>
-<td><sub><b>Method.</b> Results and the assumptions as the code uses them.</sub></td>
-<td><sub><b>Arrakis names.</b> Sietches, spice fields and sandworms on the same data.</sub></td>
-</tr>
-</table>
-
-![The resident's phone: answering, speaking, picture keys, lost connection and microphone off](docs/village-call.png)
-
 ## What it costs
 
 This is a model with stated assumptions. No customer has paid for it. The sheet behind it is chapter 13 of the [dossier](https://jalsakshi.vercel.app/research).
@@ -724,7 +794,7 @@ This is a break-even and says nothing about how many false trips exist. Talk tim
 | Real | Simulated |
 |---|---|
 | Village, well and road positions (OpenStreetMap) | Tank levels, daily demand, people in two villages with no census figure |
-| Modelled weather for a week when storms were reported (Open-Meteo) | The tankers, the drivers and every trip bill |
+| Modelled weather for a week when storms were reported (Open-Meteo) | The tankers, the drivers, every trip bill and every sensor or field reading |
 | Dust reports from Jaisalmer airport | The false trips, which we planted |
 | Tanker prices, as reported by Down To Earth, 12 December 2026 | Safe pumping limits for the three wells |
 | Hindi speech in and out, by live calls to Sarvam | The phone line: the call runs in a browser, not over a telephone network |
@@ -735,10 +805,13 @@ This is a break-even and says nothing about how many false trips exist. Talk tim
 
 | Part | Built | Automatic tests | Live | Tested with real people or data |
 |---|:---:|:---:|:---:|---|
-| Water estimate | 🟢 | 🟢 | 🟢 | 🔴 No real tank to compare with |
+| Water estimate and 72 hour forecast | 🟢 | 🟢 | 🟢 | 🔴 No real tank to compare with |
 | Storm hours | 🟢 | 🟢 | 🟢 | 🟡 31 airport dust days |
 | Road search | 🟢 | 🟢 | 🟢 | 🟡 Real map, assumed speeds |
-| Tanker plan | 🟢 | 🟢 | 🟢 | 🔴 Simulated district |
+| Three day plan, replanning, simulation | 🟢 | 🟢 | 🟢 | 🔴 Simulated district |
+| Recommendations and approvals | 🟢 | 🟢 | 🟢 | 🔴 No engineer has used them |
+| Database with replay | 🟢 | 🟢 SQLite and PostGIS | 🟡 A temporary file | 🔴 No lasting data |
+| Sensor, meter or GPS feed | 🔴 | 🔴 | 🔴 | 🔴 Readings are typed in or simulated |
 | Eight checks | 🟢 | 🟢 | 🟢 | 🔴 False trips we planted |
 | Village call, picture keys | 🟢 | 🟢 | 🟢 | 🔴 No resident has used it |
 | Village call, voice | 🟢 | 🟡 40 typed, 20 spoken replies | 🟢 | 🔴 One speaker, no resident yet |
@@ -770,6 +843,8 @@ npm run dev                 # http://localhost:3000
 |---|---|---|---|
 | `SARVAM_API_KEY` | `backend/.env`, or Secret Manager when hosted | No | Turns on speech |
 | `WEB_ORIGIN` | Backend | When hosted | The web addresses allowed to call the service |
+| `DATABASE_URL` | Backend | No | A SQLite file or PostgreSQL. Kept in memory if empty |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | Backend | No | Where to send traces |
 | `VOICE_DAILY_MAX` | Backend | No | Voice turns a day across all visitors, 600 by default |
 | `NEXT_PUBLIC_API_URL` | Web | For a build | The address of the service |
 | `BASE_URL` | End-to-end tests | No | Runs the tests against a hosted site |
@@ -780,20 +855,24 @@ npm run dev                 # http://localhost:3000
 jal-sakshi/
 ├── backend/
 │   ├── app/
-│   │   ├── engine/     water, storm, roads, plan, checks, ledger, world, lab
+│   │   ├── engine/     state, forecast, allocation, replanning, simulation, decisions, checks, ledger
+│   │   ├── db/         fifteen tables, and rebuilding a district from its events
 │   │   ├── voice/      call script, one turn, word list, Sarvam, assistant
 │   │   ├── api/        routes, sessions, limits
 │   │   └── main.py
+│   ├── migrations/     Alembic
 │   ├── data/           roads, places, census, weather, airport reports, results
 │   ├── evals/          the scripts behind every number in Results
-│   └── tests/          301 tests
+│   └── tests/          356 tests
 ├── web/
 │   ├── src/app/        pages
-│   ├── src/components/ control room, map, phone call
+│   ├── src/components/ six screens, map, charts, phone call
 │   ├── src/lib/        API client, microphone, WAV, words
-│   └── e2e/            6 browser tests
+│   ├── e2e/            13 browser tests
+│   └── DESIGN.md       colours, type and layout rules
 ├── scripts/            fetch the data, train the dust model, record the prompts
-└── docs/               images in this file
+├── docs/               images in this file
+└── docker-compose.yml  PostgreSQL with PostGIS
 ```
 
 <details>
@@ -822,6 +901,24 @@ jal-sakshi/
 | `POST /api/lab` | Run 14 days both ways |
 | `GET /api/roads`, `GET /api/method` | Roads for the map, assumptions and results |
 
+The console adds these, under `/api/s/{sid}`:
+
+| Method and path | What it does |
+|---|---|
+| `GET /district/state` | The versioned picture of the district |
+| `GET /villages/{village}/forecast` | One village for 72 hours, with its demand and readings |
+| `POST /observations` | Add a reading with its source |
+| `POST /plans/generate` | Make a new version of the plan |
+| `GET /plans/{version}` | Read any version |
+| `POST /plans/{version}/approve` and `/reject` | Decide on a plan |
+| `POST /recommendations/{rec}` | Approve or refuse one recommendation |
+| `POST /operations/events` and `/{event}/resolve` | Report a failure, or say it is over |
+| `POST /operations/replan` | Plan again for what is affected |
+| `GET /operations/exceptions` | Open problems |
+| `POST /simulations` | Start a 72 hour simulation, returns a job number |
+| `GET /simulations/{run}` | Progress and result |
+| `GET /stream` | Changes as server sent events. Our own screens ask at intervals instead |
+
 Replies never include the simulator's answer key, that is, which bills are false and how much water a tank truly holds. A test checks this. Audio is limited to 1 MB and 25 seconds, and a session to 30 voice turns.
 
 </details>
@@ -835,9 +932,16 @@ cd web && npm run lint && npm run typecheck && npm test && npm run e2e
 
 | Suite | Count | What it covers |
 |---|:---:|---|
-| pytest | 301 | Engine, API, call script, assistant and data files. No test calls Sarvam |
-| Vitest | 24 | WAV writing, call screen states, wording |
-| Playwright | 6 | Lanela bill to held with a second browser as the phone, plan and approve, lab, ledger, keyboard use, video page |
+| pytest | 356 | Engine, planner, replanning, simulation, database replay, API, call script, assistant. No test calls Sarvam. One needs PostgreSQL and is skipped without it |
+| Vitest | 26 | WAV writing, call screen states, chart maths, wording |
+| Playwright | 13 | The whole demo path with a second browser as the phone, all six screens, and no scrolling or cut text at four screen sizes |
+
+The database tests also run on PostGIS:
+
+```bash
+docker compose up -d db
+cd backend && TEST_DATABASE_URL=postgresql+psycopg://jal:local-only@localhost:55432/jal_sakshi uv run pytest -q tests/ops/test_store.py
+```
 
 ### Repeat the results
 
@@ -845,7 +949,8 @@ Run these from `backend`:
 
 ```bash
 uv run python evals/eval_checks.py        # which check catches what
-uv run python evals/eval_lab.py           # 14 days, rota against ours, and timing
+uv run python evals/eval_lab.py           # 14 days, rota against ours, three planners, and timing
+uv run python evals/eval_forecast.py      # 2,200 forecasts against the simulator's levels
 uv run python evals/eval_dust.py          # gust rule against the model
 uv run python evals/eval_sensitivity.py   # one assumption at a time
 uv run python -m evals.eval_voice         # typed Hindi replies, needs a Sarvam key
@@ -854,7 +959,7 @@ uv run python -m evals.eval_voice --cases evals/voice_spoken.json   # what Sarva
 
 ### Deploy
 
-The service runs on Cloud Run and the web app on Vercel. Keep one instance, because sessions live in memory.
+The service runs on Cloud Run and the web app on Vercel. Keep one instance, because open sessions live in its memory.
 
 ```bash
 gcloud run deploy jal-sakshi-api --source backend --region asia-south1 \
@@ -869,6 +974,9 @@ On Vercel, set the root folder to `web` and `NEXT_PUBLIC_API_URL` to the address
 
 - The estimate is only as good as the demand figures and the calls behind it.
 - A village where nobody answers is our weak point. If 30% of calls are completed, the perfect paper trips we catch fall from 78% to 58%.
+- No sensor, meter or tanker sends data to the console. Readings are typed in, spoken on a call, or simulated.
+- The forecast is tested against our own simulator, which shares its demand formula. Real error will be larger.
+- The public site keeps its records in a temporary file. There is no login.
 - About 13 bills a day need the engineer, for 8 tankers. That is real work, and a held bill hurts an honest driver.
 - Two people can agree on a lie. Contacts are picked at random, which makes it harder but not impossible.
 - Someone who can rewrite the whole ledger can recompute it. A real rollout must publish the last hash each day.
@@ -893,7 +1001,7 @@ flowchart LR
 
 ## Further reading
 
-- [Research dossier](https://jalsakshi.vercel.app/research), 45 pages with 76 sources: the need, how tanker water goes missing, evidence for phone checks, method, results, privacy and call rules, money and rollout.
+- [Research dossier](https://jalsakshi.vercel.app/research), 50 pages with 76 sources: the need, how tanker water goes missing, evidence for phone checks, the console, method, results, privacy and call rules, money and rollout.
 - [Demo video](https://jalsakshi.vercel.app/video), three minutes with captions.
 - [Method page](https://jalsakshi.vercel.app/method), every assumption with its value.
 

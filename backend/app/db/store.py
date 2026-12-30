@@ -2,7 +2,9 @@
 import json
 import logging
 import os
+import threading
 import time
+from contextlib import contextmanager, nullcontext
 from functools import cache
 
 from sqlalchemy import create_engine, delete, event, func, insert, select, update
@@ -64,15 +66,23 @@ class Store:
         self.engine = connect(url or os.environ.get("DATABASE_URL", "sqlite://"))
         if create:  # a temporary file has no history to migrate; a lasting database is set up by Alembic
             Base.metadata.create_all(self.engine)
-        with self.engine.begin() as db:
+        # SQLite takes one writer at a time and refuses the rest, so writers queue here. PostgreSQL needs no queue.
+        self._queue = threading.Lock() if self.engine.dialect.name == "sqlite" else nullcontext()
+        with self._write() as db:
             if not db.scalar(select(func.count()).select_from(RoadSegment)):
                 db.execute(insert(RoadSegment), _roads())
 
     # writing
 
+    @contextmanager
+    def _write(self):
+        with self._queue, self.engine.begin() as db:
+            yield db
+
     def open(self, sid: str, ops) -> None:
         w = ops.world
-        with self.engine.begin() as db:
+        ops._forecasts()  # worked out first, so nobody in the queue waits for it
+        with self._write() as db:
             db.execute(delete(District).where(District.used_at < time.time() - TTL_S))
             db.execute(insert(District).values(
                 id=sid, name="Jaisalmer", mode=w.mode, seed=w.seed, opened_day=w.opened[0], opened_h=w.opened[1],
@@ -91,7 +101,8 @@ class Store:
 
     def record(self, sid: str, ops, seq: int, command: str, args: dict) -> None:
         w = ops.world
-        with self.engine.begin() as db:
+        ops._forecasts()  # worked out first, so nobody in the queue waits for it
+        with self._write() as db:
             db.execute(insert(OperationalEvent).values(
                 district_id=sid, seq=seq, command=command, args=args, at_h=w.now_h, state_version=w.version,
                 check=DistrictState.of(ops).fingerprint()))
@@ -148,7 +159,7 @@ class Store:
             put(DemandForecast, rows)
 
     def simulation(self, sid: str, run_id: str, status: str, version: int, setting: dict, result=None) -> None:
-        with self.engine.begin() as db:
+        with self._write() as db:
             if not db.scalar(select(District.id).where(District.id == sid)):
                 return
             if db.scalar(select(SimulationRun.id).where(SimulationRun.id == run_id)):
@@ -171,7 +182,7 @@ class Store:
             return dict(row), [dict(e) for e in events]
 
     def drop(self, sid: str) -> None:
-        with self.engine.begin() as db:
+        with self._write() as db:
             db.execute(delete(District).where(District.id == sid))
 
     def counts(self) -> dict[str, int]:

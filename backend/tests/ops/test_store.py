@@ -1,12 +1,13 @@
 """Replay, restart and the tables. Set TEST_DATABASE_URL to run the same tests on PostgreSQL with PostGIS."""
 import os
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
-from sqlalchemy import text
+from sqlalchemy import event, text
 
 from app.api.desk import Desk
 from app.db.models import Base
@@ -115,3 +116,32 @@ def test_postgis_measures_the_same_gap_as_the_engine(db):
     assert len(near) == 22
     # the engine measures to the nearest mapped point of a road, PostGIS to the road itself
     assert all(d <= desk.world.geo.gap_m[v] * 1.01 + 1 for v, d in near)
+
+
+def test_many_visitors_can_write_at_the_same_moment(db):
+    """A room full of people opening the console must not lock each other out."""
+    impatient = db.engine.dialect.name == "sqlite"
+
+    def no_waiting(raw, _, __):  # any clash inside SQLite fails at once, so only our own queue can prevent it
+        raw.execute("PRAGMA busy_timeout=0")
+
+    if impatient:
+        event.listen(db.engine, "checkout", no_waiting)
+
+    def visit(i):
+        desk, sid = Desk(seed=20 + i, console=True), f"crowd-{i}"
+        desk.keep_in(db, sid)
+        for n in range(2):
+            desk.do("tick", hours=1)
+            db.simulation(sid, f"run-{i}-{n}", "running", 1, {})
+            db.simulation(sid, f"run-{i}-{n}", "done", 1, {}, {})
+        db.drop(sid)
+        return desk.seq
+
+    try:
+        with ThreadPoolExecutor(8) as pool:
+            assert list(pool.map(visit, range(8))) == [2] * 8
+    finally:
+        if impatient:
+            event.remove(db.engine, "checkout", no_waiting)
+            db.engine.dispose()

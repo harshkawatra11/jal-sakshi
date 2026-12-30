@@ -3,7 +3,7 @@
 import { Microphone, MicrophoneSlash, Phone, SpeakerHigh, Stop, WifiSlash } from "@phosphor-icons/react";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AjrakhStrip } from "@/components/AjrakhStrip";
+import { Mark } from "@/components/ui/Tank";
 import { api, ApiError } from "@/lib/api";
 import { clips, KEYS, lines } from "@/lib/call";
 import { record, type Recording } from "@/lib/mic";
@@ -240,14 +240,15 @@ export function PhoneCall() {
   const ring = Math.min(1, level * 9);
 
   return (
-    <main className="flex min-h-dvh flex-col bg-cloth-50 text-indigo-900">
-      <header className="bg-indigo-900 px-4 py-1.5 text-cloth-50">
-        <p className="mx-auto flex max-w-md items-baseline justify-between gap-3 text-[22px] font-semibold">
+    <main className="flex min-h-dvh flex-col bg-white text-indigo-900">
+      <header className="border-b border-line px-4 py-2">
+        <p className="mx-auto flex max-w-md items-center justify-between gap-3 text-[22px] font-semibold">
           {view.village}
-          <span className="text-stone-400">जल साक्षी</span>
+          <span className="flex items-center gap-2 font-medium text-ink-500">
+            <Mark size={24} /> जल साक्षी
+          </span>
         </p>
       </header>
-      <AjrakhStrip />
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-3">
         <ol aria-label={`Question ${at + 1} of 4`} className="flex gap-1.5">
           {[0, 1, 2, 3].map((i) => (
@@ -257,7 +258,7 @@ export function PhoneCall() {
 
         <div role="status" className="mt-3 empty:hidden">
           {unsent ? (
-            <div className="rounded-md bg-madder-50 p-3 text-[22px] leading-snug text-madder-600">
+            <div className="rounded-[14px] bg-madder-50 p-3 text-[22px] leading-snug text-madder-600">
               <p className="font-semibold">
                 नेटवर्क नहीं मिल रहा। जवाब अभी नहीं गया।
                 <span className="block font-normal">No connection. Your answer has not gone.</span>
@@ -276,7 +277,7 @@ export function PhoneCall() {
               <button
                 type="button"
                 onClick={() => setNote(null)}
-                className={`w-full rounded-md px-3 py-2 text-left text-[22px] leading-snug ${
+                className={`w-full rounded-[14px] px-4 py-2.5 text-left text-[22px] leading-snug ${
                   note.tone === "heard" ? "bg-water-50 text-water-700" : "bg-stone-50 text-stone-800"
                 }`}
               >
@@ -288,12 +289,12 @@ export function PhoneCall() {
           )}
         </div>
 
-        <h1 className={`mt-3 font-bold leading-snug ${note || unsent ? "text-[24px]" : step === "confirm" ? "text-[26px]" : "text-[30px]"}`} lang="hi">
+        <h1 className={`mt-4 font-semibold leading-snug ${note || unsent ? "text-[24px]" : step === "confirm" ? "text-[26px]" : "text-[30px]"}`} lang="hi">
           {words.hi}
         </h1>
         {!(note || unsent) && <p className="mt-1.5 text-[22px] leading-snug text-ink-500">{words.en}</p>}
         {words.keysHi && !(note || unsent) && (
-          <p className="mt-2 rounded-md bg-indigo-50 px-3 py-2 text-[22px] leading-snug">
+          <p className="mt-2 rounded-[14px] bg-indigo-50 px-4 py-2.5 text-[22px] leading-snug">
             {words.keysHi}
             <span className="block text-ink-500">{words.keysEn}</span>
           </p>
@@ -306,16 +307,16 @@ export function PhoneCall() {
             play(clips(view));
           }}
           disabled={listening || sending}
-          className="mt-3 flex min-h-14 items-center justify-center gap-2 self-start rounded-full border-2 border-indigo-600 bg-white px-5 text-[22px] font-semibold text-indigo-600 disabled:opacity-40"
+          className="mt-3 flex min-h-14 items-center justify-center gap-2 self-start rounded-full border border-line-strong bg-white px-5 text-[22px] font-semibold text-indigo-600 disabled:opacity-40"
         >
           <SpeakerHigh aria-hidden="true" size={28} weight={playing ? "fill" : "bold"} />
           {playing ? "बोल रहे हैं · Speaking" : "फिर सुनें · Hear again"}
         </button>
 
         {/* Stays on screen however long the words above are. */}
-        <div className="sticky bottom-0 -mx-4 mt-auto border-t border-line bg-cloth-50 px-4 pb-3 pt-5">
+        <div className="sticky bottom-0 -mx-4 mt-auto border-t border-line bg-white px-4 pb-4 pt-5">
           {/* What scrolls under this block fades out, so no line is cut in half. */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-full h-10 bg-gradient-to-t from-cloth-50 to-transparent" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-full h-10 bg-gradient-to-t from-white to-transparent" />
           <div className="flex items-center justify-center gap-6 pb-4">
             <button
               type="button"
@@ -355,11 +356,11 @@ export function PhoneCall() {
                 type="button"
                 disabled={sending}
                 onClick={() => press(k.key)}
-                className="relative flex min-h-32 flex-col items-center justify-center rounded-md border-2 border-indigo-900 bg-white px-1 py-2 shadow-lift active:bg-indigo-100 disabled:opacity-50"
+                className="relative flex min-h-32 flex-col items-center justify-center rounded-[14px] border-[1.5px] border-line-strong bg-white px-1 py-2 transition-colors duration-150 hover:border-indigo-600 active:border-indigo-600 active:bg-indigo-50 disabled:opacity-50"
               >
-                <span className="absolute left-2 top-1 text-[22px] font-extrabold text-indigo-600">{k.key}</span>
+                <span className="absolute left-2 top-1 text-[22px] font-semibold text-indigo-600">{k.key}</span>
                 <Sign name={k.picture} />
-                <span className="mt-1 text-center text-[24px] font-bold leading-tight">{k.hi}</span>
+                <span className="mt-1 text-center text-[24px] font-semibold leading-tight">{k.hi}</span>
                 <span className="text-center text-[22px] leading-tight text-ink-500">{k.en}</span>
               </button>
             ))}
@@ -373,12 +374,14 @@ export function PhoneCall() {
 /** The first screen. It is drawn at once, and the village name fills in when the call is read. */
 export function Incoming({ village, onAnswer }: { village?: string; onAnswer?: () => void }) {
   return (
-    <main className="flex min-h-dvh flex-col bg-indigo-900 text-cloth-50">
-      <AjrakhStrip />
-      <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center px-6 pb-6 pt-6 text-center">
+    <main className="on-dark relative flex min-h-dvh flex-col overflow-hidden bg-indigo-900 text-white">
+      <Dunes />
+      <div className="relative mx-auto flex w-full max-w-md flex-1 flex-col items-center px-6 pb-6 pt-8 text-center">
         <p className="text-[22px] opacity-80">कॉल आ रही है · Incoming call</p>
-        <h1 className="mt-2 min-h-[3.75rem] text-5xl font-extrabold leading-tight">{village}</h1>
-        <p className="mt-2 text-[26px] font-semibold text-stone-400">जल साक्षी · JAL SAKSHI</p>
+        <h1 className="mt-2 min-h-[3.75rem] text-5xl font-semibold leading-tight tracking-[-0.02em]">{village}</h1>
+        <p className="mt-2 flex items-center gap-2 text-[24px] font-medium text-stone-400">
+          <Mark size={28} /> जल साक्षी · JAL SAKSHI
+        </p>
         <p className="mt-2 text-[22px] leading-snug">
           पानी के टैंकर के बारे में
           <span className="block opacity-80">About your water tanker</span>
@@ -389,13 +392,13 @@ export function Incoming({ village, onAnswer }: { village?: string; onAnswer?: (
               <span aria-hidden="true" className="ring-pulse absolute inset-0 rounded-full border-4 border-water-600" />
               <Phone aria-hidden="true" size={52} weight="fill" />
             </span>
-            <span className="text-[26px] font-bold leading-tight">
+            <span className="text-[26px] font-semibold leading-tight">
               कॉल उठाएँ
-              <span className="block text-[22px] font-semibold">Answer the call</span>
+              <span className="block text-[22px] font-medium">Answer the call</span>
             </span>
           </button>
         </div>
-        <p className="border-t border-cloth-50/25 pt-4 text-[22px] leading-snug">
+        <p className="border-t border-white/25 pt-4 text-[22px] leading-snug">
           आपकी आवाज़ को Sarvam लिखे हुए शब्दों में बदलता है। हम रिकॉर्डिंग नहीं रखते।
           <span className="mt-2 block opacity-80">
             Your recording is turned into text by Sarvam and is not kept by us.
@@ -403,6 +406,17 @@ export function Incoming({ village, onAnswer }: { village?: string; onAnswer?: (
         </p>
       </div>
     </main>
+  );
+}
+
+/** The desert at night, low behind the incoming call. */
+function Dunes() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 400 300" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-[46%] w-full">
+      <path d="M0 80C80 20 150 40 220 78S340 120 400 60V300H0Z" fill="#1d2949" />
+      <path d="M0 150C70 170 130 100 210 122S330 200 400 150V300H0Z" fill="#21305a" />
+      <path d="M0 230C90 180 180 250 270 220S370 200 400 214V300H0Z" fill="#263869" />
+    </svg>
   );
 }
 
@@ -422,13 +436,12 @@ function Closed({
   action?: React.ReactNode;
 }) {
   return (
-    <main className="flex min-h-dvh flex-col bg-indigo-900 text-cloth-50">
-      <AjrakhStrip />
+    <main className="flex min-h-dvh flex-col on-dark bg-indigo-900 text-white">
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
         {icon}
-        <h1 className="text-[32px] font-bold leading-snug">
+        <h1 className="text-[30px] font-semibold leading-snug">
           {hi}
-          <span className="mt-1 block text-[24px] font-semibold">{en}</span>
+          <span className="mt-1 block text-[22px] font-medium">{en}</span>
         </h1>
         <p className="text-[22px] leading-snug opacity-80">
           {helpHi}
@@ -465,27 +478,26 @@ function recorded(a: Answer) {
 function Finished({ view, already, playing }: { view: CallView; already: boolean; playing: boolean }) {
   const rows = view.answer ? recorded(view.answer) : [];
   return (
-    <main className="flex min-h-dvh flex-col bg-cloth-50 text-indigo-900">
-      <AjrakhStrip />
+    <main className="flex min-h-dvh flex-col bg-white text-indigo-900">
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-5 py-8">
-        <h1 className="text-[32px] font-bold leading-snug">
+        <h1 className="text-[30px] font-semibold leading-snug">
           {already ? "यह कॉल पूरी हो चुकी है।" : view.line_hi}
-          <span className="mt-1 block text-[24px] font-semibold text-ink-500">
+          <span className="mt-1 block text-[22px] font-medium text-ink-500">
             {already ? "This call is already finished." : view.line_en}
           </span>
         </h1>
         <ul className="mt-6 space-y-3" aria-label="What was recorded">
           {rows.map(([picture, hi, en]) => (
-            <li key={picture} className="flex items-center gap-4 rounded-md border border-line bg-white p-3">
+            <li key={picture} className="flex items-center gap-4 rounded-[14px] border border-line bg-white p-3.5">
               <Sign name={picture} />
-              <span className="text-[24px] font-bold leading-tight">
+              <span className="text-[24px] font-semibold leading-tight">
                 {hi}
                 <span className="block text-[22px] font-normal text-ink-500">{en}</span>
               </span>
             </li>
           ))}
           {!rows.length && (
-            <li className="rounded-md bg-stone-50 p-3 text-[22px] leading-snug text-stone-800">
+            <li className="rounded-[14px] bg-stone-50 p-4 text-[22px] leading-snug text-stone-800">
               पक्का जवाब दर्ज नहीं हुआ। कोई अधिकारी देखेगा।
               <span className="block">No sure answer was recorded. An officer will look at it.</span>
             </li>

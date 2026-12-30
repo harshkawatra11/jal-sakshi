@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { Incoming, PhoneCall } from "@/components/call/PhoneCall";
 
 export const metadata: Metadata = { title: "Village call, JAL SAKSHI" };
-export const viewport: Viewport = { themeColor: "#141e3c" };
+export const viewport: Viewport = { themeColor: "#182036" };
 
 export default function Page() {
   return (

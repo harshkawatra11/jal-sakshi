@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { withOps } from "@/lib/ops";
 import type { ConsoleState } from "@/lib/types";
+import { useHydrated } from "@/lib/useHydrated";
 import { useSession, type Session } from "@/lib/useSession";
 
 interface Console extends Omit<Session, "state"> {
@@ -23,10 +24,13 @@ interface Console extends Omit<Session, "state"> {
 
 const Context = createContext<Console | null>(null);
 
+const BLANK = { sid: null, state: null, offline: false, notice: null, busy: null, village: null, trip: null, bill: null, rec: null, said: null };
+
 export function useConsole(): Console {
   const c = useContext(Context);
   if (!c) throw new Error("useConsole needs the console around it");
-  return c;
+  // The server draws the console with no district, so each part starts from the same empty state.
+  return useHydrated() ? c : { ...c, ...BLANK };
 }
 
 /** One district for the whole console, kept while the engineer moves between screens. */

@@ -1,8 +1,9 @@
 """What the console recommends, each with the facts an engineer needs to say yes or no.
 
 Autonomy. L1: the console suggests and the engineer acts. L2: the console acts alone, only for the same load from
-the same well, moved by an hour at most (replan.shift_late). L3: the engineer must decide. Payment, priorities and
-any change of well, tanker or village are always L3.
+the same well, moved by an hour at most (replan.shift_late). L3: the engineer must decide. Priorities, a bill in
+doubt and any change of well, tanker or village are always L3. A bill that passes the checks and is confirmed by a
+resident clears by rule (world._status).
 """
 from . import tank
 from .forecast import Forecast, risk_score
@@ -12,9 +13,13 @@ from .replan import AUTO_SHIFT_MIN
 SOON_H = 36
 
 
+def _day(world, day: int) -> str:
+    ahead = day - int(world.now_h // 24)
+    return "today" if ahead == 0 else "tomorrow" if ahead == 1 else f"in {ahead} days"
+
+
 def _when(world, hour: float) -> str:
-    day = int(hour // 24) - int(world.now_h // 24)
-    return f"{'today' if day == 0 else 'tomorrow' if day == 1 else f'in {day} days'} at {clock(hour)}"
+    return f"{_day(world, int(hour // 24))} at {clock(hour)}"
 
 
 def _constraints(world, trips) -> list[dict]:
@@ -27,7 +32,7 @@ def _constraints(world, trips) -> list[dict]:
         )
         limit = world.safe_l(well_id)
         rows.append({"name": "Well limit", "ok": booked <= limit,
-                     "detail": f"{world.well_name(well_id)}: {inr(booked)} of {inr(limit)} litres booked that day"})
+                     "detail": f"{world.well_name(well_id)}: {inr(booked)} of {inr(limit)} litres booked {_day(world, day)}"})
         if len(rows) == 2:
             break
     last = max(world._back(t) for t in trips)
@@ -106,7 +111,7 @@ def dispatch(world, committed: Forecast, biggest: int) -> list[dict]:
 
 
 def payments(world) -> list[dict]:
-    """Bills an answer or a decision would settle. The console never decides a payment."""
+    """Bills an answer or a decision would settle. A doubtful bill is always the engineer's."""
     rows = []
     for b in world.bills:
         if b.id in world.decisions:
@@ -195,5 +200,5 @@ POLICY = [
     {"level": "L2", "name": "Act and tell", "rule": f"Same load, same well, moved {AUTO_SHIFT_MIN} minutes or less",
      "covers": "Later start after a late return"},
     {"level": "L3", "name": "Engineer decides", "rule": "Nothing changes until a person approves",
-     "covers": "Payment, priorities, change of well, tanker or village"},
+     "covers": "Bills in doubt, priorities, change of well, tanker or village"},
 ]

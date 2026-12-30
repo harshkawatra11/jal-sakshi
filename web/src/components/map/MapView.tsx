@@ -11,7 +11,7 @@ import { placeLabels, type Point, type Side } from "@/lib/labels";
 import { backAt, soonestDry, urgency, URGENCY } from "@/lib/status";
 import { marked } from "@/lib/storm";
 import { clock, isoAt } from "@/lib/time";
-import type { PlannedTrip, Route, State } from "@/lib/types";
+import type { Leg, PlannedTrip, Proposal, Route, State } from "@/lib/types";
 import { Cistern, Truck, WellGlyph } from "./glyphs";
 import { StormLayer } from "./StormLayer";
 
@@ -46,17 +46,18 @@ const style: maplibregl.StyleSpecification = {
   sources: {
     roads: { type: "geojson", data: EMPTY, attribution: "© OpenStreetMap contributors" },
     trips: { type: "geojson", data: EMPTY },
-    claimed: { type: "geojson", data: EMPTY },
+    lost: { type: "geojson", data: EMPTY },
+    fresh: { type: "geojson", data: EMPTY },
   },
   layers: [
-    { id: "ground", type: "background", paint: { "background-color": "#f6f7f9" } },
+    { id: "ground", type: "background", paint: { "background-color": "#f7f8fa" } },
     {
       id: "roads",
       type: "line",
       source: "roads",
       layout: { "line-cap": "round", "line-join": "round" },
       paint: {
-        "line-color": ["match", ["get", "class"], ["trunk", "secondary"], "#a4adc0", "tertiary", "#b9c1d1", "#d3d8e2"],
+        "line-color": ["match", ["get", "class"], ["trunk", "secondary"], "#b4bccb", "tertiary", "#c8cfdb", "#dde2ea"],
         "line-width": byClass({ trunk: 2.6, secondary: 2, tertiary: 1.5, track: 0.6 }, 0.9),
       },
     },
@@ -65,7 +66,7 @@ const style: maplibregl.StyleSpecification = {
       type: "line",
       source: "trips",
       filter: ["all", ["!", ["get", "approved"]], ["!", ["get", "on"]]],
-      paint: { "line-color": "#2b4a9b", "line-width": 1.8, "line-dasharray": [2, 2], "line-opacity": 0.75 },
+      paint: { "line-color": "#2c4a9e", "line-width": 1.8, "line-dasharray": [2, 2], "line-opacity": 0.75 },
     },
     {
       id: "trips-approved",
@@ -73,7 +74,7 @@ const style: maplibregl.StyleSpecification = {
       source: "trips",
       filter: ["all", ["get", "approved"], ["!", ["get", "on"]]],
       layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-color": "#2b4a9b", "line-width": 2.6 },
+      paint: { "line-color": "#2c4a9e", "line-width": 2.6 },
     },
     {
       id: "trips-on",
@@ -81,13 +82,20 @@ const style: maplibregl.StyleSpecification = {
       source: "trips",
       filter: ["get", "on"],
       layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-color": "#2b4a9b", "line-width": 4.5 },
+      paint: { "line-color": "#2c4a9e", "line-width": 4.5 },
     },
     {
-      id: "claimed",
+      id: "lost",
       type: "line",
-      source: "claimed",
-      paint: { "line-color": "#a62b32", "line-width": 3.5, "line-dasharray": [2, 1.2] },
+      source: "lost",
+      paint: { "line-color": "#a62b32", "line-width": 2.5, "line-dasharray": [2, 1.4] },
+    },
+    {
+      id: "fresh",
+      type: "line",
+      source: "fresh",
+      layout: { "line-cap": "round" },
+      paint: { "line-color": "#2c4a9e", "line-width": 3 },
     },
   ],
 };
@@ -96,16 +104,16 @@ interface Props {
   state: State | null;
   selectedVillage: string | null;
   selectedTrip: string | null;
-  claimed: Route | null;
   previewHour: number | null;
   onlyApproved?: boolean;
   plain?: boolean; // leaves out the wind note
+  proposal?: Proposal | null; // a new plan to show: who loses a trip and who supplies them now
   onVillage: (id: string | null) => void;
 }
 
 export default function MapView(props: Props) {
   const { w: noun } = useWords();
-  const { state, selectedVillage, selectedTrip, claimed, previewHour, onlyApproved = false, plain = false, onVillage } = props;
+  const { state, selectedVillage, selectedTrip, previewHour, onlyApproved = false, plain = false, proposal = null, onVillage } = props;
   const box = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<MlMap | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
@@ -177,12 +185,35 @@ export default function MapView(props: Props) {
     };
   }, [map, places, pins]);
 
+  // A replan is drawn as supply lines, because the service sends no road for a trip that is not planned yet.
+  const swap = useMemo(() => {
+    if (!proposal || !places.length) return null;
+    const spot = new Map(places.map(([id, lat, lon]) => [id, [lat, lon] as [number, number]]));
+    const line = (l: Leg | null, village: string) => {
+      const [a, b] = [l && spot.get(`well-${l.well_id}`), spot.get(village)];
+      return a && b ? [a, b] : null;
+    };
+    const uniq = (rows: ([number, number][] | null)[]) => [...new Map(rows.filter((r) => r !== null).map((r) => [JSON.stringify(r), r])).values()];
+    return {
+      villages: new Set(proposal.changes.map((c) => c.village_id)),
+      wells: new Set(proposal.changes.flatMap((c) => [c.before?.well_id, c.after?.well_id]).map((id) => `well-${id}`)),
+      old: uniq(proposal.changes.map((c) => line(c.before, c.village_id))),
+      next: uniq(proposal.changes.map((c) => line(c.after, c.village_id))),
+    };
+  }, [proposal, places]);
+  useEffect(() => {
+    if (!map) return;
+    const asRoutes = (rows: [number, number][][]) => lines(rows.map((path) => ({ route: { path, km: 0, minutes: 0, max_risk: 0 } })));
+    (map.getSource("fresh") as GeoJSONSource).setData(swap ? asRoutes(swap.next) : EMPTY);
+    (map.getSource("lost") as GeoJSONSource).setData(swap ? asRoutes(swap.old) : EMPTY);
+  }, [map, swap]);
+
   // Names: the picked village, the wells, then the six driest. All of them when zoomed in.
   useEffect(() => {
     if (!map || !state) return;
     const layout = () => {
       const zoomed = map.getZoom() >= 9.8;
-      const driest = soonestDry(state.villages);
+      const driest = soonestDry(state.villages).filter((v) => !swap || swap.villages.has(v.id));
       const point = (id: string, lon: number, lat: number, w: number, must: boolean): Point => {
         const p = map.project([lon, lat]);
         return { id, x: p.x, y: p.y, w, h: 20, must };
@@ -204,7 +235,8 @@ export default function MapView(props: Props) {
       const wide = width >= 560;
       setSides(
         placeLabels(list, { width, height }, [
-          [0, height - (wide ? 88 : 76), wide ? 410 : width, height],
+          [0, height - (wide ? 34 : 56), wide ? 430 : width, height],
+          [0, 0, plain ? 0 : wide ? 530 : width, plain ? 0 : 32],
           [width - 250, height - 24, width, height],
         ]),
       );
@@ -216,14 +248,16 @@ export default function MapView(props: Props) {
       map.off("moveend", layout);
       map.off("resize", layout);
     };
-  }, [map, state, selectedVillage, pins, noun]);
+  }, [map, state, selectedVillage, pins, noun, plain, swap]);
 
   useEffect(() => {
     pins.forEach((el, key) => {
       el.classList.toggle("is-front", key === selectedVillage || key === hovered);
       el.classList.toggle("is-named", sides.has(key));
+      // The map sets the opacity of its markers itself, so a filter does the dimming.
+      el.style.filter = !swap || swap.villages.has(key) || swap.wells.has(key) || key === "town" ? "" : "opacity(0.3)";
     });
-  }, [pins, selectedVillage, hovered, sides]);
+  }, [pins, selectedVillage, hovered, sides, swap]);
 
   const planned = state?.planned;
   const nowH = state?.now_h ?? 0;
@@ -231,23 +265,15 @@ export default function MapView(props: Props) {
   useEffect(() => {
     if (!map) return;
     const trips = (planned ?? [])
-      .filter((t) => (t.arrive_h > nowH && t.arrive_h < nowH + 24 && (t.approved || !onlyApproved)) || t.id === selectedTrip)
+      .filter((t) => !proposal && ((t.arrive_h > nowH && t.arrive_h < nowH + 24 && (t.approved || !onlyApproved)) || t.id === selectedTrip))
       .map((t) => ({ route: t.route, approved: t.approved, on: t.id === selectedTrip }));
     (map.getSource("trips") as GeoJSONSource).setData(lines(trips));
-  }, [map, planned, selectedTrip, nowH, onlyApproved]);
+  }, [map, planned, selectedTrip, nowH, onlyApproved, proposal]);
 
   // Frame the route being looked at, and go back to the district when it is closed.
-  const focus = claimed ?? planned?.find((t) => t.id === selectedTrip)?.route ?? null;
+  const focus = planned?.find((t) => t.id === selectedTrip)?.route ?? null;
   const focusKey = focus ? JSON.stringify(focus.path) : "";
-  const claimedKey = claimed ? JSON.stringify(claimed.path) : "";
   const wasFocused = useRef(false);
-  useEffect(() => {
-    if (!map) return;
-    const path = claimedKey ? (JSON.parse(claimedKey) as Route["path"]) : null;
-    (map.getSource("claimed") as GeoJSONSource).setData(
-      path ? lines([{ route: { path, km: 0, minutes: 0, max_risk: 0 } }]) : EMPTY,
-    );
-  }, [map, claimedKey]);
   useEffect(() => {
     if (!map) return;
     const path = focusKey ? (JSON.parse(focusKey) as Route["path"]) : [];
@@ -305,9 +331,9 @@ export default function MapView(props: Props) {
             <Cistern v={v} active={active} />
             {side && (
               <span
-                className={`absolute whitespace-nowrap rounded-md border bg-white px-1.5 text-[13px] leading-[18px] ${SIDE[side]} ${active ? "border-indigo-600" : "border-line"}`}
+                className={`absolute whitespace-nowrap rounded-[6px] border bg-white/95 px-1.5 text-note leading-[17px] ${SIDE[side]} ${active ? "border-indigo-600" : "border-line"}`}
               >
-                <b className="font-semibold">{v.name}</b> <span className={`font-bold ${tone.text}`}>{Math.floor(v.hours_left)} h</span>
+                <b className="font-medium">{v.name}</b> <span className={`font-medium ${tone.text}`}>{Math.floor(v.hours_left)} h</span>
               </span>
             )}
           </button>,
@@ -324,7 +350,7 @@ export default function MapView(props: Props) {
                 <WellGlyph w={w} />
                 {side && (
                   <span
-                    className={`absolute whitespace-nowrap rounded-md px-1.5 text-[13px] font-semibold leading-[18px] text-white ${w.power ? "bg-indigo-900" : "bg-madder-600"} ${SIDE[side]}`}
+                    className={`absolute whitespace-nowrap rounded-[6px] px-1.5 text-note font-medium leading-[18px] text-white ${w.power ? "bg-indigo-900" : "bg-madder-600"} ${SIDE[side]}`}
                   >
                     {w.name} {w.power ? noun("well") : "no power"}
                   </span>
@@ -340,7 +366,7 @@ export default function MapView(props: Props) {
           <span className="relative block size-2.5 rounded-full border-2 border-ink-500 bg-white">
             {sides.has("town") && (
               <span
-                className={`absolute whitespace-nowrap text-sm font-semibold text-ink-500 ${SIDE[sides.get("town")!]}`}
+                className={`absolute whitespace-nowrap text-note text-ink-500 ${SIDE[sides.get("town")!]}`}
               >
                 Jaisalmer
               </span>
@@ -350,21 +376,18 @@ export default function MapView(props: Props) {
         )}
 
       {state && (
-        <div className="pointer-events-none absolute bottom-7 left-2 right-2 z-[4] flex flex-col items-start gap-1.5 text-xs xl:bottom-2">
-          <p hidden={plain} className="rounded-md border border-line bg-white px-2 py-1">
-            <b className="font-semibold">
+        <div className="pointer-events-none absolute inset-2 z-[4] flex flex-col items-start justify-between gap-1 text-note max-xl:bottom-7">
+          <p className={`${plain ? "invisible" : ""} rounded-[6px] border border-line bg-white/95 px-2 py-0.5`}>
+            <b className="font-medium">
               {previewHour === null ? "Now" : clock(isoAt(state.day0, first + hour))}:{" "}
               {warned ? "marked storm warning" : `storm risk ${risk.toFixed(2)} (MODEL)`}
             </b>
             {gust !== undefined && `, gusts ${Math.round(gust)} km/h from ${COMPASS[Math.round(wind / 45) % 8]}`}
             {previewHour === null && state.storm && (
-              <span className="block text-ink-500">
-                Today: storm level {state.storm.level.toFixed(2)}, chance of reported dust{" "}
-                {Math.round(state.storm.chance * 100)}%
-              </span>
+              <span className="text-ink-500">. Dust reported today: {Math.round(state.storm.chance * 100)}% chance</span>
             )}
           </p>
-          <ul className="hidden flex-wrap items-center gap-x-3 rounded-md border border-line bg-white px-2 py-1 sm:flex">
+          <ul className="hidden flex-wrap items-center gap-x-3 rounded-[6px] border border-line bg-white/95 px-2 py-0.5 text-ink-500 sm:flex">
             {[
               ["size-3 rounded-full border-2 border-madder-600", "under 24 h"],
               ["size-3 rounded-full border-2 border-stone-400", "under 72 h"],
@@ -395,7 +418,7 @@ function fitAll(m: MlMap, places: [string, number, number][], duration: number) 
   places.forEach(([, lat, lon]) => bounds.extend([lon, lat]));
   const { clientWidth: w, clientHeight: h } = m.getContainer();
   const side = Math.min(56, w * 0.09);
-  m.fitBounds(bounds, { padding: { top: 28, bottom: Math.min(92, h * 0.23), left: side, right: side }, duration });
+  m.fitBounds(bounds, { padding: { top: 42, bottom: Math.min(48, h * 0.2), left: side, right: side }, duration });
 }
 
 /** Point and heading at a share of the way along a route. */

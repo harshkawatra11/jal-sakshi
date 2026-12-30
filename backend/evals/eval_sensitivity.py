@@ -2,8 +2,8 @@
 
 Run from backend/:  uv run python evals/eval_sensitivity.py
 
-Every setting uses the same seeds for both arms, so the gain is a paired difference. The planner here is the
-faster form that allows part loads (see app/engine/lab.py), as in the table of other cases in the dossier.
+Every setting uses the same seeds for both arms, so the gain is a paired difference. The planner here is
+the live three-day one, so the base case is the same as the main result in data/eval.json.
 """
 import json
 import os
@@ -37,7 +37,7 @@ def one(job):
 def main() -> None:
     settings = {(n, v): tuple(sorted((BASE | {n: v}).items())) for n, vs in SWEEP.items() for v in vs}
     jobs = [(a, k, s) for k in set(settings.values()) for a in ("rota", "jal_sakshi") for s in SEEDS]
-    with ProcessPoolExecutor(max(1, (os.cpu_count() or 4) - 4)) as pool:
+    with ProcessPoolExecutor(max(1, (os.cpu_count() or 4) - 6)) as pool:
         got = dict(pool.map(one, jobs, chunksize=4))
     out = {}
     for (name, value), key in settings.items():
@@ -50,7 +50,7 @@ def main() -> None:
         for arm, runs in (("rota", rota), ("jal_sakshi", ours)):
             row[arm] = {m: round(st.fmean(r[m] for r in runs), 1) for m in runs[0]}
         out.setdefault(name, []).append(row)
-    body = {"settings": {"base": BASE, "seeds": [SEEDS[0], SEEDS[-1]], "days": 14, "planner": "part loads"},
+    body = {"settings": {"base": BASE, "seeds": [SEEDS[0], SEEDS[-1]], "days": 14, "planner": "three days, as in the live service"},
             "sweep": out}
     (HERE / "data" / "sensitivity.json").write_text(json.dumps(body, indent=1) + "\n", encoding="utf-8")
     for name, rows in out.items():

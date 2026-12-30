@@ -4,28 +4,19 @@ import { useWords } from "@/lib/useWords";
 import { Warning as WarningIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import { CLOSE_AT, marked } from "@/lib/storm";
+import { runs } from "@/lib/ops";
+import { localX } from "@/lib/pointer";
 import { backAt } from "@/lib/status";
 import { clock, day, isoAt } from "@/lib/time";
 import type { State, Warning } from "@/lib/types";
 
-const H = 108;
+const H = 104;
 const PLOT_TOP = 16;
 const PLOT_BOTTOM = 58;
 const LANE_TOP = 64;
 const LANE = 3.5;
 const LEFT = 34;
 const RIGHT = 8;
-
-const runs = (flags: boolean[]) => {
-  const out: [number, number][] = [];
-  flags.forEach((on, i) => {
-    if (!on) return;
-    const last = out[out.length - 1];
-    if (last && last[1] === i) last[1] = i + 1;
-    else out.push([i, i + 1]);
-  });
-  return out;
-};
 
 /** The next 48 hours: gusts, closed hours, marked warnings, and the trips that fit between them. */
 export function Strip({
@@ -95,7 +86,7 @@ export function Strip({
     .filter((r) => r.to > 0 && r.from < 48);
 
   const hourAt = (e: React.PointerEvent<SVGSVGElement>) => {
-    const px = e.clientX - e.currentTarget.getBoundingClientRect().left;
+    const px = localX(e);
     return Math.max(0, Math.min(47, Math.floor(((px - LEFT) / inner) * 48)));
   };
   const key = (e: React.KeyboardEvent) => {
@@ -121,9 +112,9 @@ export function Strip({
         }`;
 
   return (
-    <section aria-labelledby="strip-title" className={`panel relative min-w-0 rounded-md border border-line bg-white px-3 pt-1 ${className}`}>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-ink-500">
-        <h2 id="strip-title" className="text-[15px] font-bold text-indigo-900">
+    <section aria-labelledby="strip-title" className={`panel is-auto relative px-3.5 pt-1.5 ${className}`}>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-note text-ink-500">
+        <h2 id="strip-title" className="text-title font-semibold text-indigo-900">
           {windy.length
             ? `Unpaved roads close for ${windy.reduce((n, [a, b]) => n + b - a, 0)} of the next 48 hours`
             : "All roads stay open for 48 hours"}
@@ -138,7 +129,7 @@ export function Strip({
         </span>
         {warned.length > 0 && (
           <span className="flex items-center gap-1.5">
-            <i className="h-2.5 w-4 border border-indigo-900 bg-[repeating-linear-gradient(135deg,#141e3c_0_1.5px,transparent_1.5px_4px)]" />
+            <i className="h-2.5 w-4 border border-indigo-900 bg-[repeating-linear-gradient(135deg,#182036_0_1.5px,transparent_1.5px_4px)]" />
             Marked warning
           </span>
         )}
@@ -146,17 +137,17 @@ export function Strip({
           <i className="h-1 w-4 bg-indigo-600" />
           Trip, one row per {w("tanker")}
         </span>
-        <span className="ml-auto text-[13px] font-semibold text-indigo-900" aria-live="polite">
+        <span className="ml-auto text-note font-medium text-indigo-900" aria-live="polite">
           {readout}
         </span>
         {windows.length > 0 && !draft && (
-          <button type="button" className="btn btn-quiet !min-h-7" disabled={busy !== null} onClick={onClear}>
+          <button type="button" className="btn btn-quiet !min-h-7 !text-note" disabled={busy !== null} onClick={onClear}>
             Remove warnings
           </button>
         )}
         <button
           type="button"
-          className="btn btn-quiet !min-h-7"
+          className="btn btn-quiet !min-h-7 !text-note"
           aria-expanded={draft !== null}
           disabled={!state}
           onClick={() => (draft ? setDraft(null) : startDraft())}
@@ -168,7 +159,7 @@ export function Strip({
 
       {draft && (
         <form
-          className="slide-in absolute bottom-full right-2 z-30 flex flex-wrap items-end gap-2 rounded-md border border-line bg-white p-3 shadow-lift"
+          className="pop absolute bottom-full right-2 z-30 flex flex-wrap items-end gap-2 rounded-lg border border-line bg-white p-3 shadow-lift"
           onSubmit={(e) => {
             e.preventDefault();
             onWarn({ from_h: first + draft.from, to_h: first + draft.to });
@@ -176,9 +167,9 @@ export function Strip({
           }}
           onKeyDown={(e) => e.key === "Escape" && setDraft(null)}
         >
-          <p className="w-full text-sm">Drag across the chart, or pick the hours. Unpaved roads count as closed.</p>
+          <p className="w-full text-body">Drag across the chart, or pick the hours. Unpaved roads count as closed.</p>
           {(["from", "to"] as const).map((end) => (
-            <label key={end} className="text-xs font-semibold">
+            <label key={end} className="text-note font-medium">
               {end === "from" ? "Start" : "End"}
               <select
                 autoFocus={end === "from"}
@@ -191,7 +182,7 @@ export function Strip({
                       : { from: Math.min(draft.from, v - 1), to: v },
                   );
                 }}
-                className="mt-0.5 block min-h-9 rounded-md border border-line bg-white px-2 text-sm font-normal"
+                className="mt-0.5 block min-h-9 rounded-md border border-line bg-white px-2 text-body font-normal"
               >
                 {Array.from({ length: 48 }, (_, i) => (end === "from" ? i : i + 1)).map((h) => (
                   <option key={h} value={h}>
@@ -237,7 +228,7 @@ export function Strip({
           >
             <defs>
               <pattern id="warn-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                <rect width="1.6" height="6" fill="#141e3c" opacity="0.4" />
+                <rect width="1.6" height="6" fill="#182036" opacity="0.4" />
               </pattern>
             </defs>
             {risk.map((r, i) =>
@@ -249,7 +240,7 @@ export function Strip({
               <g key={a}>
                 <rect x={x(a)} y={PLOT_TOP - 3} width={x(b) - x(a)} height={H - PLOT_TOP - 12} fill="#d9a441" opacity={0.28} />
                 {x(b) - x(a) > 70 && (
-                  <text x={(x(a) + x(b)) / 2} y={10} textAnchor="middle" fill="#7a5410" fontWeight={700}>
+                  <text x={(x(a) + x(b)) / 2} y={10} textAnchor="middle" fill="#75500e" fontWeight={500}>
                     Windy hours
                   </text>
                 )}
@@ -257,16 +248,16 @@ export function Strip({
             ))}
             {warned.map(([a, b]) => (
               <g key={a}>
-                <rect x={x(a)} y={PLOT_TOP - 3} width={x(b) - x(a)} height={H - PLOT_TOP - 12} fill="url(#warn-hatch)" stroke="#141e3c" />
-                <text x={(x(a) + x(b)) / 2} y={10} textAnchor="middle" fill="#141e3c" fontWeight={700}>
+                <rect x={x(a)} y={PLOT_TOP - 3} width={x(b) - x(a)} height={H - PLOT_TOP - 12} fill="url(#warn-hatch)" stroke="#182036" />
+                <text x={(x(a) + x(b)) / 2} y={10} textAnchor="middle" fill="#182036" fontWeight={500}>
                   {x(b) - x(a) > 90 ? "Marked warning" : "Warning"}
                 </text>
               </g>
             ))}
             {(gusts ? [0, top / 2, top] : [0, 0.5, 1]).map((v) => (
               <g key={v}>
-                <line x1={LEFT} x2={width - RIGHT} y1={y(v)} y2={y(v)} stroke="#dde1e8" />
-                <text x={LEFT - 6} y={y(v) + 4} textAnchor="end" fill="#5a6478">
+                <line x1={LEFT} x2={width - RIGHT} y1={y(v)} y2={y(v)} stroke="#e2e6ed" />
+                <text x={LEFT - 6} y={y(v) + 4} textAnchor="end" fill="#596378">
                   {v}
                 </text>
               </g>
@@ -275,20 +266,20 @@ export function Strip({
               const midnight = (hourNow + i) % 24 === 0;
               return (
                 <g key={i}>
-                  {midnight && <line x1={x(i)} x2={x(i)} y1={PLOT_TOP} y2={H - 14} stroke="#5a6478" strokeDasharray="2 3" />}
+                  {midnight && <line x1={x(i)} x2={x(i)} y1={PLOT_TOP} y2={H - 14} stroke="#596378" strokeDasharray="2 3" />}
                   <text
                     x={Math.min(x(i), width - 28)}
                     y={H - 2}
                     textAnchor={i === 0 ? "start" : "middle"}
-                    fill={midnight ? "#141e3c" : "#5a6478"}
-                    fontWeight={midnight ? 700 : 400}
+                    fill={midnight ? "#182036" : "#596378"}
+                    fontWeight={midnight ? 500 : 400}
                   >
                     {midnight ? day(iso(i)) : clock(iso(i))}
                   </text>
                 </g>
               );
             })}
-            <path d={line} fill="none" stroke="#141e3c" strokeWidth={2} strokeLinejoin="round" />
+            <path d={line} fill="none" stroke="#182036" strokeWidth={1.8} strokeLinejoin="round" />
             {trips.map(({ t, from, to, lane }) => (
               <rect
                 key={t.id}
@@ -296,17 +287,17 @@ export function Strip({
                 y={LANE_TOP + lane * LANE}
                 width={Math.max(3, x(Math.min(48, to)) - x(Math.max(0, from)) - 1)}
                 height={selectedTrip === t.id ? LANE : LANE - 1}
-                fill={selectedTrip === t.id ? "#a62b32" : "#2b4a9b"}
+                fill={selectedTrip === t.id ? "#a62b32" : "#2c4a9e"}
                 opacity={t.approved || selectedTrip === t.id ? 1 : 0.5}
               />
             ))}
             {trips.length === 0 && (
-              <text x={LEFT + 6} y={LANE_TOP + 18} fill="#5a6478">
+              <text x={LEFT + 6} y={LANE_TOP + 18} fill="#596378">
                 No trips planned yet
               </text>
             )}
             {hover !== null && !draft && (
-              <line x1={x(hover + 0.5)} x2={x(hover + 0.5)} y1={PLOT_TOP} y2={H - 14} stroke="#141e3c" />
+              <line x1={x(hover + 0.5)} x2={x(hover + 0.5)} y1={PLOT_TOP} y2={H - 14} stroke="#182036" />
             )}
           </svg>
         )}

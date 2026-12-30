@@ -1,109 +1,142 @@
 "use client";
 
 import { Plus } from "@phosphor-icons/react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useConsole } from "@/components/shell/Session";
-import { Chip, Empty, Panel, Segments } from "@/components/ui/Panel";
+import { Empty, Key, Panel, Segments } from "@/components/ui/Panel";
 import { Paged } from "@/components/ui/Paged";
+import { Shift } from "@/components/ui/Shift";
 import { useTip } from "@/components/ui/Tip";
 import { api } from "@/lib/api";
 import { HEAT_KEY, heat, kl, names, pct, plural, runs, SOURCE, when, whenIn } from "@/lib/ops";
+import { localX } from "@/lib/pointer";
 import { CLOSE_AT } from "@/lib/storm";
 import { ago, clock, day, isoAt } from "@/lib/time";
 import type { ConsoleState, ForecastPath, Reading, Source, VillageForecast } from "@/lib/types";
+import { useForecast } from "@/lib/useForecast";
 import { useSize } from "@/lib/useSize";
 import { Loading } from "./Loading";
 
 type View = "approved" | "planned";
 const VIEWS = [
-  ["approved", "Approved trips only"],
-  ["planned", "With the open plan"],
+  ["approved", "Approved trips"],
+  ["planned", "Whole plan"],
 ] as const;
 
 export function Intelligence() {
   const { sid, state, village } = useConsole();
   const [view, setView] = useState<View>("approved");
-  const [data, setData] = useState<VillageForecast | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const ranked = state ? [...state.villages].sort((a, b) => state.ops.villages[b.id].risk - state.ops.villages[a.id].risk) : [];
   const picked = village ?? ranked[0]?.id ?? null;
-  const version = state?.version;
-
-  useEffect(() => {
-    if (!sid || !picked) return;
-    let live = true;
-    api.forecast(sid, picked).then(
-      (d) => {
-        if (!live) return;
-        setData(d);
-        setError(null);
-      },
-      (e: Error) => live && setError(e.message),
-    );
-    return () => {
-      live = false;
-    };
-  }, [sid, picked, version]);
-
-  if (!state || !picked) return <Loading kind="s-intel" />;
-  const shown = data?.village_id === picked ? data : null;
+  const { data, error } = useForecast(sid, picked, state?.version);
+  if (!state || !picked) return <Loading kind="s-intel" areas={["", ""]} />;
   return (
     <div className="screen s-intel">
       <Heatmap state={state} ids={ranked.map((v) => v.id)} view={view} onView={setView} picked={picked} />
       <div className="stack">
-        <Forecast state={state} data={shown} view={view} error={error} />
-        <Demand state={state} data={shown} />
-      </div>
-      <div className="stack">
-        <Readings state={state} picked={picked} />
-        <Storm state={state} />
+        <Forecast state={state} data={data} view={view} error={error} />
+        <div className="pair">
+          <Demand state={state} data={data} />
+          <Readings state={state} picked={picked} />
+        </div>
       </div>
     </div>
   );
 }
 
+const CELLS = 25;
+const LABEL = 118;
+const RISK = 58;
+const WIND = 62; // the gust strip, drawn over the same hours as the cells under it
+
+/** The storm and what it does to every village, on one clock. */
 function Heatmap({ state, ids, view, onView, picked }: { state: ConsoleState; ids: string[]; view: View; onView: (v: View) => void; picked: string }) {
   const { pickVillage } = useConsole();
   const [ref, { w, h }] = useSize();
   const { over, tip } = useTip();
-  const { ops } = state;
+  const { ops, gust_by_hour: gusts, risk_by_hour: storm } = state;
   const n = names(state);
   const likely = ids.filter((id) => (view === "approved" ? ops.villages[id].p : ops.villages[id].p_plan).slice(0, 17).some((p) => p >= 0.5)).length;
-  const label = 112;
-  const risk = 52;
-  const cells = 25;
-  const cw = (w - label - risk) / cells;
-  const row = Math.min(30, (h - 40) / ids.length);
+  const left = LABEL + RISK;
+  const cw = (w - left) / CELLS;
+  const y0 = WIND + 22;
+  const row = Math.min(34, (h - y0) / ids.length);
   const hour = (i: number) => state.now_h + i * ops.curve.step_h;
+  const px = cw / ops.curve.step_h; // one hour
+  const top = Math.max(60, ...gusts);
+  const gy = (g: number) => WIND - 4 - (g / top) * (WIND - 18);
+  const shut = runs(storm.map((r) => r >= CLOSE_AT));
+  const closed = shut.reduce((sum, [a, b]) => sum + b - a, 0);
   return (
     <Panel
-      name="Chance of holding less than a day of water (MODEL)"
-      title={`${plural(likely, "village")} of ${ids.length} likely to fall below reserve in 48 h${view === "planned" ? " if the plan is approved" : ""}`}
+      className="g-heat"
+      name="Chance of holding less than a day of water"
+      kind="MODEL"
+      title={`${likely === ids.length ? "Every village is" : `${likely} of ${ids.length} villages are`} likely to fall below reserve in 48 h${view === "planned" ? " if the plan is approved" : ""}`}
+      note={
+        <span className="flex items-center gap-1.5">
+          0
+          <svg width={98} height={9} aria-hidden="true">
+            {HEAT_KEY.map((k, i) => (
+              <rect key={k} x={i * 14} width={14} height={9} fill={heat(k)} />
+            ))}
+          </svg>
+          100%
+        </span>
+      }
       aside={<Segments label="Trips counted" value={view} options={VIEWS} onChange={onView} />}
     >
       <div ref={ref} className="min-h-0 flex-1">
         {w > 0 && (
-          <svg width={w} height={h} role="group" aria-label="Risk by village and hour" className="block text-[12px]">
-            <text x={0} y={12} fill="#5a6478">
+          <svg width={w} height={h} role="group" aria-label="Wind, then risk by village and hour" className="block text-note">
+            <text x={0} y={14} fontWeight={500} fill="#182036">
+              Wind gusts, km/h
+            </text>
+            <text x={0} y={30} fill="#596378">
+              {closed ? `Roads shut ${plural(closed, "hour")}` : "No road is shut"}
+            </text>
+            <text x={0} y={46} fill="#596378">
+              {closed ? `First ${whenIn(state, Math.floor(state.now_h) + shut[0][0])}` : "Next 48 hours"}
+            </text>
+            {shut.map(([a, b]) => (
+              <rect key={a} x={left + a * px} y={2} width={(b - a) * px} height={WIND - 6} fill="#f3e0b8" opacity={0.75} />
+            ))}
+            <line x1={left} x2={w} y1={gy(0)} y2={gy(0)} stroke="#c6cdd9" />
+            <path d={gusts.map((g, i) => `${i ? "L" : "M"}${(left + (i + 0.5) * px).toFixed(1)},${gy(g).toFixed(1)}`).join("")} fill="none" stroke="#182036" strokeWidth={1.8} strokeLinejoin="round" />
+            {gusts.map((g, i) => (
+              <rect
+                key={i}
+                x={left + i * px}
+                y={0}
+                width={px}
+                height={WIND}
+                fill="transparent"
+                {...over(`${when(state, Math.floor(state.now_h) + i)}: gusts ${Math.round(g)} km/h${storm[i] >= CLOSE_AT ? ", unpaved roads closed" : ""}`)}
+              />
+            ))}
+            {gusts.length > 0 && gusts.length * px < w - left - 60 && (
+              <text x={left + gusts.length * px + 8} y={gy(gusts[gusts.length - 1]) + 4} fill="#596378" fontSize={11}>
+                Peak {Math.round(Math.max(...gusts))} km/h
+              </text>
+            )}
+            <text x={0} y={y0 - 7} fill="#596378" fontSize={11}>
               Village
             </text>
-            <text x={label} y={12} fill="#5a6478">
+            <text x={LABEL} y={y0 - 7} fill="#596378" fontSize={11}>
               Risk
+              <title>Next 24 hours, weighted by people, 0 to 100</title>
             </text>
-            {Array.from({ length: cells }, (_, i) => i)
-              .filter((i) => i % 4 === 0)
-              .map((i) => {
-                const iso = isoAt(state.day0, hour(i));
-                return (
-                  <text key={i} x={Math.min(w - 26, label + risk + i * cw)} y={12} fill="#5a6478" fontSize={11}>
-                    {i === 0 ? "Now" : cw * 4 > 62 ? `${day(iso)} ${clock(iso)}` : `+${i * 3} h`}
-                  </text>
-                );
-              })}
+            {(cw * 4 < 40 ? [0, 8, 16, 24] : [0, 4, 8, 12, 16, 20, 24]).map((i) => {
+              const iso = isoAt(state.day0, hour(i));
+              return (
+                <text key={i} x={i === 24 ? w : left + (i + (i ? 0.5 : 0)) * cw} y={y0 - 7} textAnchor={i === 0 ? "start" : i === 24 ? "end" : "middle"} fill="#596378" fontSize={11}>
+                  {i === 0 ? "Now" : cw * 4 > 74 ? `${day(iso)} ${clock(iso)}` : `+${i * ops.curve.step_h} h`}
+                </text>
+              );
+            })}
             {ids.map((id, r) => {
               const v = ops.villages[id];
-              const y = 18 + r * row;
-              const p = view === "approved" ? v.p : v.p_plan;
+              const y = y0 + r * row;
               const on = id === picked;
               return (
                 <g
@@ -112,7 +145,7 @@ function Heatmap({ state, ids, view, onView, picked }: { state: ConsoleState; id
                   tabIndex={0}
                   aria-pressed={on}
                   aria-label={`${n.village(id)}, risk ${v.risk} of 100`}
-                  className="cursor-pointer outline-none focus-visible:[&>rect:first-child]:stroke-indigo-600"
+                  className="group cursor-pointer outline-none"
                   onClick={() => pickVillage(id)}
                   onKeyDown={(e) => {
                     if (e.key !== "Enter" && e.key !== " ") return;
@@ -120,21 +153,23 @@ function Heatmap({ state, ids, view, onView, picked }: { state: ConsoleState; id
                     pickVillage(id);
                   }}
                 >
-                  <rect x={0} y={y} width={w} height={row - 1} fill={on ? "#eef1fa" : "transparent"} />
-                  <text x={2} y={y + row / 2 + 4} fontWeight={on ? 800 : 600} fill="#141e3c" fontSize={n.village(id).length > 14 ? 10.5 : 12.5}>
+                  <rect x={0} y={y} width={left - 6} height={row - 2} rx={5} fill={on ? "#eef2fb" : "transparent"} className={on ? "" : "group-hover:fill-cloth-50"} />
+                  <text x={6} y={y + row / 2 + 3} fontWeight={on ? 600 : 400} fill={on ? "#2c4a9e" : "#182036"} fontSize={n.village(id).length > 14 ? 11 : 12.5}>
                     {n.village(id)}
                   </text>
-                  <rect x={label} y={y + row * 0.28} width={Math.max(1.5, (v.risk / 100) * 26)} height={row * 0.42} rx={1.5} fill="#5a6478" />
-                  <text x={label + 30} y={y + row / 2 + 4} fill="#141e3c" fontWeight={700} fontSize={11.5}>
+                  <text x={LABEL + 16} y={y + row / 2 + 3} textAnchor="end" fill="#182036" fontWeight={500}>
                     {Math.round(v.risk)}
                   </text>
-                  {p.map((x, i) => (
+                  <rect x={LABEL + 21} y={y + row / 2 - 3.5} width={28} height={5} rx={2.5} fill="#e2e6ed" />
+                  <rect x={LABEL + 21} y={y + row / 2 - 3.5} width={Math.max(2, (v.risk / 100) * 28)} height={5} rx={2.5} fill="#596378" />
+                  {(view === "approved" ? v.p : v.p_plan).map((x, i) => (
                     <rect
                       key={i}
-                      x={label + risk + i * cw + 0.5}
+                      x={left + i * cw + 0.5}
                       y={y + 0.5}
                       width={cw - 1}
                       height={row - 2}
+                      rx={2}
                       fill={heat(x)}
                       {...over(
                         <>
@@ -145,18 +180,20 @@ function Heatmap({ state, ids, view, onView, picked }: { state: ConsoleState; id
                       )}
                     />
                   ))}
-                  {on && <rect x={0.5} y={y} width={w - 1} height={row - 1} fill="none" stroke="#2b4a9b" strokeWidth={1.5} pointerEvents="none" />}
+                  <rect
+                    x={0.75}
+                    y={y - 0.75}
+                    width={w - 1.5}
+                    height={row}
+                    rx={5}
+                    fill="none"
+                    strokeWidth={1.5}
+                    pointerEvents="none"
+                    className={on ? "stroke-indigo-600" : "stroke-transparent group-focus-visible:stroke-indigo-600"}
+                  />
                 </g>
               );
             })}
-            <g transform={`translate(0, ${18 + ids.length * row + 4})`} fill="#5a6478" fontSize={11.5}>
-              {HEAT_KEY.map((k, i) => (
-                <rect key={k} x={i * 24} width={24} height={9} fill={heat(k)} />
-              ))}
-              <text x={176} y={9}>
-                0 to 100%. Risk: next 24 h, by people
-              </text>
-            </g>
           </svg>
         )}
       </div>
@@ -188,17 +225,38 @@ function Forecast({ state, data, view, error }: { state: ConsoleState; data: Vil
       : f.hours_to_reserve === 0
         ? `${data.name} is below its reserve now`
         : `${data.name} falls below its reserve in ${Math.round(f.hours_to_reserve)} hours`;
+  // On approved trips only, the open plan is drawn as well, so the gap between them is what approval buys.
+  const other = data && view === "approved" && data.arrivals.some((a) => !a.approved) ? data.planned.level : null;
   const top = data?.capacity_l ?? 1;
-  const [L, R, T, B] = [36, 10, 8, 20];
+  const [L, R, T, B] = [28, 10, 8, 20];
   const x = (i: number) => L + (i / 72) * (w - L - R);
   const y = (l: number) => T + (1 - l / top) * (h - T - B);
   const line = (v: number[]) => v.map((l, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(l).toFixed(1)}`).join("");
   const at = hour ?? 0;
   return (
     <Panel
-      name="Water in the tank, next 72 hours (MODEL)"
+      name="Tank level, 72 h, kL"
+      kind="MODEL"
       title={title}
-      aside={f && <Chip tone={f.p_dry_48h > 0.5 ? "bad" : f.p_dry_48h > 0.1 ? "warn" : "good"}>{pct(f.p_dry_48h)} dry in 48 h</Chip>}
+      note={
+        <>
+          <Key colour="#0f7c86" name="Expected" line />
+          <Key colour="#cde6e8" name="80% range" />
+          {other && <Key colour="#2c4a9e" name="Whole plan" line dashed />}
+        </>
+      }
+      aside={
+        data && (
+          <span className="text-right">
+            {view === "approved" && data.planned.p_dry_48h + 0.005 < data.approved.p_dry_48h ? (
+              <Shift size="title" from={pct(data.approved.p_dry_48h)} to={pct(data.planned.p_dry_48h)} />
+            ) : (
+              <b className={`block text-title font-semibold ${data[view].p_dry_48h > 0.5 ? "text-madder-600" : "text-water-700"}`}>{pct(data[view].p_dry_48h)}</b>
+            )}
+            <span className="block text-note text-ink-500">{view === "approved" && data.planned.p_dry_48h + 0.005 < data.approved.p_dry_48h ? "dry in 48 h, now and with the plan" : "chance of a dry tank in 48 h"}</span>
+          </span>
+        )
+      }
     >
       <div ref={ref} className="min-h-0 flex-1">
         {error && !data ? (
@@ -213,11 +271,8 @@ function Forecast({ state, data, view, error }: { state: ConsoleState; data: Vil
               role="img"
               tabIndex={0}
               aria-label={`${title}. Use the arrow keys to read an hour.`}
-              className="block text-[11.5px]"
-              onPointerMove={(e) => {
-                const px = e.clientX - e.currentTarget.getBoundingClientRect().left;
-                setHour(Math.max(0, Math.min(72, Math.round(((px - L) / (w - L - R)) * 72))));
-              }}
+              className="block text-micro"
+              onPointerMove={(e) => setHour(Math.max(0, Math.min(72, Math.round(((localX(e) - L) / (w - L - R)) * 72))))}
               onPointerLeave={() => setHour(null)}
               onKeyDown={(e) => {
                 const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
@@ -228,35 +283,36 @@ function Forecast({ state, data, view, error }: { state: ConsoleState; data: Vil
             >
               {[0, 0.5, 1].map((s) => (
                 <g key={s}>
-                  <line x1={L} x2={w - R} y1={y(s * top)} y2={y(s * top)} stroke="#dde1e8" />
-                  <text x={L - 4} y={y(s * top) + 4} textAnchor="end" fill="#5a6478">
+                  <line x1={L} x2={w - R} y1={y(s * top)} y2={y(s * top)} stroke="#e2e6ed" />
+                  <text x={L - 4} y={y(s * top) + 4} textAnchor="end" fill="#596378">
                     {Math.round((s * top) / 1000)}
                   </text>
                 </g>
               ))}
-              <rect x={L} y={y(data.reserve_l)} width={w - L - R} height={y(0) - y(data.reserve_l)} fill="#faecec" opacity={0.7} />
-              <path d={`${line(f.high)}${[...f.low].map((l, i) => [l, i] as const).reverse().map(([l, i]) => `L${x(i).toFixed(1)},${y(l).toFixed(1)}`).join("")}Z`} fill="#2b4a9b" opacity={0.16} />
-              <line x1={L} x2={w - R} y1={y(data.reserve_l)} y2={y(data.reserve_l)} stroke="#a62b32" strokeWidth={1.5} strokeDasharray="5 3" />
-              <text x={w - R - 2} y={y(data.reserve_l) - 4} textAnchor="end" fill="#a62b32" fontWeight={700}>
-                Reserve, one day of water: {kl(data.reserve_l)}
+              <rect x={L} y={y(data.reserve_l)} width={w - L - R} height={y(0) - y(data.reserve_l)} fill="#fbeeee" />
+              <path d={`${line(f.high)}${[...f.low].map((l, i) => [l, i] as const).reverse().map(([l, i]) => `L${x(i).toFixed(1)},${y(l).toFixed(1)}`).join("")}Z`} fill="#cde6e8" opacity={0.85} />
+              <line x1={L} x2={w - R} y1={y(data.reserve_l)} y2={y(data.reserve_l)} stroke="#a62b32" strokeWidth={1.3} strokeDasharray="4 3" />
+              <text x={w - R - 2} y={y(data.reserve_l) - 4} textAnchor="end" fill="#a62b32" fontWeight={500}>
+                A day of reserve, {kl(data.reserve_l)}
               </text>
-              <path d={line(f.level)} fill="none" stroke="#2b4a9b" strokeWidth={2.2} strokeLinejoin="round" />
+              {other && <path d={line(other)} fill="none" stroke="#2c4a9e" strokeWidth={1.8} strokeDasharray="5 3" strokeLinejoin="round" />}
+              <path d={line(f.level)} fill="none" stroke="#0f7c86" strokeWidth={2.4} strokeLinejoin="round" />
               {data.arrivals
-                .filter((a) => (view === "planned" || a.approved) && a.arrive_h - data.now_h <= 72)
+                .filter((a) => a.arrive_h - data.now_h <= 72)
                 .map((a) => (
                   <path key={a.trip_id} d={`M${x(a.arrive_h - data.now_h)},${y(0)}l-4,-7h8z`} fill={a.approved ? "#0f7c86" : "#fff"} stroke="#0f7c86">
                     <title>{`${a.trip_id} brings ${kl(a.litres)}, ${when(state, a.arrive_h)}`}</title>
                   </path>
                 ))}
               {[0, 24, 48, 72].map((i) => (
-                <text key={i} x={x(i)} y={h - 4} textAnchor={i === 0 ? "start" : i === 72 ? "end" : "middle"} fill="#5a6478">
+                <text key={i} x={x(i)} y={h - 4} textAnchor={i === 0 ? "start" : i === 72 ? "end" : "middle"} fill="#596378">
                   {i === 0 ? "Now" : when(state, state.now_h + i)}
                 </text>
               ))}
               {hour !== null && (
                 <g pointerEvents="none">
-                  <line x1={x(at)} x2={x(at)} y1={T} y2={y(0)} stroke="#141e3c" />
-                  <circle cx={x(at)} cy={y(f.level[at])} r={4} fill="#2b4a9b" stroke="#fff" strokeWidth={2} />
+                  <line x1={x(at)} x2={x(at)} y1={T} y2={y(0)} stroke="#182036" />
+                  <circle cx={x(at)} cy={y(f.level[at])} r={4} fill="#0f7c86" stroke="#fff" strokeWidth={2} />
                 </g>
               )}
             </svg>
@@ -264,12 +320,12 @@ function Forecast({ state, data, view, error }: { state: ConsoleState; data: Vil
         )}
       </div>
       {data && f && (
-        <p className="min-h-[18px] text-[12.5px] leading-[18px] text-ink-500" aria-live="polite">
+        <p className="min-h-4 text-note text-ink-500" aria-live="polite">
           {hour === null ? (
-            <>Thousand litres. Band: 80% range. Triangles: arrivals.</>
+            <>Triangles are loads, filled once approved. Move over the chart to read any hour.</>
           ) : (
             <>
-              <b className="text-indigo-900">{when(state, state.now_h + at)}</b>: {kl(f.level[at])}, between {kl(f.low[at])} and {kl(f.high[at])}, {pct(f.p_low[at])} below reserve
+              <b className="font-medium text-indigo-900">{when(state, state.now_h + at)}</b>: {kl(f.level[at])}, between {kl(f.low[at])} and {kl(f.high[at])}, {other && `${kl(other[at])} with the plan, `}{pct(f.p_low[at])} below reserve
             </>
           )}
         </p>
@@ -293,35 +349,32 @@ function Demand({ state, data }: { state: ConsoleState; data: VillageForecast | 
   // Each bar starts where the one before it ended, so the parts add up to the total by eye.
   const ends = (data?.demand ?? []).reduce<number[]>((a, d) => [...a, (a[a.length - 1] ?? 0) + d.litres], []);
   const top = Math.max(1, ...ends);
+  const bar = (from: number, size: number, colour: string) => (
+    <span aria-hidden="true" className="relative mt-0.5 block h-1.5 rounded-full bg-cloth-50">
+      <span className={`absolute h-full min-w-[2px] rounded-full ${colour}`} style={{ left: `${(100 * from) / top}%`, width: `${(100 * size) / top}%` }} />
+    </span>
+  );
   return (
-    <Panel
-      name="What the tanker water is for, a day (MODEL)"
-      title={data ? `${data.name} draws ${net.toLocaleString("en-IN")} L a day from its tank${v ? `, ${plural(v.people, "person", "people")}` : ""}` : "Reading demand"}
-    >
+    <Panel name={`Tank water used a day${v ? `, ${plural(v.people, "person", "people")}` : ""}`} kind="MODEL" title={data ? `${data.name} uses ${net.toLocaleString("en-IN")} L a day` : "Reading demand"}>
       {data && (
-        <div className="flex min-h-0 flex-1 flex-col justify-evenly text-[12.5px]">
-          {data.demand.map((d, i) => {
-            const a = i ? ends[i - 1] : 0;
-            const left = Math.min(a, ends[i]);
-            return (
-              <div key={d.part} className="grid grid-cols-[9.5rem_1fr_4rem] items-center gap-2 leading-4">
+        <ul className="flex min-h-0 flex-1 flex-col justify-between text-note">
+          {data.demand.map((d, i) => (
+            <li key={d.part}>
+              <span className="flex justify-between gap-2">
                 <span>{PART[d.part]}</span>
-                <span aria-hidden="true" className="relative h-2.5">
-                  <span
-                    className={`absolute h-full min-w-[2px] rounded-sm ${d.litres < 0 ? "bg-water-600" : "bg-indigo-600"}`}
-                    style={{ left: `${(100 * left) / top}%`, width: `${(100 * Math.abs(d.litres)) / top}%` }}
-                  />
-                </span>
-                <span className="text-right font-bold">{d.litres.toLocaleString("en-IN")}</span>
-              </div>
-            );
-          })}
-          <div className="grid grid-cols-[9.5rem_1fr_4rem] items-center gap-2 border-t border-indigo-900 pt-0.5 font-bold leading-4">
-            <span>From the tank</span>
-            <span aria-hidden="true" className="h-2.5 rounded-sm bg-indigo-900" style={{ width: `${(100 * net) / top}%` }} />
-            <span className="text-right">{net.toLocaleString("en-IN")}</span>
-          </div>
-        </div>
+                <b className="font-medium">{d.litres.toLocaleString("en-IN")}</b>
+              </span>
+              {bar(Math.min(i ? ends[i - 1] : 0, ends[i]), Math.abs(d.litres), d.litres < 0 ? "bg-stone-400" : "bg-water-600")}
+            </li>
+          ))}
+          <li className="border-t border-line pt-1.5">
+            <span className="flex justify-between gap-2 font-semibold">
+              <span>From the tank</span>
+              <span>{net.toLocaleString("en-IN")} L</span>
+            </span>
+            {bar(0, net, "bg-indigo-900")}
+          </li>
+        </ul>
       )}
     </Panel>
   );
@@ -334,16 +387,17 @@ function Readings({ state, picked }: { state: ConsoleState; picked: string }) {
   const mean = state.ops.outcomes.errors.mean_abs;
   return (
     <Panel
-      name="Readings, newest first"
-      title={mean === null ? "No readings yet" : `Readings miss the estimate by ${Math.round(100 * mean)}% of a tank on average`}
+      name="Share of a tank, newest first"
+      kind="SIMULATED"
+      title={mean === null ? "No readings yet" : `Readings sit ${Math.round(100 * mean)}% off the estimate`}
       aside={
-        <button type="button" className="btn btn-quiet !min-h-8 !px-2.5" aria-expanded={adding} onClick={() => setAdding(!adding)}>
+        <button type="button" className="btn btn-quiet !px-2.5" aria-expanded={adding} onClick={() => setAdding(!adding)}>
           <Plus aria-hidden="true" weight="bold" /> Add
         </button>
       }
     >
       {adding && <AddReading state={state} picked={picked} onDone={() => setAdding(false)} />}
-      <Paged items={rows} row={42} label="Readings" empty="No readings yet.">
+      <Paged items={rows} row={40} label="Readings" empty="No readings yet.">
         {(r) => <ReadingRow r={r} name={n.village(r.village_id)} now={state.now_h} />}
       </Paged>
     </Panel>
@@ -352,20 +406,20 @@ function Readings({ state, picked }: { state: ConsoleState; picked: string }) {
 
 function ReadingRow({ r, name, now }: { r: Reading; name: string; now: number }) {
   return (
-    <div className="flex h-full items-center justify-between gap-2 text-[13px] leading-[17px]">
+    <div className="flex h-full items-center justify-between gap-2 text-body">
       <div className="min-w-0">
-        <p className="font-semibold">
-          {name} {!r.used && <span className="font-bold text-madder-600">set aside</span>}
+        <p className="truncate font-medium">
+          {name} {!r.used && <span className="text-madder-600">set aside</span>}
         </p>
-        <p className="text-[12px] text-ink-500">
+        <p className="text-note text-ink-500">
           {SOURCE[r.source]}, {ago(now - r.at_h)}
         </p>
       </div>
       <div className="shrink-0 text-right">
-        <p className="font-bold">{pct(r.share)} full</p>
-        <p className="text-[12px] text-ink-500">
+        <p className="font-medium">{pct(r.share)} full</p>
+        <p className="text-note text-ink-500">
           {r.error >= 0 ? "+" : "-"}
-          {Math.abs(Math.round(100 * r.error))} on the estimate
+          {Math.abs(Math.round(100 * r.error))} points
         </p>
       </div>
     </div>
@@ -379,7 +433,7 @@ function AddReading({ state, picked, onDone }: { state: ConsoleState; picked: st
   const [share, setShare] = useState(50);
   return (
     <form
-      className="mb-1 grid grid-cols-2 gap-1.5 rounded-md bg-cloth-50 p-2 text-[13px]"
+      className="pop mb-1 grid grid-cols-2 gap-1.5 rounded-md bg-cloth-50 p-2 text-body"
       onSubmit={async (e) => {
         e.preventDefault();
         const after = (await act("observe", (s) => api.observe(s, { village_id: village, source, share: share / 100 }))) as ConsoleState | null;
@@ -389,14 +443,14 @@ function AddReading({ state, picked, onDone }: { state: ConsoleState; picked: st
         onDone();
       }}
     >
-      <select aria-label="Village" value={village} onChange={(e) => setVillage(e.target.value)} className="min-h-8 min-w-0 rounded-md border border-line bg-white px-1.5">
+      <select aria-label="Village" value={village} onChange={(e) => setVillage(e.target.value)} className="field">
         {state.villages.map((v) => (
           <option key={v.id} value={v.id}>
             {v.name}
           </option>
         ))}
       </select>
-      <select aria-label="Source" value={source} onChange={(e) => setSource(e.target.value as Source)} className="min-h-8 min-w-0 rounded-md border border-line bg-white px-1.5">
+      <select aria-label="Source" value={source} onChange={(e) => setSource(e.target.value as Source)} className="field">
         {(Object.keys(SOURCE) as Source[]).map((k) => (
           <option key={k} value={k}>
             {SOURCE[k]}
@@ -404,55 +458,12 @@ function AddReading({ state, picked, onDone }: { state: ConsoleState; picked: st
         ))}
       </select>
       <label className="flex items-center gap-2">
-        <input type="range" min={0} max={100} step={5} value={share} onChange={(e) => setShare(Number(e.target.value))} aria-label="How full" className="min-w-0 flex-1 accent-indigo-600" />
-        <b className="w-9 text-right">{share}%</b>
+        <input type="range" min={0} max={100} step={5} value={share} onChange={(e) => setShare(Number(e.target.value))} aria-label="How full" className="min-w-0 flex-1" />
+        <b className="w-9 text-right font-medium">{share}%</b>
       </label>
-      <button type="submit" className="btn btn-primary !min-h-8" disabled={busy !== null}>
+      <button type="submit" className="btn btn-primary" disabled={busy !== null}>
         Save reading
       </button>
     </form>
-  );
-}
-
-function Storm({ state }: { state: ConsoleState }) {
-  const [ref, { w, h }] = useSize();
-  const { over, tip } = useTip();
-  const gusts = state.gust_by_hour;
-  const first = Math.floor(state.now_h);
-  const shut = runs(state.risk_by_hour.map((r) => r >= CLOSE_AT));
-  const hours = shut.reduce((n, [a, b]) => n + b - a, 0);
-  const top = Math.max(60, ...gusts);
-  const bar = w / Math.max(1, gusts.length);
-  return (
-    <Panel
-      name="Wind gusts, next 48 h, km/h (REAL)"
-      title={hours ? `Unpaved roads close for ${plural(hours, "hour")}, first ${whenIn(state, first + shut[0][0])}` : "No hour is windy enough to close a road"}
-    >
-      <div ref={ref} className="min-h-0 flex-1">
-        {w > 0 && (
-          <svg width={w} height={h} role="img" aria-label={`Peak gust ${Math.round(Math.max(...gusts))} km an hour`} className="block text-[11.5px]">
-            {gusts.map((g, i) => {
-              const high = (g / top) * (h - 30);
-              const shutNow = state.risk_by_hour[i] >= CLOSE_AT;
-              return (
-                <g key={i} {...over(`${when(state, first + i)}: gusts ${Math.round(g)} km/h${shutNow ? ", unpaved roads closed" : ""}`)}>
-                  <rect x={i * bar} y={0} width={bar} height={h - 16} fill="transparent" />
-                  <rect x={i * bar + 0.75} y={h - 16 - high} width={Math.max(1, bar - 1.5)} height={high} rx={1} fill={shutNow ? "#d9a441" : "#a4adc0"} />
-                </g>
-              );
-            })}
-            <text x={0} y={11} fill="#5a6478">
-              Peak {Math.round(Math.max(...gusts))} km/h{state.storm ? `. Dust at the airport today: ${Math.round(100 * state.storm.chance)}% chance` : ""}
-            </text>
-            {[0, 24, 47].map((i) => (
-              <text key={i} x={i === 47 ? w : i * bar} y={h - 3} textAnchor={i === 47 ? "end" : "start"} fill="#5a6478">
-                {i === 0 ? "Now" : i === 24 ? "+24 h" : "+48 h"}
-              </text>
-            ))}
-          </svg>
-        )}
-      </div>
-      {tip}
-    </Panel>
   );
 }

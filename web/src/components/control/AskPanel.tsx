@@ -137,7 +137,7 @@ export function AskButton({ sid }: { sid: string | null }) {
         type="button"
         disabled={!sid}
         aria-expanded={open}
-        className="btn btn-primary !min-h-8 touch-none select-none !px-3"
+        className="btn btn-soft !min-h-9 touch-none select-none"
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId);
           down();
@@ -156,38 +156,38 @@ export function AskButton({ sid }: { sid: string | null }) {
           <div
             role="dialog"
             aria-label="Ask about the district"
-            className="fixed right-3 top-16 z-50 flex max-h-[calc(100dvh-5rem)] w-[min(420px,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-md border border-line bg-white text-indigo-900 shadow-lift"
+            className="pop fixed right-3 top-16 z-50 flex max-h-[calc(100dvh-5rem)] w-[min(420px,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-md border border-line bg-white text-indigo-900 shadow-lift"
           >
             <div className="flex items-start justify-between gap-3 border-b border-line px-4 py-2.5">
               <div>
-                <h2 className="text-lg font-bold leading-tight">Ask about the district</h2>
-                <p className="text-sm text-ink-500">It only reads. Approving and holding stay with you.</p>
+                <h2 className="text-title font-semibold">Ask about the district</h2>
+                <p className="text-body text-ink-500">It only reads. Approving and holding stay with you.</p>
               </div>
-              <button type="button" className="btn btn-quiet !min-h-8 !px-2" aria-label="Close" onClick={close}>
+              <button type="button" className="btn btn-quiet !w-8 !border-0 !px-0" aria-label="Close" onClick={close}>
                 <X aria-hidden="true" />
               </button>
             </div>
 
             <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3" role="status" tabIndex={0}>
               {mic === "listening" ? (
-                <p className="text-base font-semibold text-madder-600">Listening. Let go or press stop when done.</p>
+                <p className="text-base font-medium text-madder-600">Listening. Let go or press stop when done.</p>
               ) : busy ? (
                 <p className="text-base text-ink-500">Working on the answer</p>
               ) : reply ? (
                 <>
                   {reply.question && (
-                    <p className="text-sm text-ink-500">
-                      Heard: <span className="font-semibold text-indigo-900">{reply.question}</span>
+                    <p className="text-body text-ink-500">
+                      Heard: <span className="font-medium text-indigo-900">{reply.question}</span>
                     </p>
                   )}
-                  <p className="mt-1.5 text-lg leading-snug">{reply.answer}</p>
+                  <p className="mt-1.5 text-[17px] leading-snug">{reply.answer}</p>
                   {reply.audio && (
                     <button type="button" className="btn btn-quiet mt-2" onClick={() => play(reply.audio!)}>
                       <SpeakerHigh aria-hidden="true" /> Play the answer
                     </button>
                   )}
                   {reply.facts.length > 0 && (
-                    <table className="mt-3 w-full border-t border-line text-sm">
+                    <table className="mt-3 w-full border-t border-line text-body">
                       <caption className="sr-only">Facts behind the answer</caption>
                       <tbody>
                         {reply.facts.map((f) => (
@@ -195,7 +195,7 @@ export function AskButton({ sid }: { sid: string | null }) {
                             <th scope="row" className="w-2/5 py-1.5 pr-3 text-left font-normal text-ink-500">
                               {f.label}
                             </th>
-                            <td className="py-1.5 font-semibold">{shown(f.value)}</td>
+                            <td className="py-1.5 font-medium">{shown(f.value)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -203,12 +203,12 @@ export function AskButton({ sid }: { sid: string | null }) {
                   )}
                 </>
               ) : (
-                <p className="text-sm text-ink-500">
+                <p className="text-body text-ink-500">
                   Hold the button and speak in Hindi or English, or type. For example: water in Lanela, or why is bill
                   B-02 held.
                 </p>
               )}
-              {problem && <p className="mt-2 rounded-md bg-stone-50 px-3 py-2 text-sm text-stone-800">{problem}</p>}
+              {problem && <p className="mt-2 rounded-md bg-stone-50 px-3 py-2 text-body text-stone-800">{problem}</p>}
             </div>
 
             <form
@@ -238,7 +238,7 @@ export function AskButton({ sid }: { sid: string | null }) {
                 onChange={(e) => setText(e.target.value)}
                 aria-label="Type a question"
                 placeholder="Type a question"
-                className="min-h-9 min-w-0 flex-1 rounded-md border border-line px-3 text-sm"
+                className="field flex-1 !px-3"
               />
               <button type="submit" className="btn btn-primary" disabled={busy || !text.trim()}>
                 <PaperPlaneRight aria-hidden="true" weight="fill" /> Ask

@@ -1,13 +1,14 @@
 "use client";
 
-import { ArrowRight, CheckCircle, Megaphone } from "@phosphor-icons/react";
-import { useState } from "react";
+import { CaretRight, Check, CheckCircle, ClockCountdown, DropHalfBottom, Lightning, Megaphone, RoadHorizon, UsersThree, Wrench, type Icon } from "@phosphor-icons/react";
+import { useState, type ReactNode } from "react";
 import { useConsole } from "@/components/shell/Session";
-import { Chip, Panel } from "@/components/ui/Panel";
+import { Chip, Key, Panel } from "@/components/ui/Panel";
 import { Paged } from "@/components/ui/Paged";
+import { Shift } from "@/components/ui/Shift";
 import { api } from "@/lib/api";
-import { kl, openEvents, plural, when } from "@/lib/ops";
-import type { ConsoleState, EventKind, OpsEvent } from "@/lib/types";
+import { kl, LEVEL, openEvents, plural, WELL_COLOUR, when } from "@/lib/ops";
+import type { ConsoleState, EventKind, OpsEvent, Proposal } from "@/lib/types";
 import { ChangeTable } from "./ChangeTable";
 import { DistrictMapView } from "./DistrictMapView";
 import { Loading } from "./Loading";
@@ -15,7 +16,12 @@ import { TankerChart } from "./TankerChart";
 
 export function Live() {
   const { state } = useConsole();
-  if (!state) return <Loading kind="s-live" blocks={2} />;
+  if (!state) return <Loading kind="s-live" areas={["", ""]} />;
+  const p = state.ops.proposal;
+  return p ? <Replanning state={state} p={p} /> : <Steady state={state} />;
+}
+
+function Steady({ state }: { state: ConsoleState }) {
   const { trips } = state.ops.outcomes;
   const out = Object.values(state.ops.status).filter((s) => ["filling", "on the way", "delivered"].includes(s)).length;
   const start = Math.floor(state.now_h / 24) * 24 + 5;
@@ -23,10 +29,10 @@ export function Live() {
     <div className="screen s-live">
       <div className="stack">
         <Panel
-          name="Tankers on the road"
+          name="Tankers on the road. Positions follow the plan, not a tracker"
+          kind="SIMULATED"
           flush
           title={out ? `${plural(out, "tanker")} out now, ${plural(trips.done, "trip")} finished` : `No tanker is out now, ${plural(trips.done, "trip")} finished`}
-          aside={<Chip tone="warn">Positions follow the plan, not a tracker</Chip>}
         >
           <DistrictMapView onlyApproved plain />
         </Panel>
@@ -37,15 +43,13 @@ export function Live() {
               ? `${trips.on_time} of ${trips.done} trips left within 15 minutes of plan, ${trips.mean_late_min} minutes late on average`
               : "Approve trips and move the clock to see how the day really went"
           }
-          aside={
-            <span className="flex gap-2.5 text-[12px] text-ink-500">
-              <span className="flex items-center gap-1">
-                <i className="h-2.5 w-4 border border-dashed border-ink-500" /> first plan
-              </span>
-              <span className="flex items-center gap-1">
-                <i className="h-2 w-4 rounded-sm bg-indigo-600" /> actual
-              </span>
-            </span>
+          note={
+            <>
+              {state.wells.map((w) => (
+                <Key key={w.id} colour={WELL_COLOUR[w.id]} name={w.name} />
+              ))}
+              <Key colour="#596378" name="First plan" hollow dashed />
+            </>
           }
         >
           <TankerChart state={state} from={start} hours={17} actual />
@@ -53,23 +57,153 @@ export function Live() {
       </div>
       <div className="stack">
         <Report state={state} />
-        <Replan state={state} />
+        <Holds state={state} />
         <Feed state={state} />
       </div>
     </div>
   );
 }
 
-const KINDS: [EventKind | "power", string][] = [
-  ["well_drop", "Well gives less"],
-  ["tanker_breakdown", "Tanker broken"],
-  ["road_closed", "Road closed"],
-  ["demand_rise", "Using more"],
-  ["delay", "Trip late"],
-  ["power", "No power"],
+/** Something broke. The whole screen turns to the one decision it needs. */
+function Replanning({ state, p }: { state: ConsoleState; p: Proposal }) {
+  return (
+    <div className="screen s-live is-replan">
+      <ReplanBand state={state} p={p} />
+      <div className="stack">
+        <Panel
+          name="Lines show who supplies whom, not the road"
+          flush
+          title={moves(p)}
+          note={
+            <>
+              <Key colour="#a62b32" name="Cannot run" line dashed />
+              <Key colour="#2c4a9e" name="New plan" line />
+            </>
+          }
+        >
+          <DistrictMapView onlyApproved plain proposal={p} />
+        </Panel>
+        <Panel
+          name="Tanker timeline, next 72 hours"
+          title={`${plural(p.changes.filter((c) => c.after).length, "new trip")} fitted around the ${p.kept} that stay`}
+          note={
+            <>
+              <Key colour="#a62b32" name="Cannot run" hollow dashed />
+              <Key colour="#2c4a9e" name="New plan" />
+              <Key colour="#d3dcf2" name="Stays" />
+            </>
+          }
+        >
+          <TankerChart state={state} from={Math.floor(state.now_h)} hours={72} proposal={p} />
+        </Panel>
+      </div>
+      <div className="stack" style={{ "--feed": `${feedHeight(state)}px` } as React.CSSProperties}>
+        <Panel name="Each trip, before and after" title={`${plural(new Set(p.changes.map((c) => c.village_id)).size, "village")} affected`}>
+          <ChangeTable changes={p.changes} state={state} />
+        </Panel>
+        <Feed state={state} />
+      </div>
+    </div>
+  );
+}
+
+function moves(p: Proposal) {
+  const well = p.changes.filter((c) => c.before && c.after && c.before.well_id !== c.after.well_id);
+  if (!well.length) {
+    const moved = p.changes.filter((c) => c.before && c.after).length;
+    const added = p.changes.filter((c) => !c.before && c.after).length;
+    return [moved && `${plural(moved, "trip")} moved in time or tanker`, added && `${added} added`].filter(Boolean).join(", ") || "Nothing replaces the lost trips";
+  }
+  const to = [...new Set(well.map((c) => c.after!.well))];
+  return `${plural(well.length, "trip")} now fill at ${to.join(" and ")}`;
+}
+
+function Step({ i, name, children, tone = "", last = false }: { i: number; name: string; children: ReactNode; tone?: string; last?: boolean }) {
+  return (
+    <li style={{ "--i": i } as React.CSSProperties} className={`step relative flex min-w-0 flex-col justify-center gap-0.5 px-4 py-2.5 ${tone}`}>
+      <p className="text-note text-ink-500">{name}</p>
+      {children}
+      {!last && (
+        <span aria-hidden="true" className="absolute -right-3 top-1/2 z-10 hidden size-6 -translate-y-1/2 place-items-center rounded-full border border-line bg-white text-ink-500 min-[1200px]:grid">
+          <CaretRight size={11} weight="bold" />
+        </span>
+      )}
+    </li>
+  );
+}
+
+/** Cause to effect in four steps, and the decision at the end of it. */
+function ReplanBand({ state, p }: { state: ConsoleState; p: Proposal }) {
+  const { act, busy, say } = useConsole();
+  const event = state.ops.events.find((e) => p.events.includes(e.id));
+  const kinds = (k: (c: Proposal["changes"][number]) => boolean) => p.changes.filter(k).length;
+  const parts = (
+    [
+      [kinds((c) => Boolean(c.before && c.after)), "replaced"],
+      [kinds((c) => Boolean(c.before && !c.after)), "dropped"],
+      [kinds((c) => Boolean(!c.before && c.after)), "added"],
+    ] as const
+  ).filter(([n]) => n);
+  const answer = async (action: "approve" | "reject") => {
+    if (await act("replan", (s) => api.recommend(s, p.id, action)))
+      say(action === "approve" ? `Plan ${p.version} is in force.` : "The current plan stays. The trips that cannot run are lost.");
+  };
+  return (
+    <section key={p.id} aria-label="Replanning" className="replan panel is-auto overflow-hidden min-[1200px]:!flex-row">
+      <ol className="grid min-w-0 flex-1 divide-line max-[1199px]:divide-y min-[1200px]:grid-cols-[1.12fr_0.86fr_1.2fr_1.5fr] min-[1200px]:divide-x">
+        <Step i={0} name="What happened" tone="bg-madder-50">
+          <p className="text-title font-semibold text-madder-600">{p.cause}</p>
+          <p className="text-note">{event?.detail ?? "The current plan no longer fits."}</p>
+        </Step>
+        <Step i={1} name="What breaks">
+          <p className="text-figure font-medium tracking-[-0.02em] text-madder-600">{p.broken.length}</p>
+          <p className="text-note">{p.broken.length === 1 ? "trip" : "trips"} cannot run as planned</p>
+        </Step>
+        <Step i={2} name="What the new plan does">
+          <h2 className="text-title font-semibold">
+            {plural(p.changes.length, "trip")} change, {p.kept} stay as they are
+          </h2>
+          <p className="text-note">{parts.map(([n, word]) => `${n} ${word}`).join(", ")}. Nothing else moves</p>
+        </Step>
+        <Step i={3} name="What it saves (MODEL)" tone="bg-water-50" last>
+          <dl className="flex flex-wrap gap-x-6">
+            <div>
+              <dd>
+                <Shift size="figure" from={Math.round(p.before.unmet_72h_l / 100) / 10} to={kl(p.after.unmet_72h_l)} good={p.after.unmet_72h_l <= p.before.unmet_72h_l} />
+              </dd>
+              <dt className="text-note">Unmet water, 72 h</dt>
+            </div>
+            <div>
+              <dd>
+                <Shift size="figure" from={p.before.below_72h} to={p.after.below_72h} good={p.after.below_72h <= p.before.below_72h} />
+              </dd>
+              <dt className="text-note">Villages below reserve</dt>
+            </div>
+          </dl>
+        </Step>
+      </ol>
+      <div style={{ "--i": 4 } as React.CSSProperties} className="step flex flex-col justify-center gap-2 border-line px-4 py-3 max-[1199px]:border-t min-[1200px]:w-[196px] min-[1200px]:border-l">
+        <button type="button" className="btn btn-primary btn-full" disabled={busy !== null} onClick={() => answer("approve")}>
+          <Check aria-hidden="true" weight="bold" /> Approve plan {p.version}
+        </button>
+        <button type="button" className="btn btn-quiet w-full" disabled={busy !== null} onClick={() => answer("reject")}>
+          Keep old plan
+        </button>
+      </div>
+    </section>
+  );
+}
+
+const KINDS: [EventKind | "power", string, Icon][] = [
+  ["well_drop", "Well gives less", DropHalfBottom],
+  ["tanker_breakdown", "Tanker broken", Wrench],
+  ["road_closed", "Road closed", RoadHorizon],
+  ["demand_rise", "Using more", UsersThree],
+  ["delay", "Trip late", ClockCountdown],
+  ["power", "No power", Lightning],
 ];
 
-function Report({ state }: { state: ConsoleState }) {
+function ReportForm({ state, onDone }: { state: ConsoleState; onDone?: () => void }) {
   const { act, busy, say, village } = useConsole();
   const [kind, setKind] = useState<(typeof KINDS)[number][0]>("well_drop");
   const [picked, setPicked] = useState<string | null>(null);
@@ -102,12 +236,13 @@ function Report({ state }: { state: ConsoleState }) {
     if (!after) return;
     const p = after.ops.proposal;
     say(p ? `${plural(p.broken.length, "trip")} cannot run as planned. A new plan is ready for you.` : "The current plan still works, so nothing moves.");
+    onDone?.();
   };
 
   return (
-    <Panel name="Report from the field" title="Tell the console what happened and it works out what must change">
-      <div role="group" aria-label="What happened" className="grid grid-cols-3 gap-1">
-        {KINDS.map(([key, name]) => (
+    <>
+      <div role="group" aria-label="What happened" className="grid grid-cols-3 gap-1.5">
+        {KINDS.map(([key, name, Glyph]) => (
           <button
             key={key}
             type="button"
@@ -116,152 +251,145 @@ function Report({ state }: { state: ConsoleState }) {
               setKind(key);
               setPicked(null);
             }}
-            className={`rounded border px-1 text-[13px] font-semibold leading-7 ${kind === key ? "border-indigo-600 bg-indigo-50 text-indigo-600" : "border-line hover:border-indigo-600"}`}
+            className={`flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-md border text-note transition-colors duration-150 ${kind === key ? "border-indigo-600 bg-indigo-50 font-medium text-indigo-600" : "border-line hover:border-line-strong hover:bg-cloth-25"}`}
           >
+            <Glyph aria-hidden="true" size={17} weight={kind === key ? "fill" : "regular"} className={kind === key ? "" : "text-ink-500"} />
             {name}
           </button>
         ))}
       </div>
       <form
-        className="mt-1.5 flex items-center gap-2"
+        className="mt-2 flex items-center gap-2"
         onSubmit={(e) => {
           e.preventDefault();
           send();
         }}
       >
-        <select
-          aria-label="Where"
-          value={target}
-          onChange={(e) => setPicked(e.target.value)}
-          className="min-h-8 min-w-0 max-w-[45%] rounded-md border border-line bg-white px-2 text-[13px] font-semibold"
-        >
+        <select aria-label="Where" value={target} onChange={(e) => setPicked(e.target.value)} className="field max-w-[42%] font-medium">
           {targets.map(([id, name]) => (
             <option key={id} value={id}>
               {name}
             </option>
           ))}
         </select>
-        <span className="min-w-0 flex-1 text-[13px] leading-4 text-ink-500">{target ? effect : "Approve a trip first."}</span>
-        <button type="submit" className="btn btn-primary !min-h-8 !px-3" disabled={busy !== null || !target}>
+        <span className="min-w-0 flex-1 text-note text-ink-500">{target ? effect : "Approve a trip first."}</span>
+        <button type="submit" className="btn btn-primary" disabled={busy !== null || !target}>
           <Megaphone aria-hidden="true" weight="fill" /> Report
         </button>
       </form>
+    </>
+  );
+}
+
+function Report({ state }: { state: ConsoleState }) {
+  return (
+    <Panel className="is-auto" name="Report from the field. The console works out what must change" title="Has something gone wrong?">
+      <ReportForm state={state} />
     </Panel>
   );
 }
 
-function Replan({ state }: { state: ConsoleState }) {
-  const { act, busy, say } = useConsole();
-  const p = state.ops.proposal;
-  if (!p) {
-    const { decisions } = state.ops.outcomes;
-    return (
-      <Panel name="Replanning" title={`Plan ${state.ops.plan.version} holds. No trip has to change`}>
-        <div className="flex flex-1 flex-col justify-center gap-2 text-[13px]">
-          {state.ops.policy.map((x) => (
-            <p key={x.level} className="flex items-start gap-2 leading-[17px]">
-              <Chip tone="blue">{x.level}</Chip>
-              <span>
-                <b className="font-semibold">{x.name}.</b> {x.rule}.{" "}
-                <span className="text-ink-500">
-                  {x.covers}
-                  {x.level === "L2" && `. ${decisions.automatic} so far`}.
-                </span>
-              </span>
-            </p>
-          ))}
-        </div>
-      </Panel>
-    );
-  }
-  const answer = async (action: "approve" | "reject") => {
-    if (await act("replan", (s) => api.recommend(s, p.id, action)))
-      say(action === "approve" ? `Plan ${p.version} is in force.` : "The current plan stays. The trips that cannot run are lost.");
-  };
+/** No proposal: who may change the plan, and how often each has. */
+function Holds({ state }: { state: ConsoleState }) {
+  const { decisions } = state.ops.outcomes;
+  const count = { L1: decisions.approved, L2: decisions.automatic, L3: decisions.rejected };
+  const said = { L1: "approved by you", L2: "moved alone", L3: "refused by you" };
   return (
-    <Panel
-      name={`Replanning, ${p.cause}`}
-      title={`${plural(p.changes.length, "trip")} change, ${p.kept} stay as they are`}
-      aside={
-        <>
-          <button type="button" className="btn btn-quiet !min-h-8 !px-2.5" disabled={busy !== null} onClick={() => answer("reject")}>
-            Keep old plan
-          </button>
-          <button type="button" className="btn btn-primary !min-h-8 !px-3" disabled={busy !== null} onClick={() => answer("approve")}>
-            Approve plan {p.version}
-          </button>
-        </>
-      }
-    >
-      <dl className="mb-1 grid grid-cols-2 gap-2">
-        {(
-          [
-            ["Unmet water, 72 h", kl(p.before.unmet_72h_l), kl(p.after.unmet_72h_l)],
-            ["Villages below reserve", p.before.below_72h, p.after.below_72h],
-          ] as const
-        ).map(([name, a, b]) => (
-          <div key={name} className="rounded bg-cloth-50 px-2 py-1">
-            <dt className="text-[12px] leading-4 text-ink-500">{name}</dt>
-            <dd className="flex items-center gap-1.5 text-[17px] font-extrabold leading-5">
-              <span className="text-madder-600">{a}</span>
-              <ArrowRight aria-label="becomes" size={13} weight="bold" className="text-ink-500" />
-              <span className="text-water-700">{b}</span>
-            </dd>
-          </div>
+    <Panel className="is-auto" name="Who may change it" title={`Plan ${state.ops.plan.version} holds. No trip has to change`}>
+      <ul className="flex min-h-0 flex-1 flex-col">
+        {state.ops.policy.map((x) => (
+          <li key={x.level} title={LEVEL[x.level]} className="flex max-h-16 flex-1 items-center gap-3 border-t border-line">
+            <span className="min-w-0 flex-1">
+              <span className="block text-body font-medium">{x.name}</span>
+              <span className="block text-note text-ink-500">{x.rule}</span>
+            </span>
+            <span className="w-[86px] text-right">
+              <b className="block text-title font-semibold">{count[x.level]}</b>
+              <span className="block text-micro text-ink-500">{said[x.level]}</span>
+            </span>
+          </li>
         ))}
-      </dl>
-      <ChangeTable changes={p.changes} state={state} />
+      </ul>
     </Panel>
   );
 }
 
 const TONE = { open: "bad", handled: "good", closed: "plain" } as const;
 
+/** Room for one or two events, so the trips that change get the rest of the column. */
+function feedHeight({ ops }: ConsoleState) {
+  const items = ops.events.length + ops.outcomes.decisions.log.filter((d) => d.by === "console").length;
+  return 84 + 44 * Math.min(2, Math.max(1, items)) + (items > 2 ? 32 : 0);
+}
+
 function Feed({ state }: { state: ConsoleState }) {
   const { act, busy, openRec } = useConsole();
-  const { events, outcomes } = state.ops;
+  const [adding, setAdding] = useState(false);
+  const { events, outcomes, proposal } = state.ops;
   type Item = { at: number; e?: OpsEvent; text: string; more: string };
   const items: Item[] = [
     ...events.map((e) => ({ at: e.at_h, e, text: e.title, more: e.outcome || e.detail })),
     ...outcomes.decisions.log
       .filter((d) => d.by === "console")
-      .map((d) => ({ at: d.at_h, text: d.what, more: `Moved without asking (${d.level}). ${d.note}.` })),
+      .map((d) => ({ at: d.at_h, text: d.what, more: `Moved without asking. ${d.note}.` })),
   ].sort((a, b) => b.at - a.at);
   const open = openEvents(events).length;
   const active = (e: OpsEvent) => e.status !== "closed" && ["well_drop", "tanker_breakdown", "road_closed", "demand_rise", "power_cut"].includes(e.kind);
   return (
-    <Panel name="Events" title={items.length ? `${plural(items.length, "event")}, ${open} still open` : "A quiet day so far"}>
-      <Paged items={items} row={46} label="Events" empty="Reports, delays and readings that do not fit show up here.">
-        {({ e, at, text, more }) => (
-          <div className="flex h-full items-center gap-2 text-[13px] leading-[17px]">
-            {e ? <Chip tone={TONE[e.status]}>{e.status === "open" ? "Open" : e.status === "handled" ? "Handled" : "Over"}</Chip> : <Chip tone="blue">Auto</Chip>}
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-semibold" title={text}>
-                {text}
-              </p>
-              <p className="truncate text-[12px] text-ink-500" title={more}>
-                {when(state, at)}. {more}
-              </p>
+    <Panel
+      name={adding && proposal ? "Report something else" : "Events, newest first"}
+      title={items.length ? `${plural(items.length, "event")}, ${open} still open` : "A quiet day so far"}
+      aside={
+        proposal && (
+          <button type="button" className="btn btn-quiet" aria-expanded={adding} onClick={() => setAdding(!adding)}>
+            {adding ? "Back to events" : "Report more"}
+          </button>
+        )
+      }
+    >
+      {adding && proposal ? (
+        <ReportForm state={state} onDone={() => setAdding(false)} />
+      ) : (
+        <Paged items={items} row={44} label="Events" empty="Reports, delays and readings that do not fit show up here.">
+          {({ e, at, text, more }) => (
+            <div className="flex h-full items-center gap-2.5">
+              {e ? (
+                <Chip tone={TONE[e.status]} dot>
+                  {e.status === "open" ? "Open" : e.status === "handled" ? "Handled" : "Over"}
+                </Chip>
+              ) : (
+                <Chip tone="blue" dot>
+                  Auto
+                </Chip>
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-body font-medium" title={text}>
+                  {text}
+                </p>
+                <p className="truncate text-note text-ink-500" title={more}>
+                  {when(state, at)}. {more}
+                </p>
+              </div>
+              {e?.kind === "conflict" && e.status === "open" && (
+                <button type="button" className="btn btn-quiet !min-h-7 !px-2 !text-note" onClick={() => openRec(`R-${e.id}`)}>
+                  Look
+                </button>
+              )}
+              {e && active(e) && (
+                <button
+                  type="button"
+                  className="btn btn-quiet !min-h-7 !px-2 !text-note"
+                  disabled={busy !== null}
+                  aria-label={`Over: ${e.title}`}
+                  onClick={() => act("resolve", (s) => (e.kind === "power_cut" ? api.wellPower(s, e.target, true) : api.resolve(s, e.id)))}
+                >
+                  <CheckCircle aria-hidden="true" /> Over
+                </button>
+              )}
             </div>
-            {e?.kind === "conflict" && e.status === "open" && (
-              <button type="button" className="btn btn-quiet !min-h-7 !px-2 !text-[12.5px]" onClick={() => openRec(`R-${e.id}`)}>
-                Look
-              </button>
-            )}
-            {e && active(e) && (
-              <button
-                type="button"
-                className="btn btn-quiet !min-h-7 !px-2 !text-[12.5px]"
-                disabled={busy !== null}
-                aria-label={`Over: ${e.title}`}
-                onClick={() => act("resolve", (s) => (e.kind === "power_cut" ? api.wellPower(s, e.target, true) : api.resolve(s, e.id)))}
-              >
-                <CheckCircle aria-hidden="true" /> Over
-              </button>
-            )}
-          </div>
-        )}
-      </Paged>
+          )}
+        </Paged>
+      )}
     </Panel>
   );
 }

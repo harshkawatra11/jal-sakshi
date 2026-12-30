@@ -11,11 +11,11 @@ export function DistrictMap({ day, label }: { day: LabDay; label: string }) {
       viewBox={`0 0 ${district.width} ${district.height}`}
       role="img"
       aria-label={`${label}, day ${day.day + 1}: ${dry} villages dry${day.storm ? ", storm day" : ""}`}
-      className={`block w-full rounded-md border border-line ${day.storm ? "bg-stone-50" : "bg-white"}`}
+      className={`block w-full rounded-md transition-colors duration-200 ${day.storm ? "bg-stone-50" : ""}`}
     >
-      <path d={district.roads} fill="none" stroke="#dde1e8" strokeWidth={3} />
+      <path d={district.roads} fill="none" stroke="#d5dae4" strokeWidth={3} />
       {district.wells.map((w) => (
-        <rect key={w.id} x={w.x - 11} y={w.y - 11} width={22} height={22} rx={4} fill="#141e3c" />
+        <rect key={w.id} x={w.x - 11} y={w.y - 11} width={22} height={22} rx={4} fill="#182036" />
       ))}
       {district.villages.map((place) => {
         const v = byId.get(place.id);
@@ -36,7 +36,7 @@ export function DistrictMap({ day, label }: { day: LabDay; label: string }) {
             </clipPath>
             <circle cx={place.x} cy={place.y} r={28} fill="#ffffff" />
             <circle cx={place.x} cy={place.y} r={28} fill="#0f7c86" clipPath={`url(#${clip + place.id})`} />
-            <circle cx={place.x} cy={place.y} r={28} fill="none" stroke="#5a6478" strokeWidth={4} />
+            <circle cx={place.x} cy={place.y} r={28} fill="none" stroke="#596378" strokeWidth={4} />
           </g>
         );
       })}

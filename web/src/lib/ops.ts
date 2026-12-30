@@ -2,7 +2,7 @@ import type { ConsoleState, Level, OpsEvent, Recommendation, Source, State } fro
 import { clock, day, isoAt } from "./time";
 
 /** Wells keep their colour on every chart. All three are also named wherever they appear. */
-export const WELL_COLOUR: Record<string, string> = { biramsar: "#2b4a9b", moolsagar: "#0f7c86", kuchhri: "#b9811f" };
+export const WELL_COLOUR: Record<string, string> = { biramsar: "#2c4a9e", moolsagar: "#0f7c86", kuchhri: "#b9811f" };
 
 export const SOURCE: Record<Source, string> = {
   sensor: "Level sensor",
@@ -64,7 +64,10 @@ export const openEvents = (events: OpsEvent[]) => events.filter((e) => e.status 
 
 /** Light to dark in one hue, for a chance from 0 to 1. */
 export function heat(p: number): string {
-  const steps = ["#f3f5f9", "#f8e3e3", "#efbdbf", "#dd8a8e", "#c4555b", "#a62b32", "#7d1c22"];
+  const steps = ["#f3f5f8", "#fae9e8", "#f3cfcf", "#e6a9ab", "#d37d81", "#b9484f", "#8f2229"];
   return p < 0.03 ? steps[0] : steps[Math.min(6, 1 + Math.floor(p * 5.999))];
 }
 export const HEAT_KEY = [0, 0.1, 0.3, 0.5, 0.7, 0.9, 1];
+
+/** "today", "tomorrow" or "31 May", for the middle of a sentence. */
+export const dayName = (state: Pick<State, "day0" | "now_h">, d: number) => whenIn(state, d * 24).replace(" 00:00", "");
