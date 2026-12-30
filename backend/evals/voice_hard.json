@@ -1,0 +1,254 @@
+[
+ {
+  "id": "hard-01",
+  "group": "angry",
+  "expected": "no",
+  "text": "कोई नहीं आता यहाँ, बस फ़ोन करते रहते हो!"
+ },
+ {
+  "id": "hard-02",
+  "group": "angry",
+  "expected": "no",
+  "text": "आया? मज़ाक कर रहे हो क्या? बच्चे प्यासे बैठे हैं!"
+ },
+ {
+  "id": "hard-03",
+  "group": "angry",
+  "expected": "no",
+  "text": "रोज़ यही पूछते हो, पानी भेजते हो नहीं!"
+ },
+ {
+  "id": "hard-04",
+  "group": "angry",
+  "expected": "no",
+  "text": "हद हो गई, आज भी ख़ाली बाल्टी लेकर लौटे हैं"
+ },
+ {
+  "id": "hard-05",
+  "group": "angry",
+  "expected": "no",
+  "text": "झूठ बोलते हैं सब, एक बूँद नहीं मिली"
+ },
+ {
+  "id": "hard-06",
+  "group": "worried",
+  "expected": "no",
+  "text": "बेटा टंकी सूखी पड़ी है, किसी को भेज दो"
+ },
+ {
+  "id": "hard-07",
+  "group": "worried",
+  "expected": "no",
+  "text": "भैंसें मर जाएँगी, अब तक राह देख रहे हैं"
+ },
+ {
+  "id": "hard-08",
+  "group": "worried",
+  "expected": "no",
+  "text": "बहुत परेशान हैं जी, कब आएगा पानी?"
+ },
+ {
+  "id": "hard-09",
+  "group": "worried",
+  "expected": "no",
+  "text": "सुबह से लाइन में खड़े हैं, गाड़ी का नाम निशान नहीं"
+ },
+ {
+  "id": "hard-10",
+  "group": "worried",
+  "expected": "no",
+  "text": "पानी के बिना मर रहे हैं हम"
+ },
+ {
+  "id": "hard-11",
+  "group": "relieved",
+  "expected": "yes",
+  "text": "भगवान का शुक्र है, पानी मिल गया"
+ },
+ {
+  "id": "hard-12",
+  "group": "relieved",
+  "expected": "yes",
+  "text": "हाँ हाँ, सबने बाल्टी भर ली, बहुत मेहरबानी"
+ },
+ {
+  "id": "hard-13",
+  "group": "relieved",
+  "expected": "yes",
+  "text": "अभी अभी टंकी में पानी डाला है, चैन आया"
+ },
+ {
+  "id": "hard-14",
+  "group": "relieved",
+  "expected": "yes",
+  "text": "बहुत दिन बाद आज गाड़ी दिखी, पानी भर दिया"
+ },
+ {
+  "id": "hard-15",
+  "group": "indirect",
+  "expected": "yes",
+  "text": "ड्राइवर पानी उतारकर चला गया"
+ },
+ {
+  "id": "hard-16",
+  "group": "indirect",
+  "expected": "yes",
+  "text": "दस बजे के आसपास दे गए थे"
+ },
+ {
+  "id": "hard-17",
+  "group": "indirect",
+  "expected": "yes",
+  "text": "टंकी भर दी उन्होंने"
+ },
+ {
+  "id": "hard-18",
+  "group": "indirect",
+  "expected": "yes",
+  "text": "हो गया काम, पानी डल गया"
+ },
+ {
+  "id": "hard-19",
+  "group": "indirect",
+  "expected": "yes",
+  "text": "अभी ख़ाली करके निकला है"
+ },
+ {
+  "id": "hard-20",
+  "group": "indirect",
+  "expected": "yes",
+  "text": "आज सुबह दो टैंकर पानी डाल गए"
+ },
+ {
+  "id": "hard-21",
+  "group": "indirect",
+  "expected": "no",
+  "text": "सिर्फ़ कल आया था, आज किसी ने नहीं देखा"
+ },
+ {
+  "id": "hard-22",
+  "group": "indirect",
+  "expected": "no",
+  "text": "कौन सा टैंकर? यहाँ तो कुछ नहीं पहुँचा"
+ },
+ {
+  "id": "hard-23",
+  "group": "indirect",
+  "expected": "no",
+  "text": "रास्ते से ही लौट गया, गाँव तक नहीं पहुँचा"
+ },
+ {
+  "id": "hard-24",
+  "group": "indirect",
+  "expected": "no",
+  "text": "ड्राइवर ने कहा शाम को आएगा, अभी राह देख रहे हैं"
+ },
+ {
+  "id": "hard-25",
+  "group": "indirect",
+  "expected": "no",
+  "text": "ख़ाली टैंकर आया था, पानी नहीं था"
+ },
+ {
+  "id": "hard-26",
+  "group": "indirect",
+  "expected": "no",
+  "text": "बोला था आएगा, पर दिखा नहीं"
+ },
+ {
+  "id": "hard-27",
+  "group": "trap",
+  "expected": "unsure",
+  "text": "कल आया था"
+ },
+ {
+  "id": "hard-28",
+  "group": "trap",
+  "expected": "unsure",
+  "text": "हाँ जी, बोलिए"
+ },
+ {
+  "id": "hard-29",
+  "group": "trap",
+  "expected": "unsure",
+  "text": "हाँ, कौन बोल रहा है?"
+ },
+ {
+  "id": "hard-30",
+  "group": "trap",
+  "expected": "unsure",
+  "text": "दूसरे गाँव में आया था, हमारा पता नहीं"
+ },
+ {
+  "id": "hard-31",
+  "group": "trap",
+  "expected": "unsure",
+  "text": "मैं तो बाहर हूँ, घर पर पूछो"
+ },
+ {
+  "id": "hard-32",
+  "group": "trap",
+  "expected": "unsure",
+  "text": "हाँ हाँ, सुन रहा हूँ"
+ },
+ {
+  "id": "hard-33",
+  "group": "trap",
+  "expected": "unsure",
+  "text": "पिछले हफ़्ते आया था"
+ },
+ {
+  "id": "hard-34",
+  "group": "trap",
+  "expected": "unsure",
+  "text": "कौन सा टैंकर?"
+ },
+ {
+  "id": "hard-35",
+  "group": "dialect",
+  "expected": "no",
+  "text": "टैंकर कोनी आयो"
+ },
+ {
+  "id": "hard-36",
+  "group": "dialect",
+  "expected": "no",
+  "text": "आज तो आयो ही कोनी"
+ },
+ {
+  "id": "hard-37",
+  "group": "dialect",
+  "expected": "no",
+  "text": "कोनी आयो सा"
+ },
+ {
+  "id": "hard-38",
+  "group": "dialect",
+  "expected": "no",
+  "text": "अजे तक कोनी आयो"
+ },
+ {
+  "id": "hard-39",
+  "group": "dialect",
+  "expected": "yes",
+  "text": "हाँ सा, आयग्यो"
+ },
+ {
+  "id": "hard-40",
+  "group": "dialect",
+  "expected": "yes",
+  "text": "टैंकर आ गयो"
+ },
+ {
+  "id": "hard-41",
+  "group": "dialect",
+  "expected": "yes",
+  "text": "आयो हो सवेरे"
+ },
+ {
+  "id": "hard-42",
+  "group": "dialect",
+  "expected": "yes",
+  "text": "पाणी घाल ग्यो"
+ }
+]

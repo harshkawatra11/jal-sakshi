@@ -1,0 +1,152 @@
+[
+ {
+  "id": "fresh-01",
+  "expected": "no",
+  "text": "अरे साहब, आज तो दर्शन ही नहीं हुए गाड़ी के"
+ },
+ {
+  "id": "fresh-02",
+  "expected": "no",
+  "text": "मेरा दिमाग मत खराब करो, पानी नहीं मिला"
+ },
+ {
+  "id": "fresh-03",
+  "expected": "no",
+  "text": "बच्चों को क्या पिलाएँ, घड़े खाली पड़े हैं"
+ },
+ {
+  "id": "fresh-04",
+  "expected": "no",
+  "text": "सरकार को बोलो भेजे, हम थक गए इंतज़ार करते"
+ },
+ {
+  "id": "fresh-05",
+  "expected": "no",
+  "text": "ना बाबा ना, कुछ नहीं आया"
+ },
+ {
+  "id": "fresh-06",
+  "expected": "no",
+  "text": "गाड़ी ख़राब हो गई थी, इसलिए नहीं पहुँची"
+ },
+ {
+  "id": "fresh-07",
+  "expected": "no",
+  "text": "अब तक तो किसी ने सुध नहीं ली"
+ },
+ {
+  "id": "fresh-08",
+  "expected": "no",
+  "text": "टैंकर वाला बगल से निकल गया, रुका ही नहीं"
+ },
+ {
+  "id": "fresh-09",
+  "expected": "no",
+  "text": "nahi bhaiya, bahut dikkat ho rahi hai"
+ },
+ {
+  "id": "fresh-10",
+  "expected": "no",
+  "text": "abhi tak sookha hai sab"
+ },
+ {
+  "id": "fresh-11",
+  "expected": "no",
+  "text": "आज तो एक बूँद भी नसीब नहीं हुई"
+ },
+ {
+  "id": "fresh-12",
+  "expected": "no",
+  "text": "आयो कोनी अजे"
+ },
+ {
+  "id": "fresh-13",
+  "expected": "yes",
+  "text": "हाँ बेटा, आ गया, जीते रहो"
+ },
+ {
+  "id": "fresh-14",
+  "expected": "yes",
+  "text": "हाँ आया था पर लाइन बहुत लंबी थी"
+ },
+ {
+  "id": "fresh-15",
+  "expected": "yes",
+  "text": "अभी आधा घंटा हुआ है पानी डाले"
+ },
+ {
+  "id": "fresh-16",
+  "expected": "yes",
+  "text": "जी जी, मिल गया पानी"
+ },
+ {
+  "id": "fresh-17",
+  "expected": "yes",
+  "text": "सुबह सात बजे ही टंकी भर के निकल गया"
+ },
+ {
+  "id": "fresh-18",
+  "expected": "yes",
+  "text": "haan bhai, paani aa gaya, shukriya"
+ },
+ {
+  "id": "fresh-19",
+  "expected": "yes",
+  "text": "देर से आया लेकिन आ गया"
+ },
+ {
+  "id": "fresh-20",
+  "expected": "yes",
+  "text": "टैंकर वाला अभी अभी गया है, पानी दे दिया"
+ },
+ {
+  "id": "fresh-21",
+  "expected": "yes",
+  "text": "आ तो गया, पर पानी कम दिया"
+ },
+ {
+  "id": "fresh-22",
+  "expected": "yes",
+  "text": "हाँ सा, पाणी आ ग्यो"
+ },
+ {
+  "id": "fresh-23",
+  "expected": "unsure",
+  "text": "आवाज़ कट रही है, दोबारा बोलो"
+ },
+ {
+  "id": "fresh-24",
+  "expected": "unsure",
+  "text": "मैं दिल्ली में हूँ, गाँव का नहीं पता"
+ },
+ {
+  "id": "fresh-25",
+  "expected": "unsure",
+  "text": "आप किस विभाग से हैं?"
+ },
+ {
+  "id": "fresh-26",
+  "expected": "unsure",
+  "text": "रुकिए, किसी और को देता हूँ"
+ },
+ {
+  "id": "fresh-27",
+  "expected": "unsure",
+  "text": "बाद में फ़ोन करना"
+ },
+ {
+  "id": "fresh-28",
+  "expected": "unsure",
+  "text": "शायद आया हो, मैंने देखा नहीं"
+ },
+ {
+  "id": "fresh-29",
+  "expected": "unsure",
+  "text": "बिजली का बिल भी बहुत आया है"
+ },
+ {
+  "id": "fresh-30",
+  "expected": "unsure",
+  "text": "परसों वाला टैंकर आया था"
+ }
+]

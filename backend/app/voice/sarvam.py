@@ -96,7 +96,7 @@ class Sarvam:
         body = {"model": "sarvam-prism", "state": state, "questions": questions}
         return _pick(await self._json(path, 4, json=body), path, "answers")
 
-    async def converse(self, messages: list[dict], tools: list[dict] | None = None, tool_choice=None) -> dict:
+    async def converse(self, messages: list[dict], tools: list[dict] | None = None, tool_choice=None, timeout: float = 12) -> dict:
         # https://docs.sarvam.ai/api-reference/chat/chat-completions-v2
         path = "/v2/chat/completions"
         body = {"model": "sarvam-105b-conversations", "messages": messages}
@@ -104,7 +104,7 @@ class Sarvam:
             body["tools"] = tools
         if tool_choice:
             body["tool_choice"] = tool_choice
-        return _pick(await self._json(path, 12, json=body), path, "choices", 0, "message")
+        return _pick(await self._json(path, timeout, json=body), path, "choices", 0, "message")
 
 
 def _read(response: httpx.Response, path: str) -> dict:

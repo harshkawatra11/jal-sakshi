@@ -61,6 +61,7 @@ class CallState:
     clean: str = "unknown"
     confidence: float = 0.0  # of the arrived answer, which decides payment
     transcripts: list[str] = field(default_factory=list)
+    readers: list[str] = field(default_factory=list)  # who settled each spoken reply: prism, parser, 105b or nobody
 
 
 @dataclass
@@ -111,7 +112,7 @@ def advance(
     choice: str | None = None,
     confidence: float = 1.0,
 ) -> Step:
-    """One reply. `choice` and `confidence` come from Prism; without them the words are matched."""
+    """One reply. `choice` and `confidence` come from turn.read; without them the parser decides."""
     if state.step == "end":
         return current(state)
     if key is not None:

@@ -15,7 +15,7 @@
 ![Python](https://img.shields.io/badge/Python-3.12-2B4A9B)
 ![Next.js](https://img.shields.io/badge/Next.js-16-2B4A9B)
 ![PostGIS](https://img.shields.io/badge/PostgreSQL_+_PostGIS-tested-2B4A9B)
-![Backend tests](https://img.shields.io/badge/backend_tests-361_passing-0F7C86)
+![Backend tests](https://img.shields.io/badge/backend_tests-372_passing-0F7C86)
 ![Web tests](https://img.shields.io/badge/web_tests-31_unit,_13_end_to_end-0F7C86)
 [![Licence](https://img.shields.io/badge/licence-MIT-D9A441)](LICENSE)
 
@@ -373,10 +373,29 @@ A lying contact mostly hurts honest drivers. That is why a "no" can be checked w
 |---|:---:|:---:|:---:|
 | 40 typed replies, Hindi and Hinglish | 30 | 0 | 10 |
 | 20 spoken replies, recorded on a phone | 18 | 0 | 2 |
+| 42 difficult typed replies: angry, worried, indirect, misleading | 34 | 0 | 8 |
+| 30 more difficult ones, written after the rules were set | 21 | 0 | 9 |
 
-In both sets, every reply that was asked again was an unclear one, where asking again is correct. We changed two word rules after seeing the typed cases. Nothing was changed for the spoken ones.
+Of the 29 replies asked again, 28 were unclear ones, where asking again is correct. One was a real "no" that nobody could settle. We wrote every typed reply ourselves, and we changed rules after seeing the first and third sets, so these are tests of our own cases and not an accuracy rate for villagers.
 
-The spoken test is small. One team member read lines we wrote, and the recordings did not pass through a telephone line. When Prism is switched off and the backup word list decides alone, the same 20 give 17 right, 1 wrong and 2 asked again. The wrong one is serious: "I can't say for sure" was taken as "no".
+The spoken test is small. One team member read lines we wrote, and the recordings did not pass through a telephone line. In the first test our word list alone took "I can't say for sure" as "no". That is fixed.
+
+#### Who should read the reply first?
+
+We let Prism, our own parser and Sarvam 105B each read all 132 replies, then played every order.
+
+| Order | Wrong | Asked again without need |
+|---|:---:|:---:|
+| **Prism, parser, 105B. 105B counts only if another reader agrees** | **0** | **1** |
+| Prism, 105B, parser, same rule | 0 | 1 |
+| Prism alone | 0 | 6 |
+| Parser, Prism, 105B | 1 | 1 |
+| 105B, Prism, parser, same rule | 1 | 1 |
+| Parser alone | 1 | 12 |
+
+All rows include our guard for greetings ("yes, go ahead") and other days ("it came yesterday"). Without the guard, Prism alone gets 6 wrong. The first two rows tie, and the parser needs no network, so it goes second.
+
+The table was measured before we fixed the parser's one mistake, where "the electricity bill also came to a lot" was read as a tanker. After that fix, starting with the parser also gives 0 wrong and is a little faster. We still start with Prism, because the parser is the reader that slips on wording it has not met. Run it with `python -m evals.eval_orders`.
 
 ## What did not work
 
@@ -404,10 +423,10 @@ flowchart TB
     STATE --> PLAN["<b>Predict and allocate</b><br/>tank.py, forecast.py: levels and ranges<br/>dust.py, roads.py: storm hours, A* search<br/>allocate.py: HiGHS, three stages"]
     STATE --> ACT["<b>Decide and adapt</b><br/>decisions.py: recommendations, L1 to L3<br/>replan.py: only what is affected<br/>simulate.py: 72 hours, 20 seeds"]
     STATE --> PROOF["<b>Prove and learn</b><br/>checks.py: eight checks<br/>outcomes.py: planned against actual<br/>ledger.py: hash chain"]
-    API --> VOICE["<b>Voice</b><br/>call.py: fixed script<br/>turn.py: one reply<br/>keywords.py: word list fallback<br/>assistant.py: engineer's questions"]
+    API --> VOICE["<b>Voice</b><br/>call.py: fixed script<br/>turn.py: one reply<br/>keywords.py: our parser<br/>assistant.py: engineer's questions"]
     STATE <--> DB[("<b>15 tables</b><br/>SQLite here<br/>PostgreSQL and PostGIS tested")]
   end
-  VOICE --> SAR["<b>Sarvam AI</b><br/>Saaras: speech to text<br/>Prism: reply to a choice<br/>105B: picks a lookup<br/>Bulbul: text to speech"]
+  VOICE --> SAR["<b>Sarvam AI</b><br/>Saaras: speech to text<br/>Prism: reply to a choice<br/>105B: replies Prism and our parser<br/>cannot settle, and lookups<br/>Bulbul: text to speech"]
   DATA[("<b>Files in this repository</b><br/>OpenStreetMap roads and places<br/>Open-Meteo weather<br/>airport dust reports<br/>Census 2011")] --> STATE
   classDef web fill:#E9EEFA,stroke:#2B4A9B,color:#141E3C
   classDef eng fill:#DDF1F2,stroke:#0F7C86,color:#141E3C
@@ -452,8 +471,13 @@ sequenceDiagram
     V-->>S: Hindi words
     S->>V: Question and reply to Prism, options in both orders
     V-->>S: Choice and probability
+    opt Below 0.7, or Prism is down
+      S->>S: Our parser looks for known words
+      S->>V: Still not settled: the whole reply to 105B
+      V-->>S: yes, no or unsure
+    end
   end
-  Note over S: Below 0.7 the question is asked again,<br/>then the picture keys are read out
+  Note over S: Still in doubt, the question is asked again,<br/>then the picture keys are read out
   S-->>R: "How much water is in the tank?"
   R->>S: A little
   S-->>R: "You said the tanker did not come. Is that right?"
@@ -720,12 +744,22 @@ The script is fixed in [`call.py`](backend/app/voice/call.py). No model writes a
 | Product | What it does | Why this one | Code |
 |---|---|---|---|
 | Saaras v4, v3 as backup | Turns a spoken Hindi reply into text | Built for Indian languages and accents | [`sarvam.py`](backend/app/voice/sarvam.py) |
-| Prism | Turns the text into yes, no or unsure, with a probability | Returns a choice and a number, so there is nothing to parse | [`turn.py`](backend/app/voice/turn.py) |
+| Prism | Reads every reply first: yes, no or unsure, with a probability | Returns a choice and a number, and handled angry and Marwari style wording best | [`turn.py`](backend/app/voice/turn.py) |
 | Bulbul v4 Flash | Recorded the 18 call prompts, and speaks the engineer's answers | The prompts are saved as files, so a call starts at once | [`render_prompts.py`](scripts/render_prompts.py) |
-| 105B | Works out which lookup an engineer's question needs, when word matching cannot tell | Engineers mix Hindi and English in one question | [`assistant.py`](backend/app/voice/assistant.py) |
+| 105B | Reads a reply that Prism and our own parser could not settle | It weighs the whole sentence, which helps with angry or indirect replies | [`turn.py`](backend/app/voice/turn.py) |
+| 105B | Also works out which lookup an engineer's question needs, when word matching cannot tell | Engineers mix Hindi and English in one question | [`assistant.py`](backend/app/voice/assistant.py) |
 
-Three details took the most work:
+A villager may say yes or no in many ways: "the driver emptied it and left", "we are still watching the road", "are you joking?". So three readers stand behind each answer:
 
+1. **Prism** reads the reply. If it is at least 70 percent sure, its answer stands.
+2. **Our own parser** looks for the words we know: 69 forms of yes, 23 of no and 76 that mean doubt, a question or another day, in Hindi, Hinglish and some Marwari. The Marwari forms are not yet tested with speakers.
+3. **Sarvam 105B** reads what is still open. Its answer counts only when Prism or the parser points the same way, or when Prism could not be reached and the parser had no view.
+
+If a doubt remains, the question is asked again. The app reads the words, not the tone of voice.
+
+Four details took the most work:
+
+- **People answer the phone with "yes".** "हाँ जी, बोलिए" means "yes, go ahead". Prism was 84 percent sure it meant that the tanker came. A small guard now catches greetings, and "it came yesterday".
 - **Prism prefers what it sees first.** The order of the options shifts its answer. We ask twice, with the options in both orders, and average the probabilities.
 - **"No" is the expensive mistake.** A wrong "no" holds an honest driver's pay. Mixed or doubtful replies are asked again, and the resident confirms a summary before anything counts.
 - **Many people cannot read the screen.** Each question has large picture keys, a full tank, a half tank and a nearly empty one, and every line can be played again.
@@ -740,9 +774,9 @@ Recordings are sent to Sarvam to become text, and we do not keep them. Contact n
 |---|---|
 | Microphone refused or missing | The picture keys finish the call |
 | Speech to text is down | The keys are offered at once, and it does not count as a failed try |
-| Prism is down | A word list decides, and anything doubtful is asked again |
+| Prism is down | Our parser decides, then 105B, and anything doubtful is asked again |
 | Every Sarvam service is down | The prompts are recorded files, so the call still works by keys |
-| 105B is down | Word matching picks the lookup, and the answer is written by code anyway |
+| 105B is down | A reply that only 105B could settle is asked again. For the engineer's questions, word matching picks the lookup |
 | The phone loses its connection | The page says so and carries on from the same question |
 | Today's weather cannot be fetched | The app says so and uses the recorded week |
 | No map server | Nothing changes, because the roads are in this repository |
@@ -863,7 +897,7 @@ jal-sakshi/
 │   ├── migrations/     Alembic
 │   ├── data/           roads, places, census, weather, airport reports, results
 │   ├── evals/          the scripts behind every number in Results
-│   └── tests/          362 tests
+│   └── tests/          373 tests
 ├── web/
 │   ├── src/app/        pages
 │   ├── src/components/ six screens, map, charts, phone call
@@ -932,7 +966,7 @@ cd web && npm run lint && npm run typecheck && npm test && npm run e2e
 
 | Suite | Count | What it covers |
 |---|:---:|---|
-| pytest | 362 | Engine, planner, replanning, simulation, database replay, API, call script, assistant. No test calls Sarvam. One needs PostgreSQL and is skipped without it |
+| pytest | 373 | Engine, planner, replanning, simulation, database replay, API, call script, assistant. No test calls Sarvam. One needs PostgreSQL and is skipped without it |
 | Vitest | 31 | WAV writing, call screen states, chart maths, wording |
 | Playwright | 13 | The whole demo path with a second browser as the phone, all six screens, and no scrolling or cut text at four screen sizes |
 
