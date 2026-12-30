@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Scene } from "@/components/home/Scene";
+import { Warm } from "@/components/home/Warm";
 import { Tag } from "@/components/ui/Panel";
 import { TakeCall } from "@/components/pages/TakeCall";
 import { PUBLISHED } from "@/lib/published";
@@ -52,6 +53,7 @@ const TRACK = [
 export default function Landing() {
   return (
     <div className="home">
+      <Warm />
       <SiteHeader />
       <main className="home-main">
         <section className="grid items-center gap-x-12 gap-y-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">

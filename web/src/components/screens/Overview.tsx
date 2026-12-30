@@ -11,6 +11,7 @@ import { Shift } from "@/components/ui/Shift";
 import { Spark } from "@/components/ui/Spark";
 import { Tank } from "@/components/ui/Tank";
 import { api } from "@/lib/api";
+import { planApproved } from "@/lib/approve";
 import { KIND, kl, names, pct, plural, WELL_COLOUR } from "@/lib/ops";
 import { rupees, soonestDry } from "@/lib/status";
 import type { ConsoleState, Recommendation } from "@/lib/types";
@@ -47,7 +48,7 @@ export function Overview() {
               className="btn btn-primary"
               disabled={busy !== null}
               onClick={async () => {
-                if (await act("approve-plan", (s) => api.approvePlan(s, state.ops.plan.version))) say(`Plan ${state.ops.plan.version} approved, ${plural(proposed, "trip")}.`);
+                if (await act("approve-plan", (s) => api.approvePlan(s, state.ops.plan.version), planApproved)) say(`Plan ${state.ops.plan.version} approved, ${plural(proposed, "trip")}.`);
               }}
             >
               <Check aria-hidden="true" weight="bold" /> Approve plan {state.ops.plan.version}, {plural(proposed, "trip")}

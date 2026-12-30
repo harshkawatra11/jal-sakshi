@@ -4,9 +4,9 @@ import { Drop, Play, RoadHorizon, Truck, UsersThree, type Icon } from "@phosphor
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useConsole } from "@/components/shell/Session";
 import { Empty, Key, Panel } from "@/components/ui/Panel";
-import { api } from "@/lib/api";
 import { kl, plural, when } from "@/lib/ops";
 import { localX } from "@/lib/pointer";
+import { runScenario, START } from "@/lib/scenario";
 import type { ConsoleState, PlanName, Scenario, SimMetric, SimRun } from "@/lib/types";
 import { useSize } from "@/lib/useSize";
 import { LabTabs } from "./LabTabs";
@@ -30,8 +30,6 @@ const METRICS: [SimMetric, string, (v: number) => string, "low" | "high"][] = [
   ["rupees_per_l", "Tanker cost a litre", (v) => `₹${v.toFixed(2)}`, "low"],
 ];
 
-const START: Scenario = { well_id: "biramsar", well_left: 0.4, tankers_out: 0, closed_village: null, surge: 0 };
-
 const PRESETS: [string, Scenario][] = [
   ["Well at 40%", START],
   ["3 tankers out", { ...START, well_id: null, tankers_out: 3 }],
@@ -48,18 +46,11 @@ export function Disruption({ onView }: { onView: (v: LabView) => void }) {
   const started = useRef<string | null>(null);
 
   const go = async (scenario: Scenario) => {
-    if (!sid) return;
+    if (!sid || !state) return;
     setWorking(true);
     setError(null);
     try {
-      const { runId } = await api.simulate(sid, scenario);
-      let now = await api.simulation(sid, runId);
-      while (now.status === "queued" || now.status === "running") {
-        await new Promise((r) => setTimeout(r, 350));
-        now = await api.simulation(sid, runId);
-      }
-      if (now.status === "failed") setError("The simulation stopped. Try again.");
-      else setRun(now);
+      setRun(await runScenario(sid, state.version, scenario));
     } catch (e) {
       setError((e as Error).message);
     } finally {

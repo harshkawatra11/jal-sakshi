@@ -18,7 +18,7 @@ from .checks import CONFIDENT, MAX_ATTEMPTS, run_checks, verdict
 from .geo import DATA, geo
 from .plan import DAY_END, FILL_H, MARKED, UNLOAD_H, WINDY
 from .roads import CLOSE_AT
-from .types import Answer, Bill, Tanker, Village, Well, public
+from .types import Answer, Bill, Tanker, Village, Well, public, trip_row
 
 REPLAY_DAY, REPLAY_HOUR = date(2026, 5, 29), 17.0
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -657,7 +657,7 @@ class World:
             flag = None
             if t.approved and self._in_warning(t):
                 flag = f"This approved trip now overlaps {MARKED}. It has not been moved."
-            planned.append(public(t) | {"flag": flag})
+            planned.append(trip_row(t) | {"flag": flag})
         booked = defaultdict(float)
         for t in self.planned:
             booked[t.well_id] += t.litres

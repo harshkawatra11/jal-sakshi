@@ -117,3 +117,9 @@ def _clean(value: Any) -> Any:
 def public(obj: Any) -> dict:
     """The only way an engine object may reach a client: the answer key is removed at every depth."""
     return _clean(asdict(obj))
+
+
+def trip_row(trip: PlannedTrip) -> dict:
+    """The same as public() for a planned trip, which holds no secret. The road is shared, not copied: it has
+    hundreds of points and there are over a hundred trips in every reply. Nobody may change it."""
+    return vars(trip) | {"route": dict(vars(trip.route))}

@@ -2,9 +2,10 @@
 
 import dynamic from "next/dynamic";
 import { useConsole } from "@/components/shell/Session";
+import { loadMap } from "@/lib/warm";
 import type { Proposal } from "@/lib/types";
 
-const MapView = dynamic(() => import("@/components/map/MapView"), {
+const MapView = dynamic(loadMap, {
   ssr: false,
   loading: () => <div className="grid h-full place-items-center text-body text-ink-500">Drawing the map</div>,
 });

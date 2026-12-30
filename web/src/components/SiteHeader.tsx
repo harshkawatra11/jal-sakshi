@@ -17,8 +17,9 @@ function LinkList({ path }: { path: string | null }) {
     ["/lab", "Scenario lab"],
     ["/method", "Method"],
     ["/video", "Demo video"],
-    ["/research", "Research"],
   ];
+  const look = "flex min-h-8 shrink-0 items-center rounded-md px-2.5 text-body pointer-coarse:min-h-11";
+  const rest = "text-ink-500 hover:bg-cloth-50 hover:text-indigo-900";
   return (
     <nav aria-label="Pages" className="order-last flex w-full gap-0.5 overflow-x-auto sm:order-none sm:w-auto">
       {links.map(([href, label]) => (
@@ -26,11 +27,15 @@ function LinkList({ path }: { path: string | null }) {
           key={href}
           href={href}
           aria-current={path === href ? "page" : undefined}
-          className={`flex min-h-8 shrink-0 items-center rounded-md px-2.5 text-body pointer-coarse:min-h-11 ${path === href ? "bg-indigo-50 font-medium text-indigo-600" : "text-ink-500 hover:bg-cloth-50 hover:text-indigo-900"}`}
+          className={`${look} ${path === href ? "bg-indigo-50 font-medium text-indigo-600" : rest}`}
         >
           {label}
         </Link>
       ))}
+      {/* A PDF, so a plain link: the router cannot open it, and a new tab keeps the site in place. */}
+      <a href="/research" target="_blank" rel="noopener" className={`${look} ${rest}`}>
+        Research
+      </a>
     </nav>
   );
 }

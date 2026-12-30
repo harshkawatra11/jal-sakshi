@@ -1,12 +1,14 @@
 "use client";
 
 import { useWords } from "@/lib/useWords";
+import { whenIdle } from "@/lib/idle";
 import * as maplibregl from "maplibre-gl";
 import type { GeoJSONSource, Map as MlMap } from "maplibre-gl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { renderToStaticMarkup } from "react-dom/server";
 import { api } from "@/lib/api";
+import { recall, remember } from "@/lib/keep";
 import { placeLabels, type Point, type Side } from "@/lib/labels";
 import { backAt, soonestDry, urgency, URGENCY } from "@/lib/status";
 import { marked } from "@/lib/storm";
@@ -100,6 +102,73 @@ const style: maplibregl.StyleSpecification = {
   ],
 };
 
+/** The map that was last on screen. Making one takes a fifth of a second or more, so the next screen takes it over. */
+let spare: { map: MlMap; el: HTMLDivElement } | null = null;
+
+/** Puts a map in `host`, the spare one if there is one. Returns how to take it out again. */
+function attach(host: HTMLDivElement, setMap: (m: MlMap | null) => void, setFailed: (why: string) => void) {
+  const small = matchMedia("(max-width: 1099px)").matches;
+  const kept = spare;
+  spare = null;
+  const el = kept?.el ?? document.createElement("div");
+  if (!kept) el.className = "h-full w-full";
+  host.append(el);
+  let ready = kept !== null;
+  let live = true;
+  let m: MlMap;
+  try {
+    m =
+      kept?.map ??
+      new maplibregl.Map({
+        container: el,
+        style,
+        center: [70.7, 27.08],
+        zoom: 8.6,
+        minZoom: 7,
+        maxZoom: 13,
+        attributionControl: false,
+        dragRotate: false,
+        pitchWithRotate: false,
+        cooperativeGestures: small,
+      });
+  } catch {
+    el.remove();
+    queueMicrotask(() => setFailed("This browser cannot draw the map. The lists beside it hold the same data."));
+    return () => {};
+  }
+  const drawRoads = () =>
+    remember("roads", api.roads).then(
+      (roads) => {
+        if (m.getSource("roads")) (m.getSource("roads") as GeoJSONSource).setData(roads);
+      },
+      () => live && setFailed("Road lines did not load."),
+    );
+  if (kept) {
+    m.cooperativeGestures[small ? "enable" : "disable"]();
+    m.resize();
+    queueMicrotask(() => live && setMap(m));
+    if (!recall("roads")) drawRoads();
+  } else {
+    m.addControl(new maplibregl.AttributionControl({ compact: false }));
+    m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+    m.on("load", () => {
+      ready = true;
+      setMap(m);
+      drawRoads();
+    });
+  }
+  const resize = new ResizeObserver(() => m.resize());
+  resize.observe(host);
+  return () => {
+    live = false;
+    resize.disconnect();
+    setMap(null);
+    el.remove();
+    if (ready && !spare) spare = { map: m, el };
+    else m.remove();
+  };
+}
+
 interface Props {
   state: State | null;
   selectedVillage: string | null;
@@ -121,40 +190,17 @@ export default function MapView(props: Props) {
   const [hovered, setHovered] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!box.current) return;
-    let m: MlMap;
-    try {
-      m = new maplibregl.Map({
-        container: box.current,
-        style,
-        center: [70.7, 27.08],
-        zoom: 8.6,
-        minZoom: 7,
-        maxZoom: 13,
-        attributionControl: false,
-        dragRotate: false,
-        pitchWithRotate: false,
-        cooperativeGestures: matchMedia("(max-width: 1099px)").matches,
-      });
-    } catch {
-      queueMicrotask(() => setFailed("This browser cannot draw the map. The lists beside it hold the same data."));
-      return;
-    }
-    m.addControl(new maplibregl.AttributionControl({ compact: false }));
-    m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
-    m.on("load", () => {
-      setMap(m);
-      api.roads().then(
-        (roads) => (m.getSource("roads") as GeoJSONSource | undefined)?.setData(roads),
-        () => setFailed("Road lines did not load."),
-      );
-    });
-    const resize = new ResizeObserver(() => m.resize());
-    resize.observe(box.current);
+    const host = box.current;
+    if (!host) return;
+    if (spare) return attach(host, setMap, setFailed);
+    // The first map starts the graphics card, which can hold the page for a second. The figures are painted before that.
+    let detach = () => {};
+    const cancel = whenIdle(() => {
+      detach = attach(host, setMap, setFailed);
+    }, 400);
     return () => {
-      resize.disconnect();
-      setMap(null);
-      m.remove();
+      cancel();
+      detach();
     };
   }, []);
 

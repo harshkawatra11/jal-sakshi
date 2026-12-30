@@ -2,6 +2,7 @@
 
 import { useCallback } from "react";
 import { api } from "@/lib/api";
+import { approved } from "@/lib/approve";
 import { plural } from "@/lib/ops";
 import type { Recommendation } from "@/lib/types";
 import { useConsole } from "./Session";
@@ -12,9 +13,12 @@ export function useAnswer() {
   return useCallback(
     async (rec: Recommendation, action: "approve" | "reject", note = "") => {
       if (rec.bill_id) return openBill(rec.bill_id);
-      const after = await act(`rec-${rec.id}`, (s) => api.recommend(s, rec.id, action, note));
+      // Approving trips shows at once. If the service refuses, the list goes back to what it was and says why.
+      const quick = action === "approve" && rec.kind === "dispatch";
+      if (quick) openRec(null);
+      const after = await act(`rec-${rec.id}`, (s) => api.recommend(s, rec.id, action, note), quick ? (s) => approved(s, [rec]) : undefined);
       if (!after) return;
-      openRec(null);
+      if (!quick) openRec(null);
       say(
         action === "reject"
           ? "Set aside. The plan stays as it was."

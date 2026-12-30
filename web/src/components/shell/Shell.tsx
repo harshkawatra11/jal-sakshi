@@ -25,7 +25,7 @@ import { stamp } from "@/lib/time";
 import { BillHost } from "./BillHost";
 import { Horizon } from "./Horizon";
 import { RecDrawer } from "./RecDrawer";
-import { CloseOnMove, SessionProvider, useConsole } from "./Session";
+import { CloseOnMove, ReadAhead, SessionProvider, useConsole } from "./Session";
 
 const GROUPS: { name: string; links: [string, string, Icon][] }[] = [
   {
@@ -67,6 +67,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <Notes />
         <RecDrawer />
         <BillHost />
+        <ReadAhead />
         <Suspense fallback={null}>
           <CloseOnMove />
         </Suspense>

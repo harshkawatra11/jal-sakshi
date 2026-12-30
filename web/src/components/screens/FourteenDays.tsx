@@ -36,8 +36,8 @@ export function FourteenDays({ onView }: { onView: (v: LabView) => void }) {
   const [draft, setDraft] = useState(DEFAULTS);
   const [run, setRun] = useState(DEFAULTS);
   const load = useCallback(() => api.lab(run), [run]);
-  const { data, error, retry } = useLoad(load);
-  const method = useLoad(api.method);
+  const { data, error, retry } = useLoad(`lab:${JSON.stringify(run)}`, load);
+  const method = useLoad("method", api.method);
   const running = !error && (!data || !same(data.settings, run));
   return (
     <div className="screen s-weeks">

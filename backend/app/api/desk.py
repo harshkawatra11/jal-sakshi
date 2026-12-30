@@ -137,9 +137,10 @@ class Desk:
         paths = {}
         for t in state["planned"]:  # many trips share a road, so each road is sent once
             route = t["route"]
-            line = [[round(a, 5), round(b, 5)] for a, b in route.pop("path")]
+            line = route.pop("path")
             key = f"{t['well_id']}|{t['village_id']}|{len(line)}|{route['km']:.2f}"
-            paths[key] = line
+            if key not in paths:
+                paths[key] = [[round(a, 5), round(b, 5)] for a, b in line]
             t["path"] = key
         return state | {"paths": paths, "ops": self.ops.view()}
 

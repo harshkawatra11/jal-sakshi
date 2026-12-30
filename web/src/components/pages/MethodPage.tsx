@@ -44,7 +44,7 @@ const show = (value: unknown): string =>
         : String(value);
 
 export function MethodPage() {
-  const { data, error, retry } = useLoad(api.method);
+  const { data, error, retry } = useLoad("method", api.method);
   if (!data) {
     return error ? (
       <div className="grid flex-1 place-items-center p-4">

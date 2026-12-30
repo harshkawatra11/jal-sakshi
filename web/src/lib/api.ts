@@ -49,7 +49,7 @@ async function call<T>(path: string, init: RequestInit = {}, timeout = 15_000): 
 }
 
 /** Each road is sent once, under a key. Trips get their line back here. */
-function whole<T extends State | Unchanged>(reply: T): T {
+export function whole<T extends State | Unchanged>(reply: T): T {
   if ("changed" in reply || !("paths" in reply)) return reply;
   const s = reply as unknown as ConsoleState;
   for (const t of s.planned) if (t.path) t.route.path = s.paths[t.path];
@@ -105,9 +105,11 @@ export const api = {
     change(`${s(sid)}/operations/events`, event, 30_000),
   resolve: (sid: string, eventId: string) => change(`${s(sid)}/operations/events/${id(eventId)}/resolve`, {}, 30_000),
   forecast: (sid: string, villageId: string) => call<VillageForecast>(`${s(sid)}/villages/${id(villageId)}/forecast`),
+  forecasts: (sid: string) => call<{ version: number; villages: VillageForecast[] }>(`${s(sid)}/forecasts`),
   simulate: (sid: string, scenario: Scenario) => post<{ runId: string }>(`${s(sid)}/simulations`, scenario, 30_000),
   simulation: (sid: string, runId: string) => call<SimRun>(`${s(sid)}/simulations/${id(runId)}`),
   lab: (settings: LabSettings) => post<LabResult>("/api/lab", settings, 30_000),
   roads: () => call<GeoJSON.FeatureCollection>("/api/roads", {}, 30_000),
+  health: () => call<{ ok: boolean }>("/api/health", {}, 30_000),
   method: () => call<Method>("/api/method", {}, 30_000),
 };

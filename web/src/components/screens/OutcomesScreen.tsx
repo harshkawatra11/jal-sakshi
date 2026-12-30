@@ -7,6 +7,7 @@ import { Chip, Empty, Key, Panel, Segments, type Tone } from "@/components/ui/Pa
 import { Paged } from "@/components/ui/Paged";
 import { useTip } from "@/components/ui/Tip";
 import { api } from "@/lib/api";
+import { recall, remember } from "@/lib/keep";
 import { describe } from "@/lib/ledger";
 import { names, pct, plural, SOURCE, when } from "@/lib/ops";
 import { backAt, rupees, STATUS } from "@/lib/status";
@@ -282,21 +283,22 @@ const TABS = [
 function Audit({ state }: { state: ConsoleState }) {
   const { sid } = useConsole();
   const [tab, setTab] = useState<(typeof TABS)[number][0]>("ledger");
-  const [real, setReal] = useState<Ledger | null>(null);
+  const [read, setReal] = useState<Ledger | null>(null);
   const [copy, setCopy] = useState<{ ledger: Ledger; index: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const version = state.version;
+  const key = `ledger:${sid}:${state.version}`;
+  const real = recall<Ledger>(key) ?? read;
   useEffect(() => {
     if (!sid) return;
     let live = true;
-    api.ledger(sid).then(
+    remember(key, () => api.ledger(sid)).then(
       (l) => live && (setReal(l), setError(null)),
       (e: Error) => live && setError(e.message),
     );
     return () => {
       live = false;
     };
-  }, [sid, version]);
+  }, [sid, key]);
   const { decisions } = state.ops.outcomes;
   const shown = copy?.ledger ?? real;
   const broken = shown?.first_break ?? null;

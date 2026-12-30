@@ -5,7 +5,7 @@ import logging
 import secrets
 from typing import Literal
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Request, Response
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
@@ -14,12 +14,13 @@ from app.engine import replan, simulate, telemetry
 from app.engine.ops import KINDS
 from app.engine.snapshot import DistrictState
 
-from .routes import MAX_TEXT, change, fail, known, store
+from .routes import MAX_TEXT, change, fail, known, sent, store
 
 router = APIRouter(prefix="/api/s/{sid}")
 log = logging.getLogger("jal-sakshi")
 STREAM_S = 25  # then the browser opens a new one, so an idle tab never holds the service awake
 SIMS_KEPT = 12
+OPENING_RUNS = 64
 
 
 class Reading(BaseModel):
@@ -76,21 +77,29 @@ def forecast(sid: str, village_id: str, request: Request) -> dict:
         return ready(desk).forecast(village_id)
 
 
+@router.get("/forecasts")
+def forecasts(sid: str, request: Request) -> Response:
+    """Every village at once, so the console can open any of them without waiting."""
+    with console(request, sid) as desk:
+        ops = ready(desk)
+        return sent({"version": ops.world.version, "villages": [ops.forecast(v) for v in ops.world.villages]})
+
+
 @router.post("/observations")
-def observe(sid: str, body: Reading, request: Request) -> dict:
+def observe(sid: str, body: Reading, request: Request) -> Response:
     with console(request, sid) as desk:
         ready(desk)
         with known("village"):
             change(desk, "observe", None, **body.model_dump())
-        return desk.view()
+        return sent(desk.view())
 
 
 @router.post("/plans/generate")
-def generate(sid: str, request: Request) -> dict:
+def generate(sid: str, request: Request) -> Response:
     with console(request, sid) as desk:
         ready(desk)
         change(desk, "plan", None)
-        return desk.view()
+        return sent(desk.view())
 
 
 @router.get("/plans/{version}")
@@ -103,34 +112,34 @@ def plan(sid: str, version: int, request: Request) -> dict:
 
 
 @router.post("/plans/{version}/approve")
-def approve_plan(sid: str, version: int, request: Request) -> dict:
+def approve_plan(sid: str, version: int, request: Request) -> Response:
     with console(request, sid) as desk:
         ready(desk)
         change(desk, "approve_plan", None, version=version)
-        return desk.view()
+        return sent(desk.view())
 
 
 @router.post("/plans/{version}/reject")
-def reject_plan(sid: str, version: int, body: Note, request: Request) -> dict:
+def reject_plan(sid: str, version: int, body: Note, request: Request) -> Response:
     with console(request, sid) as desk:
         ready(desk)
         change(desk, "reject_plan", None, version=version, note=body.note)
-        return desk.view()
+        return sent(desk.view())
 
 
 @router.post("/recommendations/{rec_id}")
-def recommend(sid: str, rec_id: str, body: Verdict, request: Request) -> dict:
+def recommend(sid: str, rec_id: str, body: Verdict, request: Request) -> Response:
     with console(request, sid) as desk:
         ready(desk)
         try:
             change(desk, "recommend", None, rec_id=rec_id, action=body.action, note=body.note)
         except ValueError as err:
             raise fail(400, "not_here", str(err).capitalize() + ".") from None
-        return desk.view()
+        return sent(desk.view())
 
 
 @router.post("/operations/events")
-def report(sid: str, body: Happened, request: Request) -> dict:
+def report(sid: str, body: Happened, request: Request) -> Response:
     with console(request, sid) as desk:
         ready(desk)
         with known(body.kind.split("_")[0]):
@@ -138,24 +147,24 @@ def report(sid: str, body: Happened, request: Request) -> dict:
                 change(desk, "report", None, **body.model_dump())
             except ValueError as err:
                 raise fail(400, "event", str(err).capitalize() + ".") from None
-        return desk.view()
+        return sent(desk.view())
 
 
 @router.post("/operations/events/{event_id}/resolve")
-def resolve(sid: str, event_id: str, request: Request) -> dict:
+def resolve(sid: str, event_id: str, request: Request) -> Response:
     with console(request, sid) as desk:
         ready(desk)
         with known("event"):
             change(desk, "resolve", None, event_id=event_id)
-        return desk.view()
+        return sent(desk.view())
 
 
 @router.post("/operations/replan")
-def replan_now(sid: str, request: Request) -> dict:
+def replan_now(sid: str, request: Request) -> Response:
     with console(request, sid) as desk:
         ready(desk)
         change(desk, "replan", None)
-        return desk.view()
+        return sent(desk.view())
 
 
 @router.get("/operations/exceptions")
@@ -171,13 +180,18 @@ def exceptions(sid: str, request: Request) -> dict:
         }
 
 
-def _run(app, sid: str, desk, run: dict, world) -> None:
+_opening_runs: dict[tuple[int, str], dict] = {}  # results on a district nobody has touched, the same for every visitor
+
+
+def _run(app, sid: str, run: dict, world, opening: tuple[int, str] | None) -> None:
     db = app.state.db
     try:
         run["status"] = "running"
         with telemetry.span("simulate", seeds=simulate.SEEDS):
             run["result"] = simulate.run(world, run["setting"], on=lambda share: run.update(progress=share))
         run["status"] = "done"
+        if opening and len(_opening_runs) < OPENING_RUNS:
+            _opening_runs[opening] = run["result"]
         db.simulation(sid, run["id"], "done", run["state_version"], run["setting"], run["result"])
     except Exception:
         log.exception("simulation failed")
@@ -194,14 +208,24 @@ def start_simulation(sid: str, body: Scenario, request: Request) -> dict:
             raise fail(404, "not_found", "That place is not in this district.")
         if any(r["status"] in ("queued", "running") for r in desk.sims.values()):
             raise fail(409, "busy", "One simulation is already running. Its result comes first.")
+        fresh = desk.seq == 0 and w.mode == "storm"  # nothing done yet, so every such district is the same one
+        known_run = _opening_runs.get((w.seed, body.model_dump_json())) if fresh else None
         run = {"id": secrets.token_urlsafe(6), "status": "queued", "progress": 0.0, "state_version": w.version,
                "setting": body.model_dump(), "result": None}
         while len(desk.sims) >= SIMS_KEPT:
             del desk.sims[next(iter(desk.sims))]
         desk.sims[run["id"]] = run
-        world = simulate.fork(w)
-    request.app.state.db.simulation(sid, run["id"], "queued", run["state_version"], run["setting"])
-    request.app.state.jobs.submit(_run, request.app, sid, desk, run, world)
+        if known_run:
+            run |= {"status": "done", "progress": 1.0, "result": known_run}
+        else:
+            world = simulate.fork(w)
+    db = request.app.state.db
+    if known_run:
+        db.simulation(sid, run["id"], "queued", run["state_version"], run["setting"])
+        db.simulation(sid, run["id"], "done", run["state_version"], run["setting"], known_run)
+        return {"runId": run["id"], "status": "done"}
+    db.simulation(sid, run["id"], "queued", run["state_version"], run["setting"])
+    request.app.state.jobs.submit(_run, request.app, sid, run, world, (w.seed, body.model_dump_json()) if fresh else None)
     return {"runId": run["id"], "status": "queued"}
 
 

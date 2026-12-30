@@ -17,14 +17,15 @@ export function Tank({ level, hours, reserve, after, w = 22, h = 28 }: { level: 
   );
 }
 
-/** Two dunes and a tank: the mark of the product. */
+/** The mark of the product, a drop of water that is also an eye: jal sakshi means water witness. src/app/icon.svg is the same drawing. */
 export function Mark({ size = 26 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 28 28" aria-hidden="true" className="shrink-0">
-      <rect width={28} height={28} rx={7} fill="#2c4a9e" />
-      <path d="M8 10v9.500a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V10" fill="none" stroke="#fff" strokeWidth={1.8} />
-      <path d="M9 15.500c1.700-1.300 3.300-1.300 5 0s3.300 1.300 5 0v4a1.200 1.200 0 0 1-1.200 1.200h-7.600A1.200 1.200 0 0 1 9 19.500z" fill="#8fd0d6" />
-      <rect x={6} y={6.500} width={16} height={2.800} rx={1.400} fill="#d9a441" />
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" className="shrink-0">
+      <rect width={64} height={64} rx={15} fill="#223b82" />
+      <path d="M32 6.5C32 6.5 13 27.5 13 40a19 19 0 0 0 38 0C51 27.5 32 6.5 32 6.5z" fill="#fff" />
+      <circle cx={32} cy={40} r={11.5} fill="#0f7c86" />
+      <circle cx={32} cy={40} r={5} fill="#182036" />
+      <circle cx={35.6} cy={36.2} r={2.4} fill="#fff" />
     </svg>
   );
 }

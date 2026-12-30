@@ -77,12 +77,17 @@ def dispatch(world, committed: Forecast, biggest: int) -> list[dict]:
     for t in sorted(world.planned, key=lambda t: t.depart_h):
         if not t.approved and world.now_h <= t.depart_h - FILL_H <= world.now_h + SOON_H:
             by_village.setdefault(t.village_id, []).append(t)
+    if not by_village:
+        return []
+    firm = [t for t in world.planned if t.approved and t.village_id in by_village and world._back(t) > world.now_h
+            and "arrive" not in world._progress.get(t.id, ())]
+    offered = [t for trips in by_village.values() for t in trips]
+    # One run for all of them: a village's forecast depends only on its own trips.
+    then = Forecast([world.villages[vid] for vid in by_village], firm + offered, world.now_h, world.tmax)
     rows = []
     for vid, trips in by_village.items():
         v = world.villages[vid]
-        firm = [t for t in world.planned if t.approved and t.village_id == vid and world._back(t) > world.now_h
-                and "arrive" not in world._progress.get(t.id, ())]
-        after = Forecast([v], firm + trips, world.now_h, world.tmax).summary(vid)
+        after = then.summary(vid)
         before = committed.summary(vid)
         first = trips[0]
         score = risk_score(before["low_share_24h"], v, biggest)

@@ -47,9 +47,10 @@ def create_app(
     app.state.budget = VoiceBudget(int(os.environ.get("VOICE_DAILY_MAX", "600")) if daily_max is None else daily_max)
     if origins is None:
         origins = [o.strip() for o in os.environ.get("WEB_ORIGIN", "http://localhost:3000").split(",") if o.strip()]
-    app.add_middleware(GZipMiddleware, minimum_size=1000)
+    app.add_middleware(GZipMiddleware, minimum_size=1000, compresslevel=6)
     app.add_middleware(
-        CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST", "DELETE"], allow_headers=["content-type"]
+        CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST", "DELETE"], allow_headers=["content-type"],
+        max_age=7200,
     )
     app.include_router(router)
     app.include_router(console)

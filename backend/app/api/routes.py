@@ -1,4 +1,5 @@
 """The HTTP contract. Planning runs in worker threads; voice turns wait on the network without a session lock."""
+import json
 from contextlib import contextmanager
 from functools import lru_cache
 from threading import Lock
@@ -45,6 +46,11 @@ def change(desk, command: str, first_release, **args) -> None:
         desk.do(command, **args)
     except Stale as err:
         raise fail(409, "plan_changed", str(err)) from None
+
+
+def sent(body: dict) -> Response:
+    """A district is 200 KB of plain values, so it goes straight to JSON without a second walk to check its types."""
+    return Response(json.dumps(body, ensure_ascii=False, allow_nan=False, separators=(",", ":")), media_type="application/json")
 
 
 def store(request: Request):
@@ -101,45 +107,45 @@ def health(request: Request) -> dict:
 
 
 @router.post("/sessions")
-def new_session(body: NewSession, request: Request) -> dict:
+def new_session(body: NewSession, request: Request) -> Response:
     sid, desk = store(request).create(body.mode, body.seed, console=body.console)
     if desk.ops:
         desk.keep_in(request.app.state.db, sid)
-    return {"sid": sid, "state": desk.view()}
+    return sent({"sid": sid, "state": desk.view()})
 
 
 @router.get("/s/{sid}")
-def state(sid: str, request: Request, since: int = -1) -> dict:
+def state(sid: str, request: Request, since: int = -1) -> Response:
     with store(request).use(sid) as desk:
         if since == desk.world.version:
-            return {"version": since, "changed": False}
-        return desk.view()
+            return sent({"version": since, "changed": False})
+        return sent(desk.view())
 
 
 @router.post("/s/{sid}/tick")
-def tick(sid: str, body: Tick, request: Request) -> dict:
+def tick(sid: str, body: Tick, request: Request) -> Response:
     with store(request).use(sid) as desk:
         change(desk, "tick", lambda w: w.tick(body.hours), hours=body.hours)
-        return desk.view()
+        return sent(desk.view())
 
 
 @router.post("/s/{sid}/plan")
-def make_plan(sid: str, request: Request) -> dict:
+def make_plan(sid: str, request: Request) -> Response:
     with store(request).use(sid) as desk:
         change(desk, "plan", lambda w: w.make_plan())
-        return desk.view()
+        return sent(desk.view())
 
 
 @router.post("/s/{sid}/plan/{trip_id}/approve")
-def approve(sid: str, trip_id: str, request: Request) -> dict:
+def approve(sid: str, trip_id: str, request: Request) -> Response:
     with store(request).use(sid) as desk:
         with known("trip"):
             change(desk, "approve", lambda w: w.approve(trip_id), trip_ids=[trip_id])
-        return desk.view()
+        return sent(desk.view())
 
 
 @router.post("/s/{sid}/plan/approve")
-def approve_many(sid: str, body: Approval, request: Request) -> dict:
+def approve_many(sid: str, body: Approval, request: Request) -> Response:
     """The trips the engineer has on screen. All are approved, or none if one of them is no longer planned."""
     with store(request).use(sid) as desk:
         open_ids = {t.id for t in desk.world.planned if not t.approved}
@@ -147,31 +153,31 @@ def approve_many(sid: str, body: Approval, request: Request) -> dict:
         if not open_ids.issuperset(wanted):
             raise fail(409, "plan_changed", "The plan has changed. Look at it again before you approve.")
         change(desk, "approve", lambda w: [w.approve(t) for t in wanted], trip_ids=list(wanted))
-        return desk.view()
+        return sent(desk.view())
 
 
 @router.post("/s/{sid}/warnings")
-def add_warning(sid: str, body: Window, request: Request) -> dict:
+def add_warning(sid: str, body: Window, request: Request) -> Response:
     with store(request).use(sid) as desk:
         if not 0 < body.to_h - body.from_h <= 72:
             raise fail(400, "window", "A warning needs a start before its end, at most 72 hours apart.")
         change(desk, "warn", lambda w: w.add_warning(body.from_h, body.to_h), from_h=body.from_h, to_h=body.to_h)
-        return desk.view()
+        return sent(desk.view())
 
 
 @router.delete("/s/{sid}/warnings")
-def clear_warnings(sid: str, request: Request) -> dict:
+def clear_warnings(sid: str, request: Request) -> Response:
     with store(request).use(sid) as desk:
         change(desk, "clear_warnings", lambda w: w.clear_warnings())
-        return desk.view()
+        return sent(desk.view())
 
 
 @router.post("/s/{sid}/wells/{well_id}/power")
-def well_power(sid: str, well_id: str, body: Power, request: Request) -> dict:
+def well_power(sid: str, well_id: str, body: Power, request: Request) -> Response:
     with store(request).use(sid) as desk:
         with known("well"):
             change(desk, "power", lambda w: w.set_well_power(well_id, body.on), well_id=well_id, on=body.on)
-        return desk.view()
+        return sent(desk.view())
 
 
 @router.get("/s/{sid}/bills/{bill_id}")
@@ -181,16 +187,16 @@ def bill(sid: str, bill_id: str, request: Request) -> dict:
 
 
 @router.post("/s/{sid}/bills/{bill_id}/decide")
-def decide(sid: str, bill_id: str, body: Decision, request: Request) -> dict:
+def decide(sid: str, bill_id: str, body: Decision, request: Request) -> Response:
     with store(request).use(sid) as desk:
         with known("bill"):
             change(desk, "decide", lambda w: w.decide(bill_id, body.action, body.note),
                    bill_id=bill_id, action=body.action, note=body.note)
-        return desk.view()
+        return sent(desk.view())
 
 
 @router.post("/s/{sid}/bills/{bill_id}/missed")
-def missed(sid: str, bill_id: str, request: Request) -> dict:
+def missed(sid: str, bill_id: str, request: Request) -> Response:
     """Nobody picked up. This never holds a payment; the next contact is tried."""
     with store(request).use(sid) as desk:
         with known("bill"):
@@ -198,7 +204,7 @@ def missed(sid: str, bill_id: str, request: Request) -> dict:
         if contact is None:
             raise fail(409, "no_contact_left", "Three calls have been made. An engineer decides now.")
         change(desk, "missed", lambda w: w.record_missed(bill_id), bill_id=bill_id)
-        return desk.view()
+        return sent(desk.view())
 
 
 @router.post("/s/{sid}/calls")
@@ -314,7 +320,10 @@ def lab(body: LabRun) -> dict:
 
 
 @router.get("/roads")
-def roads() -> Response:
+def roads(request: Request) -> Response:
+    if "gzip" in request.headers.get("accept-encoding", ""):
+        packed = {"Content-Encoding": "gzip", "Vary": "Accept-Encoding"}
+        return Response(static.roads_packed(), media_type="application/geo+json", headers=DAY | packed)
     return Response(static.roads_geojson(), media_type="application/geo+json", headers=DAY)
 
 

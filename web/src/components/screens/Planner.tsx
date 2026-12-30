@@ -11,6 +11,7 @@ import { Shift } from "@/components/ui/Shift";
 import { Tank } from "@/components/ui/Tank";
 import { useTip } from "@/components/ui/Tip";
 import { api } from "@/lib/api";
+import { planApproved } from "@/lib/approve";
 import { dayName, kl, names, pct, plural, WELL_COLOUR, when, whenIn } from "@/lib/ops";
 import { clock, isoAt } from "@/lib/time";
 import type { ConsoleState, PlannedTrip, Recommendation, State } from "@/lib/types";
@@ -72,7 +73,7 @@ function Desk({ state }: { state: ConsoleState }) {
   );
   const approve = async () => {
     if (all) {
-      if (await act("approve-plan", (s) => api.approvePlan(s, ops.plan.version))) say(`Plan ${ops.plan.version} approved.`);
+      if (await act("approve-plan", (s) => api.approvePlan(s, ops.plan.version), planApproved)) say(`Plan ${ops.plan.version} approved.`);
     } else {
       const first = recs.slice(0, pick);
       const done = await act("approve-first", async (s) => {

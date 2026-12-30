@@ -1,4 +1,5 @@
 """Things that never change while the service runs: roads for the map, and what the method page states."""
+import gzip
 import json
 from functools import cache
 
@@ -19,6 +20,12 @@ def roads_geojson() -> bytes:
         for _, _, _, cls, shape in edges
     ]
     return json.dumps({"type": "FeatureCollection", "features": features}, separators=(",", ":")).encode()
+
+
+@cache
+def roads_packed() -> bytes:
+    """Compressed once, not for every visitor."""
+    return gzip.compress(roads_geojson(), 9, mtime=0)
 
 
 def _row(name: str, value, unit: str, basis: str) -> dict:

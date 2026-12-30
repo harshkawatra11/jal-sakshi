@@ -1,11 +1,13 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { withOps } from "@/lib/ops";
 import type { ConsoleState } from "@/lib/types";
 import { useHydrated } from "@/lib/useHydrated";
 import { useSession, type Session } from "@/lib/useSession";
+import { whenIdle } from "@/lib/idle";
+import { warmScreens, warmState } from "@/lib/warm";
 
 interface Console extends Omit<Session, "state"> {
   state: ConsoleState | null;
@@ -63,6 +65,23 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [session, state, village, trip, bill, openBill, rec, openRec, said],
   );
   return <Context value={value}>{children}</Context>;
+}
+
+/** Reads ahead for the screens and drawers that may be opened next. */
+export function ReadAhead() {
+  const { sid, state } = useConsole();
+  const version = state?.version;
+  const first = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    first.current = version;
+  }, [version]);
+  useEffect(() => (sid ? whenIdle(() => first.current !== undefined && warmScreens(sid, first.current)) : undefined), [sid]);
+  useEffect(() => {
+    if (!sid || version === undefined) return;
+    const timer = setTimeout(() => warmState(sid, version), 250);
+    return () => clearTimeout(timer);
+  }, [sid, version]);
+  return null;
 }
 
 /** Moving to another screen closes whatever was open over the last one. */
