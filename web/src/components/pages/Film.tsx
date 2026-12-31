@@ -11,7 +11,9 @@ const PARTS: [number, string, string][] = [
   [43, "Predict and allocate", "A forecast for 72 hours, and a plan of 131 trips"],
   [69, "A well drops", "16 trips change, 115 stay, and the engineer approves"],
   [84, "The village call", "A perfect bill, and a resident who says no in Hindi"],
-  [122, "Results", "A bad day tested first, and 46 dry village-days down to 11"],
+  [125, "How a reply is read", "Prism, then our own parser, then Sarvam 105B"],
+  [161, "The bill is held", "The answer also corrects the forecast for Lanela"],
+  [169, "Results", "A bad day tested first, and 46 dry village-days down to 11"],
 ];
 const stamp = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
@@ -37,7 +39,7 @@ export function Film() {
       <div>
         <h1 className="text-[32px] font-semibold leading-9 tracking-[-0.02em]">Demo video</h1>
         <p className="mt-2 text-body text-ink-500">
-          Two and a half minutes, with English captions in the picture. The roads, villages and prices are real. The tanks, tankers and bills are simulated.
+          Three minutes and twenty seconds, with English captions in the picture. The roads, villages and prices are real. The tanks, tankers and bills are simulated.
         </p>
         <ol className="mt-4 border-b border-line">
           {PARTS.map(([s, name, what], i) => (

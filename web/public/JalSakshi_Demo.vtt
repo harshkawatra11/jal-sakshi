@@ -66,41 +66,77 @@ After a trip, a bill arrives. On paper, it looks perfect.
 00:01:28.900 --> 00:01:33.990
 So JAL SAKSHI phones the village, and asks in Hindi if the water came.
 
-00:01:34.570 --> 00:01:39.930
+00:01:34.030 --> 00:01:39.390
 Hindi: Hello, this is JAL SAKSHI. Did a water tanker come to your village today?
 
-00:01:41.010 --> 00:01:45.170
+00:01:40.510 --> 00:01:43.170
+Resident: No, it has not come today.
+
+00:01:44.800 --> 00:01:48.960
 Hindi: How much water is in the village tank now: full, half or a little?
 
-00:01:46.200 --> 00:01:50.600
+00:01:50.100 --> 00:01:52.610
+Resident: Just a little is left at the bottom.
+
+00:01:53.830 --> 00:01:58.230
 Hindi: You said: the tanker did not come, and the tank has a little water. Is that right?
 
-00:01:51.490 --> 00:01:53.970
+00:01:59.340 --> 00:02:01.140
+Resident: Yes, that is quite right.
+
+00:02:02.320 --> 00:02:04.800
 Hindi: Thank you. Your answer is recorded.
 
-00:01:54.620 --> 00:01:56.620
+00:02:05.340 --> 00:02:08.780
+People do not answer in one fixed way. One says yes.
+
+00:02:08.780 --> 00:02:11.720
+Another says, the tanker emptied its water and left.
+
+00:02:12.070 --> 00:02:14.640
+Resident: A while ago it emptied the water and left.
+
+00:02:14.760 --> 00:02:20.200
+Sarvam Prism reads every reply first. Behind it is our own parser,
+
+00:02:20.200 --> 00:02:23.400
+built for the many ways a villager can say yes or no.
+
+00:02:23.800 --> 00:02:28.100
+If the parser cannot settle it, the reply goes to Sarvam 105B,
+
+00:02:28.100 --> 00:02:30.680
+which works out what the person means,
+
+00:02:30.680 --> 00:02:35.160
+even when they are angry, worried, or considering any emotion.
+
+00:02:35.160 --> 00:02:39.800
+If there is still a doubt, JAL SAKSHI asks again.
+
+00:02:41.520 --> 00:02:43.520
 The answer is no. The payment is held,
 
-00:01:56.620 --> 00:02:00.810
+00:02:43.520 --> 00:02:47.710
 and the forecast for Lanela drops from 19 hours to 14.
 
-00:02:02.080 --> 00:02:06.130
+00:02:48.980 --> 00:02:53.030
 The engineer can also test a bad day first, on a copy of the district.
 
-00:02:07.090 --> 00:02:13.070
+00:02:53.990 --> 00:02:59.970
 Over two simulated weeks, a fixed rota left villages dry on 46 village-days.
 
-00:02:13.070 --> 00:02:14.930
+00:02:59.970 --> 00:03:01.830
 With JAL SAKSHI, it was 11.
 
-00:02:15.830 --> 00:02:19.310
+00:03:02.730 --> 00:03:06.210
 An engineer approves each plan and settles every doubtful bill,
 
-00:02:19.310 --> 00:02:21.770
+00:03:06.210 --> 00:03:08.670
 and each decision is sealed in a ledger.
 
-00:02:22.230 --> 00:02:27.230
+00:03:09.130 --> 00:03:14.130
 Sense, predict, allocate, approve, adapt, and learn.
 
-00:02:27.230 --> 00:02:29.850
+00:03:14.130 --> 00:03:16.750
 This is JAL SAKSHI, by Team IdeaForge.

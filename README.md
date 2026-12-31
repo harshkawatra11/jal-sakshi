@@ -5,7 +5,7 @@
 *जल साक्षी: the water witness. An operations console for a district that sends drinking water to its villages by tanker. It forecasts who runs short, plans three days of trips, changes the plan when something breaks, and asks the village whether the water came.*
 
 [![Live app](https://img.shields.io/badge/LIVE_APP-jalsakshi.vercel.app-2B4A9B?style=for-the-badge)](https://jalsakshi.vercel.app)
-[![Demo video](https://img.shields.io/badge/DEMO_VIDEO-2_min_33_s-A62B32?style=for-the-badge)](https://jalsakshi.vercel.app/video)
+[![Demo video](https://img.shields.io/badge/DEMO_VIDEO-3_min_20_s-A62B32?style=for-the-badge)](https://jalsakshi.vercel.app/video)
 [![Research](https://img.shields.io/badge/RESEARCH-130_pages,_106_sources-0F7C86?style=for-the-badge)](https://jalsakshi.vercel.app/research)
 
 ![Saaras](https://img.shields.io/badge/Sarvam-Saaras_v4-141E3C)
@@ -1036,7 +1036,7 @@ flowchart LR
 ## Further reading
 
 - [Research dossier](https://jalsakshi.vercel.app/research), 130 pages with 106 sources: the need, how tanker water goes missing, evidence for phone checks, the console, method, results, privacy and call rules, money and rollout.
-- [Demo video](https://jalsakshi.vercel.app/video), two and a half minutes with captions.
+- [Demo video](https://jalsakshi.vercel.app/video), three minutes and twenty seconds with captions.
 - [Method page](https://jalsakshi.vercel.app/method), every assumption with its value.
 
 ## Credits
