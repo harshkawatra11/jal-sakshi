@@ -6,7 +6,7 @@
 
 [![Live app](https://img.shields.io/badge/LIVE_APP-jalsakshi.vercel.app-2B4A9B?style=for-the-badge)](https://jalsakshi.vercel.app)
 [![Demo video](https://img.shields.io/badge/DEMO_VIDEO-2_min_33_s-A62B32?style=for-the-badge)](https://jalsakshi.vercel.app/video)
-[![Research](https://img.shields.io/badge/RESEARCH-50_pages,_76_sources-0F7C86?style=for-the-badge)](https://jalsakshi.vercel.app/research)
+[![Research](https://img.shields.io/badge/RESEARCH-130_pages,_106_sources-0F7C86?style=for-the-badge)](https://jalsakshi.vercel.app/research)
 
 ![Saaras](https://img.shields.io/badge/Sarvam-Saaras_v4-141E3C)
 ![Prism](https://img.shields.io/badge/Sarvam-Prism-141E3C)
@@ -1035,7 +1035,7 @@ flowchart LR
 
 ## Further reading
 
-- [Research dossier](https://jalsakshi.vercel.app/research), 50 pages with 76 sources: the need, how tanker water goes missing, evidence for phone checks, the console, method, results, privacy and call rules, money and rollout.
+- [Research dossier](https://jalsakshi.vercel.app/research), 130 pages with 106 sources: the need, how tanker water goes missing, evidence for phone checks, the console, method, results, privacy and call rules, money and rollout.
 - [Demo video](https://jalsakshi.vercel.app/video), two and a half minutes with captions.
 - [Method page](https://jalsakshi.vercel.app/method), every assumption with its value.
 
